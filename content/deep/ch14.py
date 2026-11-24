@@ -1,0 +1,163 @@
+VIX_TR = "Cboe VIX endeksi tam bu formülle hesaplanır: 30 günlük vadeye yakın S&P 500 OTM put ve call'larının 1/K² ağırlıklı toplamı (Cboe VIX metodoloji belgesi). VIX aslında bir varyans swapının sabit bacağının kareköküdür."
+VIX_EN = "The Cboe VIX index is computed with exactly this formula: a 1/K²-weighted sum of near-30-day S&P 500 OTM puts and calls (Cboe VIX methodology). VIX is essentially the square root of a variance swap's fixed leg."
+
+DEEP = {
+    "c14-001": {
+        "tr": {"intu": "Straddle 'volatiliteye bahis' diye satılır ama payoff'u fiyatın nerede olduğuna, faize, zamana da bağlıdır; saf bir volatilite pozisyonu değildir.",
+               "hook": "'Volatilite istedin, fiyat riski de geldi'."},
+        "en": {"intu": "A straddle is sold as 'a bet on volatility', but its payoff also depends on where the price is, rates and time; it's not a pure volatility position.",
+               "hook": "'You wanted volatility, you got price risk too'."}},
+    "c14-002": {
+        "tr": {"intu": "Varyans matematiksel olarak 'doğal' (karesel getirilerin toplamı); volatilite onun karekökü ve karekök konveksite getirir. O yüzden ürünler varyans üzerine kurulur.",
+               "hook": "'Kare toplanır, karekök toplanmaz'."},
+        "en": {"intu": "Variance is mathematically 'natural' (a sum of squared returns); volatility is its square root, and the square root brings convexity. So products are built on variance.",
+               "hook": "'Squares add up, square roots don't'."}},
+    "c14-003": {
+        "tr": {"intu": "Kısa vadeli volatiliteyi sat, uzun vadeliyi al: vade yapısının (kısa vol uzun vole göre) normalleşeceğine bahis.",
+               "hook": "'Kısa vol sat, uzun vol al: eğrinin şekline bahis'."},
+        "en": {"intu": "Sell short-dated vol, buy long-dated: a bet that the term structure (short vs long vol) normalizes.",
+               "hook": "'Sell short vol, buy long vol: a bet on the curve's shape'."}},
+    "c14-004": {
+        "tr": {"intu": "İki benzer volatiliteyi (cap ve swaption) karşılaştır: biri tarihsel ilişkisine göre pahalıysa onu sat, ucuzu al.",
+               "hook": "'Pahalı volü sat, ucuz volü al'."},
+        "en": {"intu": "Compare two similar vols (caps and swaptions): if one is dear relative to history, sell it and buy the cheap one.",
+               "hook": "'Sell the dear vol, buy the cheap vol'."}},
+    "c14-005": {
+        "tr": {"intu": "Hisse pozisyonunun payoff'u fiyatın bilinen bir fonksiyonu; straddle'ın volatilite maruziyeti ise fiyat oynadıkça değişen bir şey.",
+               "hook": "'Hisse düz cetvel, straddle lastik cetvel'."},
+        "en": {"intu": "A stock position's payoff is a known function of price; a straddle's vol exposure changes as the price moves.",
+               "hook": "'A stock is a rigid ruler, a straddle a rubber one'."}},
+    "c14-006": {
+        "tr": {"intu": "Delta-hedge'li ATM call'un varyans vega'sı 3,152: varyans 0.05 artarsa ~$158 kazanç beklenir.",
+               "steps": ["C = 2.52 → 100 call = $252.", "Delta 51 → 51 birim açık.", "Varyans vega = 3,152.", "Δσ² = 0.09 − 0.04 = 0.05 → 3,152 × 0.05 ≈ 157.6."],
+               "sym": [["\\partial C/\\partial\\sigma^2", "varyans vega"], ["\\Delta\\sigma^2", "varyans değişimi"]],
+               "hook": "'Vega × varyans değişimi = beklenen kazanç'."},
+        "en": {"intu": "A delta-hedged ATM call has variance vega 3,152: if variance rises 0.05, expect ~$158 gain.",
+               "steps": ["C = 2.52 → 100 calls = $252.", "Delta 51 → short 51 units.", "Variance vega = 3,152.", "Δσ² = 0.09 − 0.04 = 0.05 → 3,152 × 0.05 ≈ 157.6."],
+               "sym": [["\\partial C/\\partial\\sigma^2", "variance vega"], ["\\Delta\\sigma^2", "change in variance"]],
+               "hook": "'Vega × variance change = expected gain'."}},
+    "c14-007": {
+        "tr": {"intu": "Vega fiyat ATM'den uzaklaşınca çöker; volatilite tahminin doğru çıksa bile fiyat 80'e kaydıysa kazanç neredeyse sıfır.",
+               "steps": ["S = 100: vega 31.52 (×100).", "S = 80: vega 0.0558 → kazanç ≈ 0.28.", "Volatilite doğru tahmin edildi ama fiyat kaydı."],
+               "hook": "'Doğru tahmin, yanlış adres'."},
+        "en": {"intu": "Vega collapses as the price leaves ATM; even if your vol forecast is right, if the price drifts to 80 the gain is near zero.",
+               "steps": ["S = 100: vega 31.52 (×100).", "S = 80: vega 0.0558 → gain ≈ 0.28.", "Volatility forecast right, but the price drifted."],
+               "hook": "'Right forecast, wrong address'."}},
+    "c14-008": {
+        "tr": {"intu": "Opsiyonla tutulan volatilite hedge'i fiyat, smile, faiz ve korelasyonla birlikte kayar; zamanla çıplak kalırsın.",
+               "hook": "'Hedge sessizce kayıp gider'."},
+        "en": {"intu": "A volatility hedge held through options slips with price, smile, rates and correlation; over time you're left naked.",
+               "hook": "'The hedge quietly slips away'."}},
+    "c14-009": {
+        "tr": {"intu": "Statik straddle'ın vega'sı ATM'de dinamik pozisyonun iki katı, ama fiyat kayınca o da çöker.",
+               "hook": "'Statik daha çok vega, aynı kırılganlık'."},
+        "en": {"intu": "A static straddle's vega at ATM is twice the dynamic position's, but it too collapses as the price drifts.",
+               "hook": "'Static: more vega, same fragility'."}},
+    "c14-010": {
+        "tr": {"intu": "Saf volatilite pozisyonu = fiyat nerede olursa olsun vega'sı sabit bir portföy. Tek opsiyon yapamaz, birçok opsiyon yapabilir.",
+               "hook": "'Tek opsiyon dağ, birçok opsiyon plato'."},
+        "en": {"intu": "A pure volatility position = a portfolio with constant vega wherever the price is. One option can't do it, many can.",
+               "hook": "'One option is a peak, many are a plateau'."}},
+    "c14-011": {
+        "tr": {"intu": "Her opsiyonun vega'sı strike'ında tepe yapar ve fiyatla ölçeklenir; 1/K² ağırlık bu ölçeği dengeler, tepeler yan yana düz bir plato oluşturur.",
+               "sym": [["\\frac{1}{K^2}", "strike ağırlığı"], ["C(S_t,t,K)", "K strike'lı call"]],
+               "real": VIX_TR,
+               "hook": "'1/K² ile dağları düzle'."},
+        "en": {"intu": "Each option's vega peaks at its strike and scales with price; the 1/K² weight balances that scaling so the peaks form a flat plateau side by side.",
+               "sym": [["\\frac{1}{K^2}", "strike weight"], ["C(S_t,t,K)", "call with strike K"]],
+               "real": VIX_EN,
+               "hook": "'Flatten the mountains with 1/K²'."}},
+    "c14-012": {
+        "tr": {"intu": "Vega sabitse portföy değeri varyansa doğrusal bağlı: varyans üzerine düz bir uzun pozisyon.",
+               "hook": "'Sabit vega = varyansa düz bahis'."},
+        "en": {"intu": "With constant vega the portfolio value is linear in variance: a plain long position on variance.",
+               "hook": "'Constant vega = a straight bet on variance'."}},
+    "c14-013": {
+        "tr": {"intu": "Teorik şerit pratikte iki sorunla karşılaşır: farklı strike'ların farklı volatilitesi (smile) ve uzak strike'ların likiditesizliği.",
+               "hook": "'Smile ve likidite: şeridin iki düşmanı'."},
+        "en": {"intu": "The theoretical strip faces two practical problems: different vols at different strikes (smile) and illiquidity of far strikes.",
+               "hook": "'Smile and liquidity: the strip's two enemies'."}},
+    "c14-014": {
+        "tr": {"intu": "Varyans swapı: gerçekleşen varyans al, bugün sabitlenen varyans öde. Başta değer sıfır.",
+               "sym": [["\\sigma^2_{T_1,T_2}", "dönemde gerçekleşen varyans"], ["F^2_{t_0}", "sabit (strike) varyans"], ["N", "notional (varyans birimi başına)"]],
+               "real": "Varyans swapları S&P 500 ve Euro Stoxx 50 gibi endekslerde bankalar arası OTC olarak yaygın işlem görür.",
+               "hook": "'Gerçekleşeni al, fiyatlananı öde'."},
+        "en": {"intu": "Variance swap: receive realized variance, pay variance fixed today. Zero value at the start.",
+               "sym": [["\\sigma^2_{T_1,T_2}", "realized variance over the period"], ["F^2_{t_0}", "fixed (strike) variance"], ["N", "notional (per variance unit)"]],
+               "real": "Variance swaps trade widely OTC on indices such as the S&P 500 and Euro Stoxx 50.",
+               "hook": "'Receive what happens, pay what's priced'."}},
+    "c14-015": {
+        "tr": {"intu": "Gerçekleşen varyans = günlük getirilerin karelerinin toplamı (yıllıklaştırılmış). μ genelde sıfır alınır.",
+               "steps": ["Her gün getiriyi hesapla.", "Karesini al.", "Topla.", "Yıllıklaştır (252/n ile çarp)."],
+               "hook": "'Günlük kareleri topla'."},
+        "en": {"intu": "Realized variance = sum of squared daily returns (annualized). μ is usually set to zero.",
+               "steps": ["Compute each day's return.", "Square it.", "Add up.", "Annualize (multiply by 252/n)."],
+               "hook": "'Add up the daily squares'."}},
+    "c14-016": {
+        "tr": {"intu": "Sabit bacak = gerçekleşecek varyansın risk-nötr beklentisi; swap sıfır değerli başlasın diye.",
+               "hook": "'Adil strike = risk-nötr beklenti'."},
+        "en": {"intu": "Fixed leg = the risk-neutral expectation of realized variance, so the swap starts at zero value.",
+               "hook": "'Fair strike = risk-neutral expectation'."}},
+    "c14-017": {
+        "tr": {"intu": "Basit getiri ile log getiri arasındaki fark tam olarak ½σ²dt. Bu farkı topla: gerçekleşen varyansı elde edersin.",
+               "steps": ["\\(d\\log S=dS/S-\\frac12\\sigma^2dt\\) (Itô).", "\\(dS/S-d\\log S=\\frac12\\sigma^2dt\\).", "İntegre et ve 2 ile çarp.", "\\(\\int\\sigma^2dt=2\\int dS/S-2\\log(S_{T_2}/S_{T_1})\\)."],
+               "sym": [["dS/S", "basit getiri"], ["d\\log S", "log getiri"], ["\\frac12\\sigma^2dt", "Itô düzeltmesi"]],
+               "hook": "'Basit eksi log = yarım varyans'."},
+        "en": {"intu": "The gap between simple and log returns is exactly ½σ²dt. Add it up: you get realized variance.",
+               "steps": ["\\(d\\log S=dS/S-\\frac12\\sigma^2dt\\) (Itô).", "\\(dS/S-d\\log S=\\frac12\\sigma^2dt\\).", "Integrate and multiply by 2.", "\\(\\int\\sigma^2dt=2\\int dS/S-2\\log(S_{T_2}/S_{T_1})\\)."],
+               "sym": [["dS/S", "simple return"], ["d\\log S", "log return"], ["\\frac12\\sigma^2dt", "Itô correction"]],
+               "hook": "'Simple minus log = half the variance'."}},
+    "c14-018": {
+        "tr": {"intu": "İki parça: (1) her an 1/S adet hisse tutan dinamik strateji, (2) vadede log fiyat ödeyen kontrat (opsiyon şeridiyle kopyalanır).",
+               "hook": "'Dinamik 1/S + statik log kontrat = varyans'."},
+        "en": {"intu": "Two pieces: (1) a dynamic strategy holding 1/S shares at all times, (2) a contract paying log price at maturity (copied with an option strip).",
+               "hook": "'Dynamic 1/S + static log contract = variance'."}},
+    "c14-019": {
+        "tr": {"intu": "Varyans swap strike'ı volatilite ürünleri için referans; ama risk primi içerir, implied vol ile aynı değil ve smile'dan etkilenir.",
+               "real": "Ampirik olarak implied volatilite çoğu dönemde sonradan gerçekleşen volatiliteden yüksektir: 'volatilite risk primi'. Varyans satıcıları bunu toplar ama kriz anlarında büyük kaybeder.",
+               "hook": "'Strike tahmin değil, primli fiyat'."},
+        "en": {"intu": "The variance swap strike is a reference for vol products; but it contains a risk premium, differs from implied vol and is affected by the smile.",
+               "real": "Empirically implied vol usually exceeds subsequently realized vol: the 'volatility risk premium'. Variance sellers collect it but lose big in crises.",
+               "hook": "'The strike isn't a forecast, it's a price with a premium'."}},
+    "c14-020": {
+        "tr": {"intu": "Hedge fonlar volatiliteyi doğrudan almak/satmak istedi; volatilite swapı opsiyon ve delta hedge uğraşı olmadan bunu sağladı.",
+               "hook": "'Opsiyonsuz volatilite'."},
+        "en": {"intu": "Hedge funds wanted to buy/sell volatility directly; the volatility swap delivered it without options and delta hedging.",
+               "hook": "'Volatility without options'."}},
+    "c14-021": {
+        "tr": {"intu": "Dört volatilite: gerçekleşen (geçmiş), implied (formülden geri çözülen), local (fiyat ve zamana bağlı), forward/varyans swap (risk-nötr beklenti).",
+               "hook": "'Geçmiş, ima, yerel, beklenti'."},
+        "en": {"intu": "Four volatilities: realized (past), implied (backed out of a formula), local (depends on price and time), forward/variance swap (risk-neutral expectation).",
+               "hook": "'Past, implied, local, expected'."}},
+    "c14-022": {
+        "tr": {"intu": "Yöntem volatilitenin sadece fiyat ve zamana bağlı olduğunu varsayar; volatilite kendi başına rastgeleyse ek düzeltme gerekir.",
+               "hook": "'Yerel vol varsayımı, stokastik vol gerçeği'."},
+        "en": {"intu": "The method assumes volatility depends only on price and time; if volatility is itself random, extra corrections are needed.",
+               "hook": "'Local-vol assumption, stochastic-vol reality'."}},
+    "c14-023": {
+        "tr": {"intu": "Gerçekleşen varyans = dinamik 1/S stratejisi + log kontrat; log kontrat = 1/K² ağırlıklı opsiyon şeridi.",
+               "hook": "'1/S ve 1/K²: varyansın iki anahtarı'."},
+        "en": {"intu": "Realized variance = dynamic 1/S strategy + log contract; the log contract = a 1/K²-weighted option strip.",
+               "hook": "'1/S and 1/K²: variance's two keys'."}},
+    "c14-024": {
+        "tr": {"intu": "5 puanlık vol artışı varyansta 0.0225; kazanç fiyatın nerede olduğuna bağlı: ATM'de $71, 110'da $24.",
+               "steps": ["Δσ² = 0.0625 − 0.04 = 0.0225.", "S = 100: 3,152 × 0.0225 ≈ 71.", "S = 110: 1,062 × 0.0225 ≈ 24."],
+               "hook": "'Aynı vol hareketi, farklı adres, farklı kazanç'."},
+        "en": {"intu": "A 5-point vol rise is 0.0225 in variance; the gain depends on where the price is: $71 at ATM, $24 at 110.",
+               "steps": ["Δσ² = 0.0625 − 0.04 = 0.0225.", "S = 100: 3,152 × 0.0225 ≈ 71.", "S = 110: 1,062 × 0.0225 ≈ 24."],
+               "hook": "'Same vol move, different address, different gain'."}},
+    "c14-025": {
+        "tr": {"intu": "1/K² ağırlıklı opsiyon şeridini gerçek strike'larla kur, vega'nın ne kadar geniş bir bölgede düz kaldığını gör.",
+               "steps": ["Likit strike'ları listele.", "Her biri için BS vega hesapla.", "1/K² ile ağırlıkla ve topla.", "S'ye göre çiz."],
+               "hook": "'Plato ne kadar geniş?'"},
+        "en": {"intu": "Build the 1/K²-weighted strip with real strikes and see how wide a region vega stays flat over.",
+               "steps": ["List liquid strikes.", "Compute BS vega for each.", "Weight by 1/K² and add.", "Plot against S."],
+               "hook": "'How wide is the plateau?'"}},
+    "c14-026": {
+        "tr": {"intu": "Geçmişteki varyansı hesapla, piyasanın fiyatladığıyla karşılaştır: fark risk primi ve gelecek beklentisi.",
+               "steps": ["Günlük log getirileri hesapla.", "\\(\\sigma^2=\\frac{252}{n}\\sum r_i^2\\).", "ATM implied vol'ün karesiyle karşılaştır.", "Farkı yorumla."],
+               "hook": "'Geçmiş sallantı vs fiyatlanan sallantı'."},
+        "en": {"intu": "Compute past variance, compare with what the market prices: the gap is the risk premium and future expectations.",
+               "steps": ["Compute daily log returns.", "\\(\\sigma^2=\\frac{252}{n}\\sum r_i^2\\).", "Compare with ATM implied vol squared.", "Interpret the gap."],
+               "hook": "'Past swings vs priced swings'."}},
+}

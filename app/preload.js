@@ -1,0 +1,17 @@
+// Bridges the AI calls between the page and the main process.
+// The API key never reaches the page: it is stored (encrypted) and used only in the main process.
+const { contextBridge, ipcRenderer } = require("electron");
+
+const listeners = new Map();
+ipcRenderer.on("ai:event", (_e, m) => {
+  const f = listeners.get(m.id);
+  if (f) f(m.type, m.data);
+  if (m.type === "done" || m.type === "error") listeners.delete(m.id);
+});
+
+contextBridge.exposeInMainWorld("neftciAI", {
+  keyStatus: () => ipcRenderer.invoke("ai:keyStatus"),
+  setKey: (k) => ipcRenderer.invoke("ai:setKey", k),
+  start: (id, body, cb) => { listeners.set(id, cb); ipcRenderer.send("ai:start", { id, body }); },
+  abort: (id) => ipcRenderer.send("ai:abort", id),
+});

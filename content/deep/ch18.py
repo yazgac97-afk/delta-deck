@@ -1,0 +1,138 @@
+DEEP = {
+    "c18-001": {
+        "tr": {"intu": "Bir kredi sepetini kayıp sırasına göre dilimlersen, her dilimin riski temerrütlerin birlikte olup olmamasına (korelasyona) bağlı olur: korelasyon işlem görür.",
+               "hook": "'Dilimle, korelasyonu fiyatla'."},
+        "en": {"intu": "Slice a credit basket by loss order and each slice's risk depends on whether defaults happen together (correlation): correlation becomes tradeable.",
+               "hook": "'Slice it, price the correlation'."}},
+    "c18-002": {
+        "tr": {"intu": "iTraxx Europe: Avrupa'nın en likit 125 yatırım dereceli CDS'inin eşit ağırlıklı sepeti; likidite anketiyle her 6 ayda güncellenir.",
+               "real": "iTraxx ve CDX endeksleri bugün S&P Dow Jones Indices tarafından yönetiliyor (IHS Markit'in S&P Global'e katılması sonrası).",
+               "hook": "'125 likit isim, 6 ayda bir taze sepet'."},
+        "en": {"intu": "iTraxx Europe: an equally weighted basket of Europe's 125 most liquid investment-grade CDS; refreshed every 6 months via a liquidity poll.",
+               "real": "The iTraxx and CDX indices are now administered by S&P Dow Jones Indices (after IHS Markit joined S&P Global).",
+               "hook": "'125 liquid names, a fresh basket every 6 months'."}},
+    "c18-003": {
+        "tr": {"intu": "ABS'de her sınıf ayrı varlıklarla desteklenir; CDO'da tüm dilimler aynı havuzla desteklenir ve kayıp sırasıyla dağıtılır.",
+               "hook": "'ABS ayrı havuzlar, CDO tek havuz dilimleri'."},
+        "en": {"intu": "In an ABS each class is backed by separate assets; in a CDO all slices share one pool and losses are allocated in order.",
+               "hook": "'ABS separate pools, CDO slices of one pool'."}},
+    "c18-004": {
+        "tr": {"intu": "Kredi endeksi = tahvil almadan kurulmuş CDO: sadece CDS'ler, fon yok. Endeksin fonlu CDO'ya oranı, CDS'in tahvile oranı gibi.",
+               "hook": "'Endeks / CDO = CDS / tahvil'."},
+        "en": {"intu": "A credit index = a CDO built without buying bonds: just CDS, no funding. The index is to a funded CDO what a CDS is to a bond.",
+               "hook": "'Index / CDO = CDS / bond'."}},
+    "c18-005": {
+        "tr": {"intu": "Endeks spread'i bileşenlerin basit ortalaması değil, DV01 ağırlıklı ortalaması: riskli isimlerin annuitesi küçük olduğu için ağırlıkları azdır.",
+               "hook": "'Endeks ≤ basit ortalama'."},
+        "en": {"intu": "The index spread isn't a simple average of components but a DV01-weighted one: risky names have small annuities, so they weigh less.",
+               "hook": "'Index ≤ simple average'."}},
+    "c18-006": {
+        "tr": {"intu": "Çok riskli isim yakında temerrüde düşecek; onun yüksek spread'i kısa süre ödenir, kalan sağlam ismin düşük spread'i uzun süre. Endeks basit ortalamanın çok altında.",
+               "hook": "'Yüksek spread kısa yaşar'."},
+        "en": {"intu": "The very risky name will default soon; its high spread is paid briefly, the solid name's low spread for long. The index is far below the simple average.",
+               "hook": "'A high spread lives short'."}},
+    "c18-007": {
+        "tr": {"intu": "Endeksteki bir isim batınca satıcı o ismin payını öder; endeks daha küçük nominalle yaşamaya devam eder.",
+               "steps": ["Temerrüt: satıcı \\(N/n\\) öder, batık tahvili alır.", "Kalan nominal \\((n-1)N/n\\).", "Primler kalan nominal üzerinden sürer."],
+               "hook": "'Bir isim düşer, sepet küçülür, oyun sürer'."},
+        "en": {"intu": "When a name in the index defaults the seller pays that name's share; the index carries on with a smaller notional.",
+               "steps": ["Default: seller pays \\(N/n\\), takes the defaulted bond.", "Remaining notional \\((n-1)N/n\\).", "Premiums continue on the remaining notional."],
+               "hook": "'One name falls, the basket shrinks, the game goes on'."}},
+    "c18-008": {
+        "tr": {"intu": "Kredi endeksi ile tek isim CDS'leri arasında arbitraj zor: restructuring şartları farklı ve tek isim CDS'leri tek tek işlemek pahalı.",
+               "hook": "'Şartlar farklı, maliyet yüksek: arbitraj zor'."},
+        "en": {"intu": "Arbitrage between a credit index and single-name CDS is hard: restructuring terms differ and trading each name is costly.",
+               "hook": "'Different terms, high cost: hard arbitrage'."}},
+    "c18-009": {
+        "tr": {"intu": "Standart dilimler: equity (0–3%, ilk kayıp), mezzanine, senior, super senior. Equity upfront + sabit running ile kote edilir.",
+               "hook": "'İlk kayıp en pahalı, son kayıp en ucuz'."},
+        "en": {"intu": "Standard slices: equity (0–3%, first loss), mezzanine, senior, super senior. Equity is quoted as upfront + fixed running.",
+               "hook": "'First loss is dearest, last loss cheapest'."}},
+    "c18-010": {
+        "tr": {"intu": "Dilim değeri iki şeye bağlı: ortalama temerrüt olasılığı ve temerrütlerin birlikte olma eğilimi (korelasyon). Krizde korelasyon sıçrar.",
+               "real": "Mayıs 2005'te GM ve Ford'un notları düşürülünce equity ve mezzanine tranşları beklenmedik yönlerde hareket etti; korelasyon işlemlerindeki birçok hedge fon büyük zarar etti.",
+               "hook": "'Olasılık ve birliktelik'."},
+        "en": {"intu": "A slice's value depends on two things: the average default probability and the tendency of defaults to cluster (correlation). Correlation jumps in crises.",
+               "real": "In May 2005, when GM and Ford were downgraded, equity and mezzanine tranches moved in unexpected directions; many hedge funds in correlation trades lost heavily.",
+               "hook": "'Probability and togetherness'."}},
+    "c18-011": {
+        "tr": {"intu": "Equity ilk temerrütte kayıp yaşar (çok olası), senior ancak hepsi batarsa (az olası). Aynı sepet, çok farklı riskler.",
+               "hook": "'İlk düşen equity'yi yakar'."},
+        "en": {"intu": "Equity loses on the first default (very likely), senior only if all default (unlikely). Same basket, very different risks.",
+               "hook": "'The first to fall burns the equity'."}},
+    "c18-012": {
+        "tr": {"intu": "Korelasyon artınca ya hiç temerrüt olmaz ya da hepsi birlikte olur: equity kazanır (hiç temerrüt şansı artar), senior kaybeder (hep birlikte batma şansı artar).",
+               "hook": "'Equity korelasyonda uzun, senior kısa'."},
+        "en": {"intu": "As correlation rises, either no defaults or many together: equity gains (more chance of none), senior loses (more chance of all together).",
+               "hook": "'Equity is long correlation, senior short'."}},
+    "c18-013": {
+        "tr": {"intu": "Dilim kaybı = portföy kaybının [a, d] aralığına düşen kısmı: a strike'lı call al, d strike'lı call sat (call spread).",
+               "sym": [["L", "portföy kaybı"], ["a", "alt bağlanma noktası (attachment)"], ["d", "üst nokta (detachment)"]],
+               "hook": "'Tranş = kayıp üzerine call spread'."},
+        "en": {"intu": "Slice loss = the part of portfolio loss falling in [a, d]: long a call struck at a, short a call struck at d (a call spread).",
+               "sym": [["L", "portfolio loss"], ["a", "attachment point"], ["d", "detachment point"]],
+               "hook": "'Tranche = call spread on losses'."}},
+    "c18-014": {
+        "tr": {"intu": "Her 6 ayda yeni seri: kötüleşenler çıkar, iyiler girer. Yeni seri daha iyi kalite, daha düşük spread.",
+               "hook": "'Roll = sepeti tazele'."},
+        "en": {"intu": "A new series every 6 months: deteriorating names out, good ones in. The new series has better quality, lower spread.",
+               "hook": "'Roll = refresh the basket'."}},
+    "c18-015": {
+        "tr": {"intu": "Her roll'da yeni seriye geçen yatırımcı kötüleşen isimlerden kurtulur; eski seride kalan, o isimlerin 'ani temerrüt' riskini taşır.",
+               "hook": "'Roll eden kaçar, kalan taşır'."},
+        "en": {"intu": "An investor rolling into each new series escapes deteriorating names; one staying in the old series bears their 'jump to default' risk.",
+               "hook": "'Rollers escape, stayers carry'."}},
+    "c18-016": {
+        "tr": {"intu": "Vadeye kadar tutan için önemli olan temerrüt kaybı; işlem portföyü için ise spread'lerin piyasa değerine etkisi (MTM kaybı).",
+               "hook": "'Tutana temerrüt, işleme MTM'."},
+        "en": {"intu": "For a hold-to-maturity investor what matters is default loss; for a trading book it's spreads' effect on market value (MTM loss).",
+               "hook": "'Default for holders, MTM for traders'."}},
+    "c18-017": {
+        "tr": {"intu": "Hayatta kalma olasılığıyla ağırlıklı iskonto = 'temerrüt edebilir iskonto faktörü'. CDS'in prim ve koruma bacakları bununla hesaplanır.",
+               "sym": [["\\tilde B(t_0,t_i)=B(t_0,t_i)(1-p)^{i-1}", "riskli iskonto faktörü"], ["A=\\sum\\tilde B\\delta", "riskli annuite"]],
+               "hook": "'İskonto × hayatta kalma'."},
+        "en": {"intu": "Discount weighted by survival probability = the 'defaultable discount factor'. The CDS premium and protection legs are computed with it.",
+               "sym": [["\\tilde B(t_0,t_i)=B(t_0,t_i)(1-p)^{i-1}", "risky discount factor"], ["A=\\sum\\tilde B\\delta", "risky annuity"]],
+               "hook": "'Discount × survival'."}},
+    "c18-018": {
+        "tr": {"intu": "Endekste temerrütte primler durmaz, küçülen nominal üzerinden devam eder; düğüm sayısı da artar.",
+               "hook": "'Endeks ölmez, küçülür'."},
+        "en": {"intu": "In an index premiums don't stop at a default, they continue on a smaller notional; the number of nodes also grows.",
+               "hook": "'The index doesn't die, it shrinks'."}},
+    "c18-019": {
+        "tr": {"intu": "ABX.HE: subprime konut MBS'lerinin endeksi; 2007'de subprime çöküşünü fiyatlarıyla ilk gösteren göstergelerden biri oldu.",
+               "real": "ABX endekslerinin BBB− dilimleri 2007 başında sert düşmeye başladı; 'The Big Short'ta anlatılan subprime kısa pozisyonları bu tip kontratlarla kuruldu.",
+               "hook": "'Subprime'ın termometresi'."},
+        "en": {"intu": "ABX.HE: an index of subprime home-loan MBS; in 2007 it was among the first gauges to show the subprime collapse in prices.",
+               "real": "The BBB− tranches of the ABX indices began falling sharply in early 2007; the subprime shorts described in 'The Big Short' were built with such contracts.",
+               "hook": "'Subprime's thermometer'."}},
+    "c18-020": {
+        "tr": {"intu": "LCDS: tahvil yerine teminatlı banka kredisine CDS. Kredi erken ödenebildiği için kontrat iptal edilebilir (cancellable).",
+               "hook": "'Kredi kapanırsa sigorta da biter'."},
+        "en": {"intu": "LCDS: CDS on a secured bank loan instead of a bond. Since the loan can be prepaid, the contract is cancellable.",
+               "hook": "'If the loan closes, the insurance ends'."}},
+    "c18-021": {
+        "tr": {"intu": "Kriz fonlu CDO piyasasını durdurdu ama standart endeksler işlem görmeye devam etti: likit, standart araçlar krizde ayakta kaldı.",
+               "hook": "'Kriz karmaşığı öldürdü, standardı yaşattı'."},
+        "en": {"intu": "The crisis stopped the funded CDO market but standard indices kept trading: liquid, standard tools survived the crisis.",
+               "hook": "'The crisis killed the complex, kept the standard'."}},
+    "c18-022": {
+        "tr": {"intu": "Endeks = fonlanmamış CDO; dilimler aynı kayıp dağılımının farklı kesitleri; korelasyon olasılığı uçlara iter.",
+               "hook": "'Bir dağılım, birçok dilim'."},
+        "en": {"intu": "Index = unfunded CDO; slices are different cuts of the same loss distribution; correlation pushes probability to the tails.",
+               "hook": "'One distribution, many slices'."}},
+    "c18-023": {
+        "tr": {"intu": "Bağımsızlıkta equity çok riskli, senior çok güvenli; tam korelasyonda üçü aynı. Korelasyon riski dilimler arasında yeniden dağıtır.",
+               "steps": ["Equity: \\(1-0.9^3=27.1\\%\\).", "Mezzanine: \\(3(0.01)(0.9)+0.001=2.8\\%\\).", "Senior: \\(0.1^3=0.1\\%\\).", "ρ = 1: üçü de 10%."],
+               "hook": "'Korelasyon riski taşır, yok etmez'."},
+        "en": {"intu": "With independence equity is very risky, senior very safe; with perfect correlation all three are the same. Correlation reallocates risk across slices.",
+               "steps": ["Equity: \\(1-0.9^3=27.1\\%\\).", "Mezzanine: \\(3(0.01)(0.9)+0.001=2.8\\%\\).", "Senior: \\(0.1^3=0.1\\%\\).", "ρ = 1: all three 10%."],
+               "hook": "'Correlation moves risk, doesn't destroy it'."}},
+    "c18-024": {
+        "tr": {"intu": "Güncel iTraxx serisini incele: kim çıktı, kim girdi, kupon ve spread ne? Basit ortalama ile karşılaştır.",
+               "steps": ["Güncel seri ve roll tarihini bul.", "Değişen isimleri listele.", "Sabit kupon ve spread'i not et.", "Bileşen CDS'lerin basit ortalamasıyla karşılaştır."],
+               "hook": "'Sepetin içine bak'."},
+        "en": {"intu": "Examine the current iTraxx series: who left, who joined, what are the coupon and spread? Compare with the simple average.",
+               "steps": ["Find the current series and roll date.", "List changed names.", "Note the fixed coupon and spread.", "Compare with the simple average of component CDS."],
+               "hook": "'Look inside the basket'."}},
+}

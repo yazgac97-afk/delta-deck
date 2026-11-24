@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'">
+  <title>Delta Deck</title>
+  <link rel="stylesheet" href="vendor/katex/katex.min.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <aside id="sidebar">
+      <div class="brand">
+        <div class="brand-title">Delta Deck</div>
+        <div class="brand-sub" data-i18n="subtitle"></div>
+      </div>
+      <nav id="nav">
+        <button data-view="home" class="nav-btn active"><span class="ico">◎</span><span data-i18n="nav_home"></span></button>
+        <button data-view="study" class="nav-btn"><span class="ico">▶</span><span data-i18n="nav_study"></span></button>
+        <button data-view="learn" class="nav-btn"><span class="ico">☰</span><span data-i18n="nav_learn"></span></button>
+        <button data-view="search" class="nav-btn"><span class="ico">⌕</span><span data-i18n="nav_search"></span></button>
+        <button data-view="stats" class="nav-btn"><span class="ico">▤</span><span data-i18n="nav_stats"></span></button>
+        <button data-view="method" class="nav-btn"><span class="ico">✦</span><span data-i18n="nav_method"></span></button>
+        <button data-view="settings" class="nav-btn"><span class="ico">⚙</span><span data-i18n="nav_settings"></span></button>
+      </nav>
+      <div class="side-bottom">
+        <div class="lang-toggle" role="group">
+          <button data-lang="en" class="lang-btn">EN</button>
+          <button data-lang="tr" class="lang-btn">TR</button>
+        </div>
+        <button id="themeBtn" class="ghost small" data-i18n="theme"></button>
+      </div>
+    </aside>
+    <main id="main"></main>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+  <script src="vendor/katex/katex.min.js"></script>
+  <script src="vendor/katex/contrib/auto-render.min.js"></script>
+  <script src="data/cards.js"></script>
+  <script src="srs.js"></script>
+  <script src="ai.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

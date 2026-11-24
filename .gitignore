@@ -1,0 +1,8 @@
+node_modules/
+dist/
+*.zip
+__pycache__/
+*.pyc
+content/src_*.txt
+content/out/
+content/media/
