@@ -204,3 +204,6 @@ ul.sym li { display: contents; }
 [data-theme="light"] .ai > summary, [data-theme="light"] .ai-item-h b, [data-theme="light"] .ai-md h3, [data-theme="light"] .ai-md h4, [data-theme="light"] .ai-combo-t { color: #6d28d9; }
 #aiKey { width: 300px; }
 .primary:disabled { opacity: .45; cursor: default; }
+/* book selector */
+.book-sel { width: 100%; margin-top: 10px; background: var(--panel2); color: var(--text); border: 1px solid var(--line);
+  border-radius: 8px; padding: 6px 8px; font-size: 12.5px; }

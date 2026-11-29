@@ -1,8 +1,17 @@
 (function () {
   "use strict";
-  const DATA = window.NEFTCI_DATA;
+  // ---------- books ----------
+  // Every book registers itself in window.DD_BOOKS (data/books.js + data/<code>.js).
+  // One book is active at a time; each keeps its own progress under its own storage key.
+  const BOOKS = (window.DD_BOOKS || []).filter((b) => b && b.data && b.data.chapters && b.data.chapters.length);
+  const GLOBAL_KEY = "dd_global";
+  let G = {};
+  try { G = JSON.parse(localStorage.getItem(GLOBAL_KEY) || "{}") || {}; } catch (e) { G = {}; }
+  const saveG = () => { try { localStorage.setItem(GLOBAL_KEY, JSON.stringify(G)); } catch (e) {} };
+  const BOOK = BOOKS.find((b) => b.code === G.book) || BOOKS[0];
+  const DATA = BOOK.data;
   const SRS = window.SRS;
-  const STORE_KEY = "neftci_pfe_v1";
+  const STORE_KEY = BOOK.store;
 
   // ---------- i18n ----------
   const T = {
@@ -58,6 +67,7 @@
     ALL.push(c); BY_ID[c.id] = c;
   }));
   const TYPE_KEYS = Object.keys(DATA.types);
+  T.en.subtitle = BOOK.sub.en; T.tr.subtitle = BOOK.sub.tr;
 
   function defaultStore() {
     return {
@@ -66,7 +76,7 @@
       cards: {}, log: [], days: {}, learnPos: {},
     };
   }
-  let S = load();
+  let S = withGlobal(load());
 
   function load() {
     try {
@@ -86,9 +96,12 @@
       s.settings.knownT = TYPE_KEYS.slice();
       ["cards", "days", "learnPos"].forEach((k) => (s[k] = s[k] || {}));
       s.log = s.log || [];
+      if (G.lang) s.settings.lang = G.lang;
+      if (G.theme) s.settings.theme = G.theme;
       return s;
     } catch (e) { return defaultStore(); }
   }
+  function withGlobal(s) { if (G.lang) s.settings.lang = G.lang; if (G.theme) s.settings.theme = G.theme; return s; }
   function save() {
     try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { toast("Storage error: " + e.message); }
   }
@@ -105,7 +118,11 @@
   const today = () => { const k = dayKey(Date.now()); if (!S.days[k]) S.days[k] = { new: 0, rev: 0 }; return S.days[k]; };
   const st = (id) => S.cards[id] || null;
   const chTitle = (no) => { const ch = DATA.chapters.find((c) => c.no === no); return ch ? loc(ch.title) : ""; };
-  const chLabel = (no) => (no === 99 ? (L() === "tr" ? "Kitap geneli" : "Whole book") : (L() === "tr" ? "Bölüm " : "Chapter ") + no);
+  const chLabel = (no) => {
+    const ch = DATA.chapters.find((c) => c.no === no);
+    if (ch && ch.label) return loc(ch.label);
+    return no === 99 ? (L() === "tr" ? "Kitap geneli" : "Whole book") : (L() === "tr" ? "Bölüm " : "Chapter ") + no;
+  };
 
   // ---------- helpers ----------
   const $ = (sel, root) => (root || document).querySelector(sel);
@@ -234,7 +251,7 @@
       const seen = ch.cards.filter((x) => st(x.id) && st(x.id).type !== "new").length;
       const row = el("label", { class: "chapter-row" });
       row.innerHTML = `<input type="checkbox" ${S.settings.scope.includes(ch.no) ? "checked" : ""}>
-        <span class="ch-no">${ch.no === 99 ? "★" : ch.no}</span>
+        <span class="ch-no">${ch.no === 99 ? "★" : (ch.short || ch.no)}</span>
         <span class="ch-title">${loc(ch.title)}<span class="ch-pages">${ch.pages ? t("pages") + " " + ch.pages : ""}</span></span>
         <span class="ch-counts"><b class="c-new">${cc.neu}</b> <b class="c-learn">${cc.learn}</b> <b class="c-rev">${cc.rev}</b></span>
         <span class="bar"><span style="width:${(100 * seen / total).toFixed(0)}%"></span></span>`;
@@ -298,7 +315,7 @@
       ${c.img ? `<img class="diagram" src="assets/img/${c.img}" alt="diagram">` : ""}
       ${deepBlock(c)}
       ${ex ? `<div class="note"><span class="note-l">${t("note")}</span>${ex}</div>` : ""}
-      <div class="src">${t("source")}: Neftci (2008), ${loc(c.src)}</div>
+      <div class="src">${t("source")}: ${BOOK.cite}, ${loc(c.src)}</div>
       ${AI ? AI.block(c) : ""}`;
   }
 
@@ -527,7 +544,11 @@
       <h2>İlerlemen</h2><p>İlerleme bu bilgisayarda saklanır. Yedeklemek ya da başka bilgisayara taşımak için Ayarlar → Dışa aktar.</p>`,
   };
   function viewMethod(main) {
-    const box = el("section", { class: "panel prose" }, METHOD[L()]);
+    let html = METHOD[L()]
+      .replace("Neftci's <i>Principles of Financial Engineering</i> (2nd ed.)", BOOK.mtitle.en)
+      .replace("Neftci'nin <i>Principles of Financial Engineering</i> (2. baskı) kitabını", BOOK.mtitle.tr + " kitabını");
+    if (BOOK.mnote) html = html.replace("<h2>Daily routine", `<p>${BOOK.mnote.en}</p><h2>Daily routine`).replace("<h2>Günlük rutin", `<p>${BOOK.mnote.tr}</p><h2>Günlük rutin`);
+    const box = el("section", { class: "panel prose" }, html);
     main.appendChild(box); math(box);
   }
 
@@ -565,8 +586,14 @@
 
   // ---------- events ----------
   document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => { if (b.dataset.view === "study") studyState = studyState && studyState.card ? studyState : null; setView(b.dataset.view); }));
-  document.querySelectorAll(".lang-btn").forEach((b) => b.addEventListener("click", () => { S.settings.lang = b.dataset.lang; save(); render(); }));
-  $("#themeBtn").addEventListener("click", () => { S.settings.theme = S.settings.theme === "dark" ? "light" : "dark"; save(); render(); });
+  (function bookSelector() {
+    const sel = $("#bookSel"); if (!sel) return;
+    sel.innerHTML = BOOKS.map((b) => `<option value="${b.code}" ${b === BOOK ? "selected" : ""}>${b.short}</option>`).join("");
+    sel.hidden = BOOKS.length < 2;
+    sel.addEventListener("change", () => { G.book = sel.value; saveG(); location.reload(); });
+  })();
+  document.querySelectorAll(".lang-btn").forEach((b) => b.addEventListener("click", () => { S.settings.lang = b.dataset.lang; G.lang = S.settings.lang; saveG(); save(); render(); }));
+  $("#themeBtn").addEventListener("click", () => { S.settings.theme = S.settings.theme === "dark" ? "light" : "dark"; G.theme = S.settings.theme; saveG(); save(); render(); });
   document.addEventListener("keydown", (e) => {
     if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
     if (e.target && e.target.closest && e.target.closest(".ai") && (e.code === "Space" || e.key === "Enter")) return;
@@ -583,7 +610,7 @@
     }
   });
 
-  const aiReady = AI ? AI.init({ L, t, loc, DATA, BY_ID, chTitle, chLabel, math, toast, goSettings: () => setView("settings") }) : null;
+  const aiReady = AI ? AI.init({ L, t, loc, DATA, BOOK, BY_ID, chTitle, chLabel, math, toast, goSettings: () => setView("settings") }) : null;
   render();
   if (aiReady) aiReady.then(() => { if (view === "study" || view === "learn") render(); });
 })();

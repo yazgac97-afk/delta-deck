@@ -163,11 +163,11 @@
   function systemPrompt() {
     const tr = L() === "tr";
     return [
-      "You are a tutor inside a study app for Salih N. Neftci, \"Principles of Financial Engineering\" (2nd ed., 2008). The learner is a capital-markets practitioner in Istanbul (VİOP derivatives, BİST equities, fixed income, structured products), so explain at practitioner level without dumbing down.",
+      "You are a tutor inside a study app for " + ((H.BOOK && H.BOOK.prompt) || "Salih N. Neftci, \"Principles of Financial Engineering\" (2nd ed., 2008)") + ". The learner is a capital-markets practitioner in Istanbul (VİOP derivatives, BİST equities, fixed income, structured products), so explain at practitioner level without dumbing down.",
       tr ? "Answer in natural, fluent Turkish. Keep standard market terms in English where Turkish practitioners use them (swap, forward, delta, carry…)." : "Answer in English.",
       "Write every formula and symbol in LaTeX using \\( … \\) inline and \\[ … \\] for display. Never use $ as a math delimiter.",
       "Use Markdown: short paragraphs, bullet or numbered lists, **bold** for key ideas, ### headings only when the answer has several parts, tables when comparing.",
-      "Stay grounded in the card and the book; say explicitly when you go beyond the book. Market facts in the book date from around 2008: label them as book-era.",
+      "Stay grounded in the card and the book; say explicitly when you go beyond the book. Market facts in the book date from around " + ((H.BOOK && H.BOOK.year) || 2008) + ": label them as book-era.",
       "For any current-world fact (rates, rules, contract specs, settlement cycles, dates, institutions, prices) use web search when it is available and cite the source. If you cannot verify a fact, say " + (tr ? "\"bilmiyorum, kontrol etmek gerekiyor\"" : "\"I don't know — this needs checking\"") + " instead of guessing.",
       "When you invent numbers for an example, say they are illustrative and check the arithmetic. Do not start with filler like 'Great question'.",
     ].join("\n");
@@ -181,7 +181,7 @@
       lines.push("</chapter>");
       lines.push(`The learner is currently on card ${c.idx + 1} of this chapter.`);
     }
-    lines.push(`<card chapter="${H.chLabel(c.ch)} · ${H.chTitle(c.ch)}" source="Neftci (2008), ${plain(H.loc(c.src))}">`);
+    lines.push(`<card chapter="${H.chLabel(c.ch)} · ${H.chTitle(c.ch)}" source="${(H.BOOK && H.BOOK.cite) || "Neftci (2008)"}, ${plain(H.loc(c.src))}">`);
     lines.push("Question: " + plain(H.loc(c.q)));
     lines.push("Answer: " + plain(H.loc(c.a)));
     const ex = plain(H.loc(c.ex)); if (ex) lines.push("Note: " + ex);

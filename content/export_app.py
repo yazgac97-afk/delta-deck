@@ -8,7 +8,8 @@ import importlib.util, glob, json, os, re, shutil, sys
 import build
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
-APP = sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app")
+_REPO_APP = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "app")
+APP = sys.argv[1] if len(sys.argv) > 1 else os.environ.get("DD_APP") or (_REPO_APP if os.path.isdir(_REPO_APP) else "/home/claude/neftci_app")
 IMG = os.path.join(APP, "assets", "img")
 os.makedirs(IMG, exist_ok=True)
 
