@@ -14,7 +14,7 @@ DIAGRAMS = {
     "nastypath": ("payoff", {"title": "Table 16.4: the nasty path, delta-hedged long OTM call ($10m 104 call, 30 days)", "xlabel": "Days to expiration", "ylabel": "Cumulative P/L ($000)", "ticks": True, "hline0": True,
         "lines": [([30, 27, 24, 21, 18, 15, 12, 9, 6, 3, 2, 1, 0], [0, -6.4, -14.6, -25.1, -38.8, -56.7, -80.6, -113.1, -159.5, -232.1, -268.2, -318.2, -439.4], "cumulative P/L of option + short futures hedge"),
                   ([30, 0], [-190, -190], "premium paid (naive 'maximum loss')", "--")],
-        "marks": [(0, "−439k vs −190k premium")]}),
+        "marks": [(0, "−439k")]}),
 }
 
 CARDS = [

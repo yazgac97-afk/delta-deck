@@ -13,7 +13,7 @@ def dd(tr, en):
 DIAGRAMS = {
     "alphafair": ("payoff", {"title": "Table 10.1: fair value alpha (theta per gamma) vs volatility, zero rates", "xlabel": "Volatility (%)", "ylabel": "Fair alpha ($ per gamma per day)", "ticks": True, "hline0": False,
         "lines": [([2, 4, 6, 8, 10, 12, 14, 16, 18, 20, 24, 28, 32, 36, 40, 44], [56, 225, 506, 899, 1405, 2023, 2754, 3596, 4551, 5618, 8086, 11002, 14363, 18168, 22416, 27105], "alpha ∝ σ² (independent of expiry)")],
-        "marks": [(9.6, "calendar example: 1,297 → break-even ≈ 9.6 vol")]}),
+        "marks": [(9.6, "BE ≈ 9.6 vol")]}),
 }
 
 CARDS = [

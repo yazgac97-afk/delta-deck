@@ -94,6 +94,16 @@ def draw_payoff(path, spec, width=4.6, height=3.0):
     """spec: {title, xlabel, ylabel, lines:[(xs, ys, label, style)], marks:[(x, label)], hline0: True}
     style: 'solid' | 'dashed' | 'dotted'; color chosen by order."""
     cols = ["#175cd3", "#b42318", "#1a7f37", "#6941c6", "#b54708"]
+    import textwrap
+    esc = lambda t: (t or "").replace("$", r"\$")
+    spec = dict(spec)
+    spec["lines"] = [tuple([l[0], l[1], esc(l[2])] + list(l[3:])) for l in spec["lines"]]
+    spec["marks"] = [(x, esc(lab)) for x, lab in spec.get("marks", [])]
+    for k in ("xlabel", "ylabel"):
+        if spec.get(k):
+            spec[k] = esc(spec[k])
+    if spec.get("title"):
+        spec["title"] = "\n".join(textwrap.wrap(esc(spec["title"]), 50))
     fig, ax = plt.subplots(figsize=(width, height), dpi=150)
     for i, ln in enumerate(spec["lines"]):
         xs, ys, lab = ln[0], ln[1], ln[2]
