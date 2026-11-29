@@ -15,7 +15,7 @@ _z = [-9 + i * 0.05 for i in range(241)]
 def _phi(x, m=0.0):
     return _m.exp(-0.5 * (x - m) ** 2) / _m.sqrt(2 * _m.pi)
 DIAGRAMS = {
-    "girsshift": ("payoff", {"title": "Changing the mean by reweighting: dP̃ = ξ dP, ξ(z) = exp(−µz − ½µ²) with µ = −5", "xlabel": "z", "ylabel": "density", "ticks": True, "hline0": True,
+    "girsshift": ("payoff", {"title": "Changing the mean by reweighting: dP̃ = ξ dP, ξ(z) = exp(−µz + ½µ²) with µ = −5", "xlabel": "z", "ylabel": "density", "ticks": True, "hline0": True,
         "lines": [(_z, [_phi(x, -5) for x in _z], "P: N(−5, 1)"), (_z, [_phi(x, 0) for x in _z], "P̃ = ξ·P: N(0, 1)", "--")],
         "marks": [(-5, "mean under P"), (0, "mean under P̃")]}),
 }
