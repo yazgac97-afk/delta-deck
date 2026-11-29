@@ -2,7 +2,7 @@
   "name": "delta-deck",
   "productName": "Delta Deck",
   "version": "1.0.0",
-  "description": "Delta Deck — spaced-repetition study app for Neftci, Principles of Financial Engineering (2nd ed.)",
+  "description": "Delta Deck — spaced-repetition study app for derivatives books (Neftci PFE, Sinclair Option Trading, ...)",
   "main": "main.js",
   "author": "Eray Yazgac",
   "license": "UNLICENSED",
