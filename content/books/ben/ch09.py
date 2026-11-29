@@ -1,4 +1,4 @@
-CHAPTER = {"no": 9, "pages": "255–284", "short": "A2", "label": "Ek A.7–A.12",
+CHAPTER = {"no": 9, "pages": "255–284", "short": "A2", "label": {"tr": "Ek A.7–A.12", "en": "Appendix A.7–A.12"},
            "title": {"tr": "Ek: BS formülü, Greek'ler, gölge Greek'ler, ödünç hisse, Sortino, sermaye yapısı arbitrajı", "en": "Appendix: BS formula, Greeks, shadow Greeks, borrowing shares, Sortino, capital structure arbitrage"}}
 
 def C(id, t, src, q, a, d, ex=None, img=None):

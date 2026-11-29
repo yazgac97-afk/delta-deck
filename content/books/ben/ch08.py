@@ -1,4 +1,4 @@
-CHAPTER = {"no": 8, "pages": "230–254", "short": "A1", "label": "Ek A.1–A.6",
+CHAPTER = {"no": 8, "pages": "230–254", "short": "A1", "label": {"tr": "Ek A.1–A.6", "en": "Appendix A.1–A.6"},
            "title": {"tr": "Ek: local vol, tarihsel vol ölçümü, ispatlar, yüzey modelleme", "en": "Appendix: local vol, measuring historical vol, proofs, modelling surfaces"}}
 
 def C(id, t, src, q, a, d, ex=None, img=None):
