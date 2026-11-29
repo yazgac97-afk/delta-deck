@@ -12,7 +12,7 @@ def dd(tr, en):
 
 _g = [40, 60, 80, 100, 120, 140, 160]
 DIAGRAMS = {
-    "gearcp": ("payoff", {"title": "Capital-at-risk note: short 50% ATM put + long geared ATM call (corrected 136.7%)", "xlabel": "Index at maturity (% of initial)", "ylabel": "Equity payoff (% of notional)", "ticks": True, "hline0": True,
+    "gearcp": ("payoff", {"title": "Capital-at-risk note: geared call + short put", "xlabel": "Index at maturity (% of initial)", "ylabel": "Equity payoff (% of notional)", "ticks": True, "hline0": True,
         "lines": [(_g, [-30, -20, -10, 0, 27.33, 54.67, 82.0], "136.7% call − 50% put (correct gearing)"),
                   (_g, [-30, -20, -10, 0, 34.17, 68.33, 102.5], "170.8% call − 50% put (book's figure)", "dashed")]}),
 }

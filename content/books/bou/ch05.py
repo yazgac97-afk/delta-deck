@@ -11,7 +11,7 @@ def dd(tr, en):
     return {"tr": tr, "en": en}
 
 DIAGRAMS = {
-    "ania": ("payoff", {"title": "Long-gamma delta-neutral book: daily P&L vs move (theta −1,000 RUB, breakeven ±1%)", "xlabel": "Daily stock move (%)", "ylabel": "Daily P&L (RUB)", "ticks": True, "hline0": True,
+    "ania": ("payoff", {"title": "Ania: daily P&L of a long-gamma book", "xlabel": "Daily stock move (%)", "ylabel": "Daily P&L (RUB)", "ticks": True, "hline0": True,
         "lines": [([-3, -2, -1, 0, 1, 2, 3], [8000, 3000, 0, -1000, 0, 3000, 8000], "P&L = −1,000 × (1 − (move/1%)²)")],
         "marks": [(2, "+2%: +3,000 RUB")]}),
 }
