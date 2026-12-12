@@ -179,7 +179,7 @@ jobs:
       - name: Pick a foldable hardware profile available on this runner
         id: dev
         run: |
-          avdmanager list device -c | tee devices.txt
+          "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" list device -c | tee devices.txt
           F=$(grep -iE "fold" devices.txt | head -1); [ -n "$F" ] || F=pixel_tablet
           echo "fold=$F" >> "$GITHUB_OUTPUT"
       - name: Enable KVM
@@ -212,7 +212,7 @@ jobs:
           git rm -rq --cached . 2>/dev/null || true
           mkdir -p "$D" && cp shots/* "$D"/
           git add runs && git commit -qm "emulator screenshots ${{ github.run_id }} ${{ matrix.label }}"
-          for i in 1 2 3; do git pull -q --rebase origin ci-shots 2>/dev/null; git push -q origin HEAD:ci-shots && break; sleep 3; done
+          for i in 1 2 3; do git pull -q --rebase origin ci-shots 2>/dev/null || true; git push -q origin HEAD:ci-shots && break; sleep 3; done
 
   publish:
     if: startsWith(github.ref, 'refs/tags/v')
