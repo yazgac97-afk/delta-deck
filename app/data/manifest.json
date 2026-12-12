@@ -1,0 +1,1098 @@
+{
+ "generated": "2026-12-12",
+ "totals": {
+  "books": 8,
+  "math": 32042,
+  "cards": 2211,
+  "sets": 145,
+  "diagrams": 228
+ },
+ "books": [
+  {
+   "code": "pfe",
+   "short": "Neftci · Principles of Financial Engineering",
+   "cite": "Neftci (2008)",
+   "year": 2008,
+   "prompt": "Salih N. Neftci, \"Principles of Financial Engineering\" (2nd ed., 2008)",
+   "sub": {
+    "en": "Principles of Financial Engineering · 2nd ed.",
+    "tr": "Principles of Financial Engineering · 2. baskı"
+   },
+   "cards": 840,
+   "sets": 23,
+   "diagrams": 98,
+   "deep": 840,
+   "notes": 137,
+   "missingEn": 0,
+   "types": {
+    "atom": 370,
+    "diyagram": 64,
+    "formul": 209,
+    "denklem": 38,
+    "kullanim": 39,
+    "zorlayici": 37,
+    "varyasyon": 30,
+    "uygulama": 53
+   },
+   "chapters": [
+    {
+     "no": 1,
+     "pages": "1–21",
+     "n": 36,
+     "imgs": 5
+    },
+    {
+     "no": 2,
+     "pages": "23–46",
+     "n": 61,
+     "imgs": 3
+    },
+    {
+     "no": 3,
+     "pages": "47–81",
+     "n": 62,
+     "imgs": 14
+    },
+    {
+     "no": 4,
+     "pages": "83–108",
+     "n": 44,
+     "imgs": 6
+    },
+    {
+     "no": 5,
+     "pages": "109–155",
+     "n": 58,
+     "imgs": 9
+    },
+    {
+     "no": 6,
+     "pages": "157–176",
+     "n": 36,
+     "imgs": 3
+    },
+    {
+     "no": 7,
+     "pages": "177–201",
+     "n": 29,
+     "imgs": 5
+    },
+    {
+     "no": 8,
+     "pages": "203–247",
+     "n": 52,
+     "imgs": 6
+    },
+    {
+     "no": 9,
+     "pages": "249–275",
+     "n": 35,
+     "imgs": 3
+    },
+    {
+     "no": 10,
+     "pages": "277–313",
+     "n": 37,
+     "imgs": 7
+    },
+    {
+     "no": 11,
+     "pages": "315–343",
+     "n": 30,
+     "imgs": 2
+    },
+    {
+     "no": 12,
+     "pages": "345–371",
+     "n": 34,
+     "imgs": 3
+    },
+    {
+     "no": 13,
+     "pages": "373–414",
+     "n": 45,
+     "imgs": 4
+    },
+    {
+     "no": 14,
+     "pages": "415–437",
+     "n": 26,
+     "imgs": 3
+    },
+    {
+     "no": 15,
+     "pages": "439–477",
+     "n": 41,
+     "imgs": 4
+    },
+    {
+     "no": 16,
+     "pages": "479–511",
+     "n": 32,
+     "imgs": 3
+    },
+    {
+     "no": 17,
+     "pages": "513–545",
+     "n": 33,
+     "imgs": 4
+    },
+    {
+     "no": 18,
+     "pages": "547–570",
+     "n": 24,
+     "imgs": 2
+    },
+    {
+     "no": 19,
+     "pages": "571–593",
+     "n": 23,
+     "imgs": 2
+    },
+    {
+     "no": 20,
+     "pages": "595–606",
+     "n": 19,
+     "imgs": 2
+    },
+    {
+     "no": 21,
+     "pages": "611–636",
+     "n": 33,
+     "imgs": 4
+    },
+    {
+     "no": 22,
+     "pages": "637–661",
+     "n": 32,
+     "imgs": 4
+    },
+    {
+     "no": 99,
+     "pages": "1–661",
+     "n": 18,
+     "imgs": 0
+    }
+   ]
+  },
+  {
+   "code": "sot",
+   "short": "Sinclair · Option Trading",
+   "cite": "Sinclair (2010)",
+   "year": 2010,
+   "prompt": "Euan Sinclair, \"Option Trading: Pricing and Volatility Strategies and Techniques\" (Wiley, 2010)",
+   "sub": {
+    "en": "Euan Sinclair · Wiley, 2010",
+    "tr": "Euan Sinclair · Wiley, 2010"
+   },
+   "cards": 353,
+   "sets": 16,
+   "diagrams": 27,
+   "deep": 353,
+   "notes": 53,
+   "missingEn": 0,
+   "types": {
+    "atom": 137,
+    "zorlayici": 71,
+    "uygulama": 13,
+    "varyasyon": 19,
+    "formul": 69,
+    "diyagram": 13,
+    "kullanim": 18,
+    "denklem": 13
+   },
+   "chapters": [
+    {
+     "no": 0,
+     "pages": "xi–xviii",
+     "n": 11,
+     "imgs": 0
+    },
+    {
+     "no": 1,
+     "pages": "1–6",
+     "n": 15,
+     "imgs": 0
+    },
+    {
+     "no": 2,
+     "pages": "7–20",
+     "n": 31,
+     "imgs": 2
+    },
+    {
+     "no": 3,
+     "pages": "21–40",
+     "n": 29,
+     "imgs": 3
+    },
+    {
+     "no": 4,
+     "pages": "41–61",
+     "n": 28,
+     "imgs": 0
+    },
+    {
+     "no": 5,
+     "pages": "63–88",
+     "n": 27,
+     "imgs": 2
+    },
+    {
+     "no": 6,
+     "pages": "89–116",
+     "n": 29,
+     "imgs": 11
+    },
+    {
+     "no": 7,
+     "pages": "117–136",
+     "n": 26,
+     "imgs": 0
+    },
+    {
+     "no": 8,
+     "pages": "137–151",
+     "n": 18,
+     "imgs": 1
+    },
+    {
+     "no": 9,
+     "pages": "153–164",
+     "n": 19,
+     "imgs": 2
+    },
+    {
+     "no": 10,
+     "pages": "165–189",
+     "n": 26,
+     "imgs": 2
+    },
+    {
+     "no": 11,
+     "pages": "191–213",
+     "n": 25,
+     "imgs": 2
+    },
+    {
+     "no": 12,
+     "pages": "215–226",
+     "n": 20,
+     "imgs": 1
+    },
+    {
+     "no": 13,
+     "pages": "227–252",
+     "n": 35,
+     "imgs": 1
+    },
+    {
+     "no": 14,
+     "pages": "253–262",
+     "n": 7,
+     "imgs": 0
+    },
+    {
+     "no": 15,
+     "pages": "263–270",
+     "n": 7,
+     "imgs": 0
+    }
+   ]
+  },
+  {
+   "code": "ben",
+   "short": "Bennett · Trading Volatility",
+   "cite": "Bennett (2014)",
+   "year": 2014,
+   "prompt": "Colin Bennett, \"Trading Volatility: Trading Volatility, Correlation, Term Structure and Skew\" (2014)",
+   "sub": {
+    "en": "Colin Bennett · 2014",
+    "tr": "Colin Bennett · 2014"
+   },
+   "cards": 172,
+   "sets": 10,
+   "diagrams": 9,
+   "deep": 172,
+   "notes": 49,
+   "missingEn": 0,
+   "types": {
+    "atom": 69,
+    "formul": 48,
+    "diyagram": 4,
+    "zorlayici": 20,
+    "kullanim": 7,
+    "varyasyon": 7,
+    "uygulama": 8,
+    "denklem": 9
+   },
+   "chapters": [
+    {
+     "no": 0,
+     "pages": "i–ii",
+     "n": 2,
+     "imgs": 0
+    },
+    {
+     "no": 1,
+     "pages": "1–34",
+     "n": 30,
+     "imgs": 2
+    },
+    {
+     "no": 2,
+     "pages": "35–72",
+     "n": 26,
+     "imgs": 2
+    },
+    {
+     "no": 3,
+     "pages": "73–98",
+     "n": 15,
+     "imgs": 0
+    },
+    {
+     "no": 4,
+     "pages": "99–132",
+     "n": 17,
+     "imgs": 0
+    },
+    {
+     "no": 5,
+     "pages": "133–151",
+     "n": 12,
+     "imgs": 1
+    },
+    {
+     "no": 6,
+     "pages": "153–182",
+     "n": 18,
+     "imgs": 0
+    },
+    {
+     "no": 7,
+     "pages": "183–228",
+     "n": 22,
+     "imgs": 2
+    },
+    {
+     "no": 8,
+     "pages": "230–254",
+     "n": 15,
+     "imgs": 1
+    },
+    {
+     "no": 9,
+     "pages": "255–284",
+     "n": 15,
+     "imgs": 1
+    }
+   ]
+  },
+  {
+   "code": "spot",
+   "short": "Sinclair · Positional Option Trading",
+   "cite": "Sinclair (2020)",
+   "year": 2020,
+   "prompt": "Euan Sinclair, \"Positional Option Trading: An Advanced Guide\" (Wiley, 2020)",
+   "sub": {
+    "en": "Euan Sinclair · Wiley, 2020",
+    "tr": "Euan Sinclair · Wiley, 2020"
+   },
+   "cards": 83,
+   "sets": 13,
+   "diagrams": 8,
+   "deep": 83,
+   "notes": 39,
+   "missingEn": 0,
+   "types": {
+    "atom": 43,
+    "denklem": 4,
+    "zorlayici": 7,
+    "formul": 11,
+    "varyasyon": 15,
+    "uygulama": 3
+   },
+   "chapters": [
+    {
+     "no": 0,
+     "pages": "17–21",
+     "n": 2,
+     "imgs": 0
+    },
+    {
+     "no": 1,
+     "pages": "22–31",
+     "n": 5,
+     "imgs": 0
+    },
+    {
+     "no": 2,
+     "pages": "33–50",
+     "n": 6,
+     "imgs": 0
+    },
+    {
+     "no": 3,
+     "pages": "51–61",
+     "n": 4,
+     "imgs": 0
+    },
+    {
+     "no": 4,
+     "pages": "62–76",
+     "n": 7,
+     "imgs": 1
+    },
+    {
+     "no": 5,
+     "pages": "77–104",
+     "n": 11,
+     "imgs": 1
+    },
+    {
+     "no": 6,
+     "pages": "105–134",
+     "n": 9,
+     "imgs": 1
+    },
+    {
+     "no": 7,
+     "pages": "135–146",
+     "n": 6,
+     "imgs": 1
+    },
+    {
+     "no": 8,
+     "pages": "147–168",
+     "n": 8,
+     "imgs": 1
+    },
+    {
+     "no": 9,
+     "pages": "169–197",
+     "n": 8,
+     "imgs": 1
+    },
+    {
+     "no": 10,
+     "pages": "198–207",
+     "n": 3,
+     "imgs": 0
+    },
+    {
+     "no": 11,
+     "pages": "208–220",
+     "n": 7,
+     "imgs": 1
+    },
+    {
+     "no": 12,
+     "pages": "221–231",
+     "n": 7,
+     "imgs": 1
+    }
+   ]
+  },
+  {
+   "code": "edx",
+   "short": "Bouzoubaa · Equity Derivatives Explained",
+   "cite": "Bouzoubaa (2014)",
+   "year": 2014,
+   "prompt": "Mohamed Bouzoubaa, \"Equity Derivatives Explained\" (Palgrave Macmillan, Financial Engineering Explained series, 2014)",
+   "sub": {
+    "en": "Mohamed Bouzoubaa · Palgrave Macmillan, 2014",
+    "tr": "Mohamed Bouzoubaa · Palgrave Macmillan, 2014"
+   },
+   "cards": 53,
+   "sets": 7,
+   "diagrams": 12,
+   "deep": 53,
+   "notes": 37,
+   "missingEn": 0,
+   "types": {
+    "atom": 18,
+    "denklem": 3,
+    "uygulama": 16,
+    "formul": 12,
+    "zorlayici": 4
+   },
+   "chapters": [
+    {
+     "no": 1,
+     "pages": "1–13",
+     "n": 7,
+     "imgs": 0
+    },
+    {
+     "no": 2,
+     "pages": "14–21",
+     "n": 4,
+     "imgs": 0
+    },
+    {
+     "no": 3,
+     "pages": "22–37",
+     "n": 10,
+     "imgs": 1
+    },
+    {
+     "no": 4,
+     "pages": "38–53",
+     "n": 9,
+     "imgs": 2
+    },
+    {
+     "no": 5,
+     "pages": "54–72",
+     "n": 11,
+     "imgs": 3
+    },
+    {
+     "no": 6,
+     "pages": "73–88",
+     "n": 7,
+     "imgs": 4
+    },
+    {
+     "no": 7,
+     "pages": "89–95",
+     "n": 5,
+     "imgs": 2
+    }
+   ]
+  },
+  {
+   "code": "bou",
+   "short": "Bouzoubaa & Osseiran · Exotic Options and Hybrids",
+   "cite": "Bouzoubaa & Osseiran (2010)",
+   "year": 2010,
+   "prompt": "Mohamed Bouzoubaa and Adel Osseiran, \"Exotic Options and Hybrids: A Guide to Structuring, Pricing and Trading\" (Wiley, 2010)",
+   "sub": {
+    "en": "Mohamed Bouzoubaa & Adel Osseiran · Wiley, 2010",
+    "tr": "Mohamed Bouzoubaa & Adel Osseiran · Wiley, 2010"
+   },
+   "cards": 248,
+   "sets": 22,
+   "diagrams": 30,
+   "deep": 248,
+   "notes": 133,
+   "missingEn": 0,
+   "types": {
+    "atom": 82,
+    "denklem": 3,
+    "formul": 90,
+    "uygulama": 52,
+    "zorlayici": 20,
+    "varyasyon": 1
+   },
+   "chapters": [
+    {
+     "no": 1,
+     "pages": "3–17",
+     "n": 10,
+     "imgs": 0
+    },
+    {
+     "no": 2,
+     "pages": "19–29",
+     "n": 5,
+     "imgs": 0
+    },
+    {
+     "no": 3,
+     "pages": "31–47",
+     "n": 9,
+     "imgs": 1
+    },
+    {
+     "no": 4,
+     "pages": "49–64",
+     "n": 8,
+     "imgs": 0
+    },
+    {
+     "no": 5,
+     "pages": "65–86",
+     "n": 9,
+     "imgs": 1
+    },
+    {
+     "no": 6,
+     "pages": "87–103",
+     "n": 10,
+     "imgs": 5
+    },
+    {
+     "no": 7,
+     "pages": "105–120",
+     "n": 10,
+     "imgs": 1
+    },
+    {
+     "no": 8,
+     "pages": "123–133",
+     "n": 8,
+     "imgs": 1
+    },
+    {
+     "no": 9,
+     "pages": "135–143",
+     "n": 8,
+     "imgs": 1
+    },
+    {
+     "no": 10,
+     "pages": "145–165",
+     "n": 13,
+     "imgs": 3
+    },
+    {
+     "no": 11,
+     "pages": "167–186",
+     "n": 14,
+     "imgs": 3
+    },
+    {
+     "no": 12,
+     "pages": "187–203",
+     "n": 11,
+     "imgs": 1
+    },
+    {
+     "no": 13,
+     "pages": "207–218",
+     "n": 10,
+     "imgs": 2
+    },
+    {
+     "no": 14,
+     "pages": "219–230",
+     "n": 9,
+     "imgs": 0
+    },
+    {
+     "no": 15,
+     "pages": "231–242",
+     "n": 8,
+     "imgs": 0
+    },
+    {
+     "no": 16,
+     "pages": "243–257",
+     "n": 15,
+     "imgs": 2
+    },
+    {
+     "no": 17,
+     "pages": "261–277",
+     "n": 16,
+     "imgs": 2
+    },
+    {
+     "no": 18,
+     "pages": "279–294",
+     "n": 16,
+     "imgs": 2
+    },
+    {
+     "no": 19,
+     "pages": "295–304",
+     "n": 14,
+     "imgs": 1
+    },
+    {
+     "no": 20,
+     "pages": "305–319",
+     "n": 14,
+     "imgs": 1
+    },
+    {
+     "no": 21,
+     "pages": "321–338",
+     "n": 18,
+     "imgs": 2
+    },
+    {
+     "no": 22,
+     "pages": "341–353",
+     "n": 13,
+     "imgs": 1
+    }
+   ]
+  },
+  {
+   "code": "tal",
+   "short": "Taleb · Dynamic Hedging",
+   "cite": "Taleb (1997)",
+   "year": 1997,
+   "prompt": "Nassim Nicholas Taleb, \"Dynamic Hedging: Managing Vanilla and Exotic Options\" (Wiley, 1997)",
+   "sub": {
+    "en": "Nassim Nicholas Taleb · Wiley, 1997",
+    "tr": "Nassim Nicholas Taleb · Wiley, 1997"
+   },
+   "cards": 268,
+   "sets": 31,
+   "diagrams": 24,
+   "deep": 268,
+   "notes": 94,
+   "missingEn": 0,
+   "types": {
+    "formul": 73,
+    "atom": 154,
+    "zorlayici": 4,
+    "uygulama": 37
+   },
+   "chapters": [
+    {
+     "no": 0,
+     "pages": "1–5",
+     "n": 4,
+     "imgs": 1
+    },
+    {
+     "no": 1,
+     "pages": "9–37",
+     "n": 20,
+     "imgs": 2
+    },
+    {
+     "no": 2,
+     "pages": "38–47",
+     "n": 8,
+     "imgs": 1
+    },
+    {
+     "no": 3,
+     "pages": "48–67",
+     "n": 14,
+     "imgs": 1
+    },
+    {
+     "no": 4,
+     "pages": "68–79",
+     "n": 10,
+     "imgs": 1
+    },
+    {
+     "no": 5,
+     "pages": "80–87",
+     "n": 9,
+     "imgs": 0
+    },
+    {
+     "no": 6,
+     "pages": "88–107",
+     "n": 14,
+     "imgs": 2
+    },
+    {
+     "no": 7,
+     "pages": "108–131",
+     "n": 16,
+     "imgs": 1
+    },
+    {
+     "no": 8,
+     "pages": "132–146",
+     "n": 8,
+     "imgs": 1
+    },
+    {
+     "no": 9,
+     "pages": "147–166",
+     "n": 13,
+     "imgs": 1
+    },
+    {
+     "no": 10,
+     "pages": "167–190",
+     "n": 14,
+     "imgs": 1
+    },
+    {
+     "no": 11,
+     "pages": "191–207",
+     "n": 11,
+     "imgs": 1
+    },
+    {
+     "no": 12,
+     "pages": "208–221",
+     "n": 11,
+     "imgs": 1
+    },
+    {
+     "no": 13,
+     "pages": "222–228",
+     "n": 6,
+     "imgs": 0
+    },
+    {
+     "no": 14,
+     "pages": "229–237",
+     "n": 6,
+     "imgs": 0
+    },
+    {
+     "no": 15,
+     "pages": "238–255",
+     "n": 10,
+     "imgs": 1
+    },
+    {
+     "no": 16,
+     "pages": "256–272",
+     "n": 12,
+     "imgs": 1
+    },
+    {
+     "no": 17,
+     "pages": "273–294",
+     "n": 12,
+     "imgs": 1
+    },
+    {
+     "no": 18,
+     "pages": "295–311",
+     "n": 10,
+     "imgs": 2
+    },
+    {
+     "no": 19,
+     "pages": "312–346",
+     "n": 13,
+     "imgs": 1
+    },
+    {
+     "no": 20,
+     "pages": "347–375",
+     "n": 11,
+     "imgs": 1
+    },
+    {
+     "no": 21,
+     "pages": "376–382",
+     "n": 4,
+     "imgs": 1
+    },
+    {
+     "no": 22,
+     "pages": "383–402",
+     "n": 9,
+     "imgs": 1
+    },
+    {
+     "no": 23,
+     "pages": "403–411",
+     "n": 3,
+     "imgs": 0
+    },
+    {
+     "no": 24,
+     "pages": "415–425",
+     "n": 3,
+     "imgs": 1
+    },
+    {
+     "no": 25,
+     "pages": "426–430",
+     "n": 2,
+     "imgs": 0
+    },
+    {
+     "no": 26,
+     "pages": "431–437",
+     "n": 2,
+     "imgs": 0
+    },
+    {
+     "no": 27,
+     "pages": "438–444",
+     "n": 2,
+     "imgs": 0
+    },
+    {
+     "no": 28,
+     "pages": "445–452",
+     "n": 3,
+     "imgs": 0
+    },
+    {
+     "no": 29,
+     "pages": "453–458",
+     "n": 3,
+     "imgs": 0
+    },
+    {
+     "no": 30,
+     "pages": "459–478",
+     "n": 5,
+     "imgs": 0
+    }
+   ]
+  },
+  {
+   "code": "nefm",
+   "short": "Neftci · Mathematics of Financial Derivatives",
+   "cite": "Neftci (2000)",
+   "year": 2000,
+   "prompt": "Salih N. Neftci, \"An Introduction to the Mathematics of Financial Derivatives\", 2nd ed. (Academic Press, 2000)",
+   "sub": {
+    "en": "Salih N. Neftci · Academic Press, 2nd ed., 2000",
+    "tr": "Salih N. Neftci · Academic Press, 2. baskı, 2000"
+   },
+   "cards": 194,
+   "sets": 23,
+   "diagrams": 20,
+   "deep": 194,
+   "notes": 25,
+   "missingEn": 0,
+   "types": {
+    "atom": 35,
+    "formul": 132,
+    "uygulama": 27
+   },
+   "chapters": [
+    {
+     "no": 0,
+     "pages": "xxi–xxvii",
+     "n": 2,
+     "imgs": 0
+    },
+    {
+     "no": 1,
+     "pages": "1–12",
+     "n": 6,
+     "imgs": 1
+    },
+    {
+     "no": 2,
+     "pages": "13–44",
+     "n": 13,
+     "imgs": 1
+    },
+    {
+     "no": 3,
+     "pages": "45–76",
+     "n": 12,
+     "imgs": 2
+    },
+    {
+     "no": 4,
+     "pages": "77–90",
+     "n": 6,
+     "imgs": 1
+    },
+    {
+     "no": 5,
+     "pages": "91–118",
+     "n": 11,
+     "imgs": 1
+    },
+    {
+     "no": 6,
+     "pages": "119–155",
+     "n": 12,
+     "imgs": 1
+    },
+    {
+     "no": 7,
+     "pages": "156–172",
+     "n": 7,
+     "imgs": 1
+    },
+    {
+     "no": 8,
+     "pages": "173–203",
+     "n": 9,
+     "imgs": 1
+    },
+    {
+     "no": 9,
+     "pages": "204–229",
+     "n": 10,
+     "imgs": 0
+    },
+    {
+     "no": 10,
+     "pages": "230–251",
+     "n": 9,
+     "imgs": 1
+    },
+    {
+     "no": 11,
+     "pages": "252–274",
+     "n": 9,
+     "imgs": 2
+    },
+    {
+     "no": 12,
+     "pages": "275–295",
+     "n": 9,
+     "imgs": 1
+    },
+    {
+     "no": 13,
+     "pages": "296–311",
+     "n": 8,
+     "imgs": 1
+    },
+    {
+     "no": 14,
+     "pages": "312–344",
+     "n": 12,
+     "imgs": 1
+    },
+    {
+     "no": 15,
+     "pages": "345–367",
+     "n": 9,
+     "imgs": 1
+    },
+    {
+     "no": 16,
+     "pages": "368–378",
+     "n": 7,
+     "imgs": 1
+    },
+    {
+     "no": 17,
+     "pages": "379–406",
+     "n": 8,
+     "imgs": 0
+    },
+    {
+     "no": 18,
+     "pages": "407–425",
+     "n": 6,
+     "imgs": 1
+    },
+    {
+     "no": 19,
+     "pages": "426–450",
+     "n": 8,
+     "imgs": 0
+    },
+    {
+     "no": 20,
+     "pages": "451–466",
+     "n": 6,
+     "imgs": 1
+    },
+    {
+     "no": 21,
+     "pages": "467–488",
+     "n": 7,
+     "imgs": 0
+    },
+    {
+     "no": 22,
+     "pages": "489–508",
+     "n": 8,
+     "imgs": 1
+    }
+   ]
+  }
+ ]
+}

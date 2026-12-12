@@ -1,5 +1,5 @@
-// Bridges the AI calls between the page and the main process.
-// The API key never reaches the page: it is stored (encrypted) and used only in the main process.
+// Bridges the page and the main process. The API key never reaches the page: it is stored with the
+// OS-backed safeStorage (DPAPI on Windows) and used only in the main process.
 const { contextBridge, ipcRenderer } = require("electron");
 
 const listeners = new Map();
@@ -14,4 +14,11 @@ contextBridge.exposeInMainWorld("neftciAI", {
   setKey: (k) => ipcRenderer.invoke("ai:setKey", k),
   start: (id, body, cb) => { listeners.set(id, cb); ipcRenderer.send("ai:start", { id, body }); },
   abort: (id) => ipcRenderer.send("ai:abort", id),
+  models: () => ipcRenderer.invoke("ai:models"),
+});
+
+contextBridge.exposeInMainWorld("ddNative", {
+  saveFile: (name, text) => ipcRenderer.invoke("dd:saveFile", { name, text }),
+  openFile: () => ipcRenderer.invoke("dd:openFile"),
+  version: ipcRenderer.sendSync("dd:version"),
 });

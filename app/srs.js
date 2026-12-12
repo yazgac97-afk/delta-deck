@@ -1,8 +1,19 @@
-/* Spaced-repetition scheduler (SM-2 family: learning steps, ease factor, growing intervals).
-   Card state: {type:'new'|'learn'|'review'|'relearn', step, due (ms), ivl (days), ease, reps, lapses, last} */
-(function () {
+/* Delta Deck scheduler (SM-2 family: learning steps, ease factor, growing intervals).
+   Card state: {type:'new'|'learn'|'review'|'relearn', step, due (ms), ivl (days), ease, reps, lapses, last}
+   Pure and deterministic: every function takes `now` from the caller (injected clock) and the
+   interval fuzz is derived from the card id and its review count, so the interval shown on a
+   grade button is exactly the interval that grading saves.
+   Transitions are unchanged from 1.0.0; only the fuzz source changed (1.0.0 used Math.random,
+   which could make the preview differ from the saved date by a day on intervals ≥ 3 days). */
+(function (root, factory) {
+  const api = factory();
+  if (typeof module === "object" && module.exports) module.exports = api;
+  else root.SRS = api;
+})(typeof self !== "undefined" ? self : this, function () {
+  "use strict";
   const MIN = 60 * 1000;
   const DAY = 24 * 60 * MIN;
+  const ROLLOVER_HOUR = 4; // the study day starts at 04:00 local time
 
   const DEFAULTS = {
     learnSteps: [1, 10],      // minutes
@@ -21,28 +32,49 @@
     return { type: "new", step: 0, due: 0, ivl: 0, ease: DEFAULTS.startEase, reps: 0, lapses: 0, last: 0 };
   }
 
-  function fuzz(days) {
+  // FNV-1a hash → [0, 1)
+  function unit(seed) {
+    let h = 2166136261;
+    const s = String(seed);
+    for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return (h >>> 0) / 4294967296;
+  }
+  function fuzz(days, seed) {
     if (days < 3) return days;
     const f = Math.max(1, Math.round(days * 0.05));
-    return days + Math.round((Math.random() * 2 - 1) * f);
+    return days + Math.round((unit(seed) * 2 - 1) * f);
   }
 
+  // Start of the study day containing ts (local time, 04:00 boundary). DST-safe: built from
+  // calendar fields rather than by subtracting 24 h.
   function startOfDay(ts) {
-    const d = new Date(ts);
-    d.setHours(4, 0, 0, 0); // day rolls over at 04:00 local
-    if (new Date(ts).getHours() < 4) d.setDate(d.getDate() - 1);
+    const t = new Date(ts);
+    const d = new Date(t.getFullYear(), t.getMonth(), t.getDate(), ROLLOVER_HOUR, 0, 0, 0);
+    if (t.getHours() < ROLLOVER_HOUR) d.setDate(d.getDate() - 1);
     return d.getTime();
   }
-
+  // Start of the study day `days` study days after the one containing `now`.
   function dueAfterDays(now, days) {
-    return startOfDay(now) + days * DAY;
+    const d = new Date(startOfDay(now));
+    d.setDate(d.getDate() + days);
+    d.setHours(ROLLOVER_HOUR, 0, 0, 0);
+    return d.getTime();
+  }
+  function endOfDay(now) { return dueAfterDays(now, 1); }
+  function dayKey(ts) {
+    const d = new Date(startOfDay(ts));
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
   }
 
-  // grade: 1 Again, 2 Hard, 3 Good, 4 Easy. Returns new state (does not mutate).
-  function answer(state, grade, now, cfg) {
+  // grade: 1 Again, 2 Hard, 3 Good, 4 Easy. Returns a new state (does not mutate).
+  // seed: stable card id (used only for the deterministic fuzz).
+  function answer(state, grade, now, cfg, seed) {
+    if (![1, 2, 3, 4].includes(grade)) throw new Error("grade must be 1–4");
+    if (typeof now !== "number" || !isFinite(now)) throw new Error("now must be a timestamp");
     const c = Object.assign({}, DEFAULTS, cfg || {});
-    const s = Object.assign({}, state || newState());
-    s.reps += 1;
+    const prev = state || newState();
+    const s = Object.assign({}, prev);
+    s.reps = (s.reps || 0) + 1;
     s.last = now;
     const learning = s.type === "new" || s.type === "learn";
     const relearning = s.type === "relearn";
@@ -77,9 +109,9 @@
     }
 
     // review card
-    const elapsed = Math.max(0, (now - (state.last || now)) / DAY);
+    const elapsed = Math.max(0, (now - (prev.last || now)) / DAY);
     if (grade === 1) {
-      s.lapses += 1;
+      s.lapses = (s.lapses || 0) + 1;
       s.ease = Math.max(c.minEase, s.ease - 0.2);
       s.ivl = Math.max(1, Math.round(s.ivl * c.lapseFactor));
       s.type = "relearn";
@@ -98,33 +130,38 @@
       ivl = Math.max(s.ivl + 2, Math.round(base * s.ease * c.easyBonus));
       s.ease = s.ease + 0.15;
     }
-    s.ivl = Math.min(c.maxIvl, fuzz(ivl));
+    s.ivl = Math.min(c.maxIvl, fuzz(ivl, (seed || "") + "|" + s.reps + "|" + grade));
     s.due = dueAfterDays(now, s.ivl);
     return s;
   }
 
-  // Human-readable preview of the next interval for each grade.
-  function preview(state, now, cfg) {
+  // Next due time for each grade — computed with the same function the grade action uses.
+  function preview(state, now, cfg, seed) {
     const out = {};
-    for (const g of [1, 2, 3, 4]) {
-      const s = answer(state, g, now, cfg);
-      const ms = s.due - now;
-      out[g] = ms;
-    }
+    for (const g of [1, 2, 3, 4]) out[g] = answer(state, g, now, cfg, seed).due - now;
     return out;
   }
 
   function fmt(ms, lang) {
+    const tr = lang === "tr";
     const m = Math.round(ms / MIN);
-    if (m < 60) return Math.max(1, m) + (lang === "tr" ? " dk" : "m");
+    if (m < 60) return Math.max(1, m) + (tr ? " dk" : " min");
     const h = Math.round(m / 60);
-    if (h < 20) return h + (lang === "tr" ? " sa" : "h");
+    if (h < 20) return h + (tr ? " sa" : " h");
     const d = Math.round(ms / DAY);
-    if (d < 31) return Math.max(1, d) + (lang === "tr" ? " g" : "d");
+    if (d < 31) return Math.max(1, d) + (tr ? " gün" : (d === 1 ? " day" : " days"));
     const mo = d / 30;
-    if (mo < 12) return mo.toFixed(1) + (lang === "tr" ? " ay" : "mo");
-    return (d / 365).toFixed(1) + (lang === "tr" ? " yıl" : "y");
+    if (mo < 12) return mo.toFixed(1) + (tr ? " ay" : " mo");
+    return (d / 365).toFixed(1) + (tr ? " yıl" : " y");
   }
 
-  window.SRS = { newState, answer, preview, fmt, startOfDay, DAY, MIN, DEFAULTS };
-})();
+  // Classifier shared by Today, the chapter table, statistics and the session queue.
+  // Returns 'new' | 'learning' | 'review' and whether the card is due by `cutoff`.
+  function classify(state) {
+    if (!state || state.type === "new") return "new";
+    if (state.type === "learn" || state.type === "relearn") return "learning";
+    return "review";
+  }
+
+  return { newState, answer, preview, fmt, startOfDay, dueAfterDays, endOfDay, dayKey, classify, unit, DAY, MIN, DEFAULTS, ROLLOVER_HOUR };
+});

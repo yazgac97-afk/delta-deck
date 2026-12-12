@@ -1,616 +1,1060 @@
-(function () {
+/* Delta Deck 1.1 — application shell and workspaces.
+   Depends on: SRS (srs.js), DDCore (core.js), DDStore (storage.js), DDPlatform (platform.js), NeftciAI (ai.js), DD_META. */
+(async function () {
   "use strict";
+  const SRS = window.SRS, C = window.DDCore, Store = window.DDStore, P = window.DDPlatform, META = window.DD_META || {};
+  const AI = window.NeftciAI;
+  const $ = (s, r) => (r || document).querySelector(s);
+  const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
+  const now = () => (window.__ddNow ? window.__ddNow() : Date.now()); // injectable clock for tests
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
   // ---------- books ----------
-  // Every book registers itself in window.DD_BOOKS (data/books.js + data/<code>.js).
-  // One book is active at a time; each keeps its own progress under its own storage key.
   const BOOKS = (window.DD_BOOKS || []).filter((b) => b && b.data && b.data.chapters && b.data.chapters.length);
-  const GLOBAL_KEY = "dd_global";
-  let G = {};
-  try { G = JSON.parse(localStorage.getItem(GLOBAL_KEY) || "{}") || {}; } catch (e) { G = {}; }
-  const saveG = () => { try { localStorage.setItem(GLOBAL_KEY, JSON.stringify(G)); } catch (e) {} };
-  const BOOK = BOOKS.find((b) => b.code === G.book) || BOOKS[0];
-  const DATA = BOOK.data;
-  const SRS = window.SRS;
-  const STORE_KEY = BOOK.store;
+  BOOKS.forEach((b) => {
+    Object.keys(b.data.types).forEach((k) => { if (META.types && META.types[k]) Object.assign(b.data.types[k], META.types[k]); });
+    b.meta = (META.books && META.books[b.code]) || { author: "", title: b.short, edition: { en: "", tr: "" } };
+  });
+  const DECKS = {}; BOOKS.forEach((b) => (DECKS[b.code] = C.indexDeck(b.data)));
+  const KNOWN = {}; BOOKS.forEach((b) => (KNOWN[b.code] = new Set(DECKS[b.code].all.map((c) => c.id))));
+  const storeKeys = {}; BOOKS.forEach((b) => (storeKeys[b.code] = b.store));
+  const storeInfo = await Store.init(storeKeys);
+
+  // ---------- global prefs ----------
+  const G = Object.assign({ lang: "tr", theme: "system", book: BOOKS[0].code, rail: false, fontScale: 100, motion: "system", tourSeen: false }, Store.get("global") || {});
+  if (!BOOKS.some((b) => b.code === G.book)) G.book = BOOKS[0].code;
+  const saveG = () => Store.put("global", G).catch(() => {});
+  const UI = Object.assign({ route: "today", search: { q: "", scope: "book", ch: "", type: "", fig: false, note: false, scroll: 0 } }, Store.get("ui") || {});
+  let uiTimer; const saveUI = () => { clearTimeout(uiTimer); uiTimer = setTimeout(() => Store.put("ui", UI).catch(() => {}), 300); };
+
+  // ---------- per-book state ----------
+  const STATES = {};
+  function bookState(code) {
+    if (!STATES[code]) STATES[code] = C.normalizeBookState(Store.get("book:" + code) || null, DECKS[code]);
+    return STATES[code];
+  }
+  let BOOK = BOOKS.find((b) => b.code === G.book);
+  let DECK = DECKS[BOOK.code];
+  let S = bookState(BOOK.code);
+  const persist = (code, st) => Store.put("book:" + code, st || STATES[code]);
+  let saveTimer; const saveSoon = () => { clearTimeout(saveTimer); const code = BOOK.code; saveTimer = setTimeout(() => persist(code).catch((e) => toast(t("save_err") + " " + e.message, true)), 250); };
 
   // ---------- i18n ----------
   const T = {
     en: {
-      subtitle: "Principles of Financial Engineering · 2nd ed.",
-      nav_home: "Today", nav_study: "Study", nav_learn: "Read", nav_search: "Search", nav_stats: "Stats",
-      nav_method: "Method", nav_settings: "Settings", theme: "Light / dark",
-      today: "Today", due_learn: "Learning", due_review: "Reviews due", new_avail: "New today",
-      study_now: "Study now", nothing_due: "Nothing due right now.", come_back: "Next card is due in",
-      study_ahead: "Study new cards anyway", scope: "Chapters in the session", all: "All", none: "None",
-      types: "Card types", chapter: "Chapter", show_answer: "Show answer", again: "Again", hard: "Hard",
-      good: "Good", easy: "Easy", deep: "Deep dive", d_intu: "Intuition", d_simple: "Simplified", d_real: "Real world", d_use: "What it's for", d_sym: "Symbols", d_steps: "Step by step", d_hook: "Make it stick", note: "Note", source: "Source", undo: "Undo", tr_only: "English text pending — showing Turkish",
-      session_done: "Session complete. Well done.", cards_left: "left", new_lbl: "new", learn_lbl: "learning", rev_lbl: "review",
-      prev: "Previous", next: "Next", reveal: "Reveal answer", hide: "Hide answer", self_test: "Self-test mode",
-      search_ph: "Search questions, answers and notes (both languages)…", results: "results", open: "Open",
-      total: "Total", mature: "Mature (≥21d)", young: "Young", retention: "Retention (30d, reviews)",
-      forecast: "Due in the next 7 days", reviews_14: "Reviews, last 14 days", per_chapter: "By chapter",
-      new_per_day: "New cards per day", max_reviews: "Maximum reviews per day", interleave: "Interleave new cards across chapters (Nielsen: one big deck)",
-      export: "Export progress", import: "Import progress", reset: "Reset all progress", reset_confirm: "Click again to confirm reset",
-      saved: "Saved", imported: "Progress imported", reset_done: "Progress reset", cards: "cards",
-      keys: "Keys: Space = show answer · 1–4 = grade · Ctrl+Z = undo",
-      card_of: "Card", of: "of", pages: "pp.", streak: "Day streak", studied_today: "Studied today",
-      waiting: "Learning cards will come back shortly.",
+      today: "Today", study: "Study", read: "Read", search: "Search", stats: "Statistics", method: "Method", settings: "Settings", more: "More", library: "Library",
+      collapse: "Collapse sidebar", expand: "Expand sidebar", skip: "Skip to content", lang: "Language", theme: "Theme",
+      th_system: "System", th_dark: "Dark", th_light: "Light", th_contrast: "High contrast",
+      books_h: "Books", book_sets: "sets", due: "due", cards: "cards", switch_q: "Switch book?", switch_p: "Your place in this session ({b}) is saved. You can resume it when you come back.", switch_ok: "Switch", cancel: "Cancel", close: "Close",
+      learning_now: "Learning now", reviews_due: "Reviews due", new_avail: "New available", studied_today: "Studied today",
+      start: "Start Study", resume: "Resume Study", streak: "Day streak", cards_n: "{n} cards",
+      q_line: "This session: {n} cards — {l} learning, {r} reviews, {w} new.",
+      q_due: "{n} reviews due in this scope; {q} fit today's review limit ({lim}).", q_over: "{n} more reviews are due but over the daily limit — raise it in Settings › Study.",
+      q_new: "{e} new cards eligible; {q} queued by today's new-card limit ({lim}/day, {d} already studied).", q_later: "Learning cards due later today: {n}.", q_next: "Next card due: {t}.",
+      empty_done: "You're done for now.", empty_scope: "No chapters or card types are selected.", empty_new_limit: "Today's new-card limit is reached.", empty_rev_limit: "Today's review limit is reached.", empty_all: "Every card in this scope has been seen and nothing is due.",
+      act_search: "Search", act_read: "Read", act_scope: "Change chapters", act_extra: "Study new cards anyway",
+      scope_h: "Study scope", scope_all: "All chapters", scope_sel: "Selected chapters: {n} of {m}", scope_bw: "Book-wide set included", scope_change: "Change scope", scope_order_i: "New cards are interleaved across the selected chapters.", scope_order_b: "New cards come in book order.",
+      types_all: "All card types", types_some: "{n} of {m} card types", scope_find: "Find a chapter…", all: "All", none: "None", done: "Done", pages: "pp.", ch_counts: "{n} new · {d} due",
+      chapter: "Chapter", whole_book: "Book-wide set", card_types: "Card types",
+      remain_new: "New", remain_learn: "Learning", remain_rev: "Review", remaining: "Remaining",
+      reveal: "Reveal Answer", again: "Again", hard: "Hard", good: "Good", easy: "Easy", undo: "Undo", in_: "in", next_due: "next review",
+      dock_note: "Intervals shown are the ones saved when you rate.", committing: "Saving…",
+      sketch: "Sketch the cash flows or payoff first, then reveal.", scratch: "Scratchpad", clear: "Clear", scratch_note: "Offline sketch area — not saved and not graded.",
+      deep: "Deep Dive", d_intu: "Intuition", d_simple: "Simple Version", d_sym: "Symbols", d_steps: "Step by Step", d_real: "Real World", d_use: "What It Is For", d_hook: "Memory Hook",
+      hook_cond: "A memory aid, not a rule: it holds under the card's stated model and conditions.", expand_all: "Expand all", collapse_all: "Collapse all",
+      note_h: "Source and check note", source: "Source", edition: "ed.", expand_fig: "Expand diagram", show_table: "Values table", hide_table: "Hide table", fig_h: "Diagram",
+      scope_override: "This session is limited to {c}.", clear_override: "Use my saved scope",
+      session_hint: "Exit session", exit: "Exit",
+      sel_ch: "Chapter", jump: "Go to card", position: "Card {i} of {n}", prev: "Previous", next: "Next", selftest: "Self-test", selftest_on: "Self-test — answers hidden, nothing is graded or scheduled.",
+      reveal_ng: "Reveal (no grading)", hide: "Hide answer", study_ch: "Study this chapter", study_ch_q: "Study only {c}?", study_ch_p: "Starts a session limited to this chapter. Cards are graded and scheduled normally; your saved study scope does not change.", study_ok: "Start", back_search: "Back to search",
+      s_ph: "Search questions, answers, deep dives, notes, chapters… (TR + EN)", s_this: "This book", s_all: "All books", s_any_ch: "All chapters", s_any_type: "All types", s_fig: "Has diagram", s_note: "Has check note", s_results: "{n} results", s_more: "Showing first {n}.", s_in: "matched in", s_empty: "Type at least 2 characters.", s_none: "No matches. Try the other language or a symbol name (sigma, delta…).",
+      m_q: "question", m_a: "answer", m_d: "deep dive", m_n: "note", m_c: "chapter", m_t: "card type", m_s: "source",
+      st_scope: "Scope", st_book: "This book", st_all: "All books", st_new: "New", st_learn: "Learning", st_rev_due: "Review — due today", st_rev_later: "Review — later", st_mature: "Mature (≥21 days)", st_ret: "Recall (30 days, reviews)",
+      st_7: "Scheduled — next 7 days", st_14: "Actual — last 14 days", st_events: "review events", st_distinct: "distinct cards", st_table: "Show as table", st_chart: "Show as chart", st_ch: "By chapter", st_total: "Total", st_due: "Due today", st_prog: "Seen",
+      st_defs: "Definitions", def_new: "never studied", def_learn: "in learning or relearning steps (minutes)", def_rev: "graduated; scheduled in days", def_mature: "review interval of 21 days or more", def_day: "a study day runs from 04:00 to 04:00 local time",
+      day: "Day", count: "Count",
+      set_general: "General", set_display: "Display & Accessibility", set_study: "Study", set_data: "Data & Backup", set_ai: "AI", set_keys: "Keyboard Shortcuts", set_about: "About",
+      font: "Text size", motion: "Motion", motion_sys: "Follow system", motion_red: "Reduce motion", rail: "Collapse sidebar to icons",
+      new_per_day: "New cards per day", max_rev: "Maximum reviews per day", interleave: "Interleave new cards across chapters", deep_open: "Open Deep Dive sections by default", book_note: "These limits apply to the current book ({b}).",
+      saved: "Saved", save_err: "Saving failed:", grade_err: "Couldn't save this rating — nothing was changed. Try again.",
+      exp_all: "Export all books", exp_book: "Export this book", imp: "Import backup…", reset: "Reset progress…",
+      exp_done: "Backup exported", transfer_h: "Moving progress between Windows and Android", transfer_p: "On the source device: Settings › Data & Backup › Export all books, then copy the file (cloud drive, e-mail, USB). On the other device: Import backup… — you'll see what will be added before anything changes. Importing merges: a card keeps whichever review is newer, nothing is erased, and re-importing the same file adds nothing. API keys are never in backups.",
+      imp_h: "Import preview", imp_file: "File", imp_kind_v2: "Delta Deck backup (v2)", imp_kind_v1: "Delta Deck 1.0.0 export (one book)",
+      i_book: "Book", i_add: "Added", i_upd: "Updated", i_same: "Unchanged", i_keep: "Kept (local newer)", i_unav: "Unavailable cards", i_bad: "Invalid records", i_ev: "Events added", i_dup: "Duplicate events",
+      imp_go: "Import", imp_done: "Import complete", imp_fail: "Import failed — nothing was changed:", imp_unknown: "not in this app", imp_unav_note: "Unavailable cards are kept aside and restored automatically if that content is added later.",
+      reset_h: "Reset progress", reset_this: "This book only ({b})", reset_all: "All books", reset_what: "Will delete: progress on {c} cards and {e} review events. Settings are kept.", reset_export: "Export a backup first", reset_type: "Type {w} to confirm", reset_word: "RESET", reset_go: "Reset", reset_done: "Progress reset",
+      keys_h: "Keyboard shortcuts", k_reveal: "Reveal answer (Study)", k_grade: "Rate a revealed card", k_undo: "Undo last rating", k_browse: "Previous / next card (Read)", k_search: "Search", k_esc: "Close panel or dialog", k_selftest: "Reveal or hide in self-test",
+      about_v: "Version", about_store: "Storage", about_mig: "Migrated from", about_none: "Fresh install", about_content: "Bundled content", about_content_v: "{b} books · {s} sets · {c} cards · {d} diagrams", about_lic: "Software licenses", about_priv: "Book texts are not included; cards paraphrase and cite pages. Private distribution.",
+      tour: "Quick tour", tour_skip: "Skip", tour_next: "Next", tour_done: "Done", tour_hi: "New in 1.1: a cleaner study flow. Take the 4-step tour?",
+      tour1: "Today shows exactly how many cards are queued and why. Start or resume with one click.", tour2: "In Study, recall before revealing. The four rating buttons stay docked at the bottom and show the next interval.", tour3: "Read lets you browse and self-test without changing your schedule.", tour4: "Search both languages from anywhere with Ctrl+K or /.",
+      ai_open: "AI", offline: "Offline",
     },
     tr: {
-      subtitle: "Principles of Financial Engineering · 2. baskı",
-      nav_home: "Bugün", nav_study: "Çalış", nav_learn: "Oku", nav_search: "Ara", nav_stats: "İstatistik",
-      nav_method: "Yöntem", nav_settings: "Ayarlar", theme: "Açık / koyu",
-      today: "Bugün", due_learn: "Öğreniliyor", due_review: "Tekrar zamanı gelen", new_avail: "Bugünkü yeni",
-      study_now: "Çalışmaya başla", nothing_due: "Şu an zamanı gelen kart yok.", come_back: "Sıradaki kart",
-      study_ahead: "Yine de yeni kart çalış", scope: "Oturumdaki bölümler", all: "Hepsi", none: "Hiçbiri",
-      types: "Kart türleri", chapter: "Bölüm", show_answer: "Cevabı göster", again: "Tekrar", hard: "Zor",
-      good: "İyi", easy: "Kolay", deep: "Derinlemesine", d_intu: "Sezgi", d_simple: "Basit versiyon", d_real: "Gerçek dünya", d_use: "Ne işe yarar", d_sym: "Semboller", d_steps: "Adım adım", d_hook: "Akılda kalsın", note: "Not", source: "Kaynak", undo: "Geri al", tr_only: "",
-      session_done: "Oturum bitti. Eline sağlık.", cards_left: "kaldı", new_lbl: "yeni", learn_lbl: "öğreniliyor", rev_lbl: "tekrar",
-      prev: "Önceki", next: "Sonraki", reveal: "Cevabı aç", hide: "Cevabı gizle", self_test: "Kendini test et modu",
-      search_ph: "Soru, cevap ve notlarda ara (iki dilde)…", results: "sonuç", open: "Aç",
-      total: "Toplam", mature: "Oturmuş (≥21g)", young: "Yeni öğrenilen", retention: "Hatırlama oranı (30g, tekrarlar)",
-      forecast: "Önümüzdeki 7 gün", reviews_14: "Son 14 gün tekrar sayısı", per_chapter: "Bölüm bazında",
-      new_per_day: "Günlük yeni kart", max_reviews: "Günlük en fazla tekrar", interleave: "Yeni kartları bölümler arasında karıştır (Nielsen: tek büyük deste)",
-      export: "İlerlemeyi dışa aktar", import: "İlerlemeyi içe aktar", reset: "Tüm ilerlemeyi sıfırla", reset_confirm: "Onaylamak için tekrar tıkla",
-      saved: "Kaydedildi", imported: "İlerleme içe aktarıldı", reset_done: "İlerleme sıfırlandı", cards: "kart",
-      keys: "Tuşlar: Boşluk = cevap · 1–4 = değerlendir · Ctrl+Z = geri al",
-      card_of: "Kart", of: "/", pages: "s.", streak: "Gün serisi", studied_today: "Bugün çalışılan",
-      waiting: "Öğrenme kartları birazdan geri gelecek.",
+      today: "Bugün", study: "Çalış", read: "Oku", search: "Ara", stats: "İstatistik", method: "Yöntem", settings: "Ayarlar", more: "Diğer", library: "Kitaplık",
+      collapse: "Kenar çubuğunu daralt", expand: "Kenar çubuğunu genişlet", skip: "İçeriğe geç", lang: "Dil", theme: "Tema",
+      th_system: "Sistem", th_dark: "Koyu", th_light: "Açık", th_contrast: "Yüksek kontrast",
+      books_h: "Kitaplar", book_sets: "set", due: "zamanı gelen", cards: "kart", switch_q: "Kitap değiştirilsin mi?", switch_p: "Bu oturumdaki yerin ({b}) kaydedildi. Geri dönünce kaldığın yerden devam edebilirsin.", switch_ok: "Değiştir", cancel: "Vazgeç", close: "Kapat",
+      learning_now: "Şu an öğreniliyor", reviews_due: "Tekrarı gelen", new_avail: "Yeni kart", studied_today: "Bugün çalışılan",
+      start: "Çalışmaya başla", resume: "Çalışmaya devam et", streak: "Gün serisi", cards_n: "{n} kart",
+      q_line: "Bu oturum: {n} kart — {l} öğrenme, {r} tekrar, {w} yeni.",
+      q_due: "Bu kapsamda {n} tekrar zamanı gelmiş; bugünkü tekrar sınırına ({lim}) {q} tanesi sığıyor.", q_over: "{n} tekrar daha zamanı gelmiş ama günlük sınırın üstünde — Ayarlar › Çalışma'dan artırabilirsin.",
+      q_new: "{e} yeni kart uygun; bugünkü yeni kart sınırıyla ({lim}/gün, {d} tanesi çalışıldı) {q} tanesi sırada.", q_later: "Bugün daha sonra gelecek öğrenme kartı: {n}.", q_next: "Sıradaki kartın zamanı: {t}.",
+      empty_done: "Şimdilik bu kadar.", empty_scope: "Hiç bölüm ya da kart türü seçili değil.", empty_new_limit: "Bugünkü yeni kart sınırına ulaşıldı.", empty_rev_limit: "Bugünkü tekrar sınırına ulaşıldı.", empty_all: "Bu kapsamdaki tüm kartlar görüldü ve zamanı gelen kart yok.",
+      act_search: "Ara", act_read: "Oku", act_scope: "Bölümleri değiştir", act_extra: "Yine de yeni kart çalış",
+      scope_h: "Çalışma kapsamı", scope_all: "Tüm bölümler", scope_sel: "Seçili bölümler: {n} / {m}", scope_bw: "Kitap geneli seti dahil", scope_change: "Kapsamı değiştir", scope_order_i: "Yeni kartlar seçili bölümler arasında karışık gelir.", scope_order_b: "Yeni kartlar kitap sırasıyla gelir.",
+      types_all: "Tüm kart türleri", types_some: "{n} / {m} kart türü", scope_find: "Bölüm ara…", all: "Hepsi", none: "Hiçbiri", done: "Tamam", pages: "s.", ch_counts: "{n} yeni · {d} zamanı gelen",
+      chapter: "Bölüm", whole_book: "Kitap geneli set", card_types: "Kart türleri",
+      remain_new: "Yeni", remain_learn: "Öğrenme", remain_rev: "Tekrar", remaining: "Kalan",
+      reveal: "Cevabı göster", again: "Tekrar", hard: "Zor", good: "İyi", easy: "Kolay", undo: "Geri al", in_: "", next_due: "sonraki tekrar",
+      dock_note: "Gösterilen aralıklar, değerlendirince kaydedilenlerin aynısıdır.", committing: "Kaydediliyor…",
+      sketch: "Önce nakit akışlarını ya da payoff'u çiz, sonra cevabı aç.", scratch: "Karalama alanı", clear: "Temizle", scratch_note: "Çevrimdışı karalama — kaydedilmez, notu etkilemez.",
+      deep: "Derinlemesine", d_intu: "Sezgi", d_simple: "Basit versiyon", d_sym: "Semboller", d_steps: "Adım adım", d_real: "Gerçek dünya", d_use: "Ne işe yarar", d_hook: "Akılda kalsın",
+      hook_cond: "Bir hafıza ipucu, kural değil: kartın belirttiği model ve koşullar altında geçerlidir.", expand_all: "Hepsini aç", collapse_all: "Hepsini kapat",
+      note_h: "Kaynak ve kontrol notu", source: "Kaynak", edition: "baskı", expand_fig: "Diyagramı büyüt", show_table: "Değer tablosu", hide_table: "Tabloyu gizle", fig_h: "Diyagram",
+      scope_override: "Bu oturum {c} ile sınırlı.", clear_override: "Kayıtlı kapsamıma dön",
+      session_hint: "Oturumdan çık", exit: "Çık",
+      sel_ch: "Bölüm", jump: "Karta git", position: "Kart {i} / {n}", prev: "Önceki", next: "Sonraki", selftest: "Kendini test et", selftest_on: "Kendini test et — cevaplar gizli; not verilmez, takvim değişmez.",
+      reveal_ng: "Göster (notsuz)", hide: "Cevabı gizle", study_ch: "Bu bölümü çalış", study_ch_q: "Sadece {c} çalışılsın mı?", study_ch_p: "Bu bölümle sınırlı bir oturum başlar. Kartlar normal şekilde değerlendirilir ve planlanır; kayıtlı çalışma kapsamın değişmez.", study_ok: "Başla", back_search: "Aramaya dön",
+      s_ph: "Soru, cevap, derinlemesine, not, bölüm ara… (TR + EN)", s_this: "Bu kitap", s_all: "Tüm kitaplar", s_any_ch: "Tüm bölümler", s_any_type: "Tüm türler", s_fig: "Diyagramlı", s_note: "Kontrol notlu", s_results: "{n} sonuç", s_more: "İlk {n} tanesi gösteriliyor.", s_in: "eşleşen yer", s_empty: "En az 2 karakter yaz.", s_none: "Sonuç yok. Diğer dilde ya da sembol adıyla dene (sigma, delta…).",
+      m_q: "soru", m_a: "cevap", m_d: "derinlemesine", m_n: "not", m_c: "bölüm", m_t: "kart türü", m_s: "kaynak",
+      st_scope: "Kapsam", st_book: "Bu kitap", st_all: "Tüm kitaplar", st_new: "Yeni", st_learn: "Öğreniliyor", st_rev_due: "Tekrar — bugün", st_rev_later: "Tekrar — sonra", st_mature: "Oturmuş (≥21 gün)", st_ret: "Hatırlama (30 gün, tekrarlar)",
+      st_7: "Planlanan — önümüzdeki 7 gün", st_14: "Gerçekleşen — son 14 gün", st_events: "değerlendirme", st_distinct: "farklı kart", st_table: "Tablo olarak göster", st_chart: "Grafik olarak göster", st_ch: "Bölüm bazında", st_total: "Toplam", st_due: "Bugün zamanı gelen", st_prog: "Görülen",
+      st_defs: "Tanımlar", def_new: "hiç çalışılmamış", def_learn: "öğrenme ya da yeniden öğrenme adımlarında (dakikalar)", def_rev: "mezun olmuş; günlerle planlanıyor", def_mature: "tekrar aralığı 21 gün ve üstü", def_day: "çalışma günü yerel saatle 04:00'ten 04:00'e sürer",
+      day: "Gün", count: "Sayı",
+      set_general: "Genel", set_display: "Görünüm ve erişilebilirlik", set_study: "Çalışma", set_data: "Veri ve yedek", set_ai: "AI", set_keys: "Klavye kısayolları", set_about: "Hakkında",
+      font: "Yazı boyutu", motion: "Hareket", motion_sys: "Sistemi izle", motion_red: "Hareketi azalt", rail: "Kenar çubuğunu ikonlara daralt",
+      new_per_day: "Günlük yeni kart", max_rev: "Günlük en fazla tekrar", interleave: "Yeni kartları bölümler arasında karıştır", deep_open: "Derinlemesine bölümleri açık başlasın", book_note: "Bu sınırlar şu anki kitap için geçerli ({b}).",
+      saved: "Kaydedildi", save_err: "Kaydedilemedi:", grade_err: "Bu değerlendirme kaydedilemedi — hiçbir şey değişmedi. Tekrar dene.",
+      exp_all: "Tüm kitapları dışa aktar", exp_book: "Bu kitabı dışa aktar", imp: "Yedeği içe aktar…", reset: "İlerlemeyi sıfırla…",
+      exp_done: "Yedek dışa aktarıldı", transfer_h: "İlerlemeyi Windows ile Android arasında taşıma", transfer_p: "Kaynak cihazda: Ayarlar › Veri ve yedek › Tüm kitapları dışa aktar, sonra dosyayı kopyala (bulut, e-posta, USB). Diğer cihazda: Yedeği içe aktar… — bir şey değişmeden önce neyin ekleneceğini görürsün. İçe aktarma birleştirir: her kartta daha yeni değerlendirme kalır, hiçbir şey silinmez, aynı dosyayı tekrar yüklemek bir şey eklemez. API anahtarları yedeğe hiç girmez.",
+      imp_h: "İçe aktarma önizlemesi", imp_file: "Dosya", imp_kind_v2: "Delta Deck yedeği (v2)", imp_kind_v1: "Delta Deck 1.0.0 dışa aktarması (tek kitap)",
+      i_book: "Kitap", i_add: "Eklenecek", i_upd: "Güncellenecek", i_same: "Aynı", i_keep: "Korunacak (yerel daha yeni)", i_unav: "Bulunmayan kart", i_bad: "Geçersiz kayıt", i_ev: "Eklenecek olay", i_dup: "Tekrarlanan olay",
+      imp_go: "İçe aktar", imp_done: "İçe aktarma tamam", imp_fail: "İçe aktarma başarısız — hiçbir şey değişmedi:", imp_unknown: "bu uygulamada yok", imp_unav_note: "Bulunmayan kartlar kenarda saklanır; o içerik sonradan eklenirse otomatik geri yüklenir.",
+      reset_h: "İlerlemeyi sıfırla", reset_this: "Sadece bu kitap ({b})", reset_all: "Tüm kitaplar", reset_what: "Silinecek: {c} karttaki ilerleme ve {e} değerlendirme kaydı. Ayarlar korunur.", reset_export: "Önce yedek al", reset_type: "Onaylamak için {w} yaz", reset_word: "SIFIRLA", reset_go: "Sıfırla", reset_done: "İlerleme sıfırlandı",
+      keys_h: "Klavye kısayolları", k_reveal: "Cevabı göster (Çalış)", k_grade: "Açılmış kartı değerlendir", k_undo: "Son değerlendirmeyi geri al", k_browse: "Önceki / sonraki kart (Oku)", k_search: "Ara", k_esc: "Paneli ya da pencereyi kapat", k_selftest: "Kendini testte göster/gizle",
+      about_v: "Sürüm", about_store: "Depolama", about_mig: "Taşınan veri", about_none: "Temiz kurulum", about_content: "Paketteki içerik", about_content_v: "{b} kitap · {s} set · {c} kart · {d} diyagram", about_lic: "Yazılım lisansları", about_priv: "Kitap metinleri pakette yok; kartlar özetler ve sayfa verir. Özel dağıtım.",
+      tour: "Kısa tur", tour_skip: "Geç", tour_next: "İleri", tour_done: "Tamam", tour_hi: "1.1'de yeni: daha sade bir çalışma akışı. 4 adımlık tura bakmak ister misin?",
+      tour1: "Bugün ekranı sırada tam olarak kaç kart olduğunu ve nedenini gösterir. Tek tıkla başla ya da devam et.", tour2: "Çalış'ta önce hatırla, sonra aç. Dört değerlendirme düğmesi altta sabit durur ve sonraki aralığı gösterir.", tour3: "Oku'da takvimi değiştirmeden gezinip kendini test edebilirsin.", tour4: "Her yerden Ctrl+K ya da / ile iki dilde ara.",
+      ai_open: "AI", offline: "Çevrimdışı",
     },
   };
+  const L = () => G.lang;
+  const t = (k, vars) => { let s = (T[L()] && T[L()][k] !== undefined) ? T[L()][k] : (T.en[k] !== undefined ? T.en[k] : k); if (vars) Object.keys(vars).forEach((v) => (s = s.split("{" + v + "}").join(vars[v]))); return s; };
+  const loc = (o) => { if (!o) return ""; if (typeof o === "string") return o; const v = o[L()]; return v === null || v === undefined || v === "" ? o.tr || o.en || "" : v; };
+  const plain = (h) => String(h || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim();
+  const nf = (n) => Number(n).toLocaleString(L() === "tr" ? "tr-TR" : "en-US");
+  const chOf = (deck, no) => deck.chapters.find((c) => c.no === no);
+  const chLabel = (no, deck) => { const ch = chOf(deck || DECK, no); if (ch && ch.label) return loc(ch.label); return no === 99 ? t("whole_book") : t("chapter") + " " + no; };
+  const chTitle = (no, deck) => { const ch = chOf(deck || DECK, no); return ch ? loc(ch.title) : ""; };
+  const typeLabel = (k, book) => { const ty = (book || BOOK).data.types[k]; return ty ? ty[L()] || ty.en : k; };
+  const typeColor = (k, book) => { const ty = (book || BOOK).data.types[k]; return ty && ty.color ? ty.color : "var(--outline)"; };
+  const typeTag = (k, book) => `<span class="tag" style="--c:${typeColor(k, book)}">${esc(typeLabel(k, book))}</span>`;
+  const fmtTime = (ts) => new Date(ts).toLocaleString(L() === "tr" ? "tr-TR" : "en-GB", { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" });
 
-  // ---------- state ----------
-  const ALL = [];
-  const BY_ID = {};
-  DATA.chapters.forEach((ch) => ch.cards.forEach((c, i) => {
-    c.ch = ch.no; c.ord = ALL.length; c.idx = i;
-    ALL.push(c); BY_ID[c.id] = c;
-  }));
-  const TYPE_KEYS = Object.keys(DATA.types);
-  T.en.subtitle = BOOK.sub.en; T.tr.subtitle = BOOK.sub.tr;
-
-  function defaultStore() {
-    return {
-      settings: { lang: "en", theme: "dark", newPerDay: 20, maxReviews: 200, interleave: true,
-        scope: DATA.chapters.map((c) => c.no), types: TYPE_KEYS.slice() },
-      cards: {}, log: [], days: {}, learnPos: {},
-    };
-  }
-  let S = withGlobal(load());
-
-  function load() {
-    try {
-      const raw = localStorage.getItem(STORE_KEY);
-      if (!raw) return defaultStore();
-      const s = JSON.parse(raw);
-      const d = defaultStore();
-      s.settings = Object.assign(d.settings, s.settings || {});
-      // chapters/types added in a later version join the study scope automatically
-      const allCh = DATA.chapters.map((c) => c.no);
-      const knownCh = new Set(s.settings.knownCh || s.settings.scope);
-      allCh.forEach((n) => { if (!knownCh.has(n) && !s.settings.scope.includes(n)) s.settings.scope.push(n); });
-      s.settings.scope = s.settings.scope.filter((n) => allCh.includes(n));
-      s.settings.knownCh = allCh;
-      const knownT = new Set(s.settings.knownT || s.settings.types);
-      TYPE_KEYS.forEach((k) => { if (!knownT.has(k) && !s.settings.types.includes(k)) s.settings.types.push(k); });
-      s.settings.knownT = TYPE_KEYS.slice();
-      ["cards", "days", "learnPos"].forEach((k) => (s[k] = s[k] || {}));
-      s.log = s.log || [];
-      if (G.lang) s.settings.lang = G.lang;
-      if (G.theme) s.settings.theme = G.theme;
-      return s;
-    } catch (e) { return defaultStore(); }
-  }
-  function withGlobal(s) { if (G.lang) s.settings.lang = G.lang; if (G.theme) s.settings.theme = G.theme; return s; }
-  function save() {
-    try { localStorage.setItem(STORE_KEY, JSON.stringify(S)); } catch (e) { toast("Storage error: " + e.message); }
-  }
-
-  const L = () => S.settings.lang;
-  const t = (k) => (T[L()][k] !== undefined ? T[L()][k] : T.en[k] || k);
-  const loc = (obj) => {
-    if (!obj) return "";
-    const v = obj[L()];
-    return v === null || v === undefined ? obj.tr || obj.en || "" : v;
+  // ---------- icons ----------
+  const ICONS = {
+    today: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>',
+    study: '<svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="12" rx="2"/><path d="M8 21h8M12 17v4"/></svg>',
+    read: '<svg viewBox="0 0 24 24"><path d="M4 5h6a3 3 0 0 1 3 3v12a2 2 0 0 0-2-2H4zM20 5h-6a3 3 0 0 0-3 3"/><path d="M20 5v13h-7"/></svg>',
+    search: '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>',
+    stats: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+    method: '<svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></svg>',
+    settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>',
+    more: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>',
+    rail: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
+    book: '<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>',
+    theme: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>',
+    ai: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg>',
+    close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+    expand: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   };
-  const isFallback = (c) => L() === "en" && (c.q.en === null || c.q.en === undefined);
-  const dayKey = (ts) => { const d = new Date(SRS.startOfDay(ts)); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
-  const today = () => { const k = dayKey(Date.now()); if (!S.days[k]) S.days[k] = { new: 0, rev: 0 }; return S.days[k]; };
-  const st = (id) => S.cards[id] || null;
-  const chTitle = (no) => { const ch = DATA.chapters.find((c) => c.no === no); return ch ? loc(ch.title) : ""; };
-  const chLabel = (no) => {
-    const ch = DATA.chapters.find((c) => c.no === no);
-    if (ch && ch.label) return loc(ch.label);
-    return no === 99 ? (L() === "tr" ? "Kitap geneli" : "Whole book") : (L() === "tr" ? "Bölüm " : "Chapter ") + no;
-  };
+  const ico = (k) => `<span class="ico nav-ico" aria-hidden="true">${ICONS[k] || ""}</span>`;
+  const ROUTES = ["today", "study", "read", "search", "stats", "method", "settings"];
 
-  // ---------- helpers ----------
-  const $ = (sel, root) => (root || document).querySelector(sel);
-  function el(tag, attrs, html) {
-    const e = document.createElement(tag);
-    if (attrs) Object.entries(attrs).forEach(([k, v]) => {
-      if (k === "class") e.className = v; else if (k.startsWith("on")) e.addEventListener(k.slice(2), v); else e.setAttribute(k, v);
-    });
-    if (html !== undefined) e.innerHTML = html;
-    return e;
-  }
-  function math(node) {
-    if (window.renderMathInElement) {
-      window.renderMathInElement(node, {
-        delimiters: [{ left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }],
-        throwOnError: false, strict: "ignore",
-      });
-    }
-  }
-  const AI = window.NeftciAI;
+  // ---------- toast ----------
   let toastTimer;
-  function toast(msg) {
-    const tEl = $("#toast"); tEl.textContent = msg; tEl.classList.remove("hidden");
-    clearTimeout(toastTimer); toastTimer = setTimeout(() => tEl.classList.add("hidden"), 2200);
+  function toast(msg, err) {
+    const el = $("#toast"); el.textContent = msg; el.className = "toast" + (err ? " err" : ""); el.hidden = false;
+    clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.hidden = true), err ? 6000 : 2400);
   }
-  function inScope(c) { return S.settings.scope.includes(c.ch) && S.settings.types.includes(c.t); }
 
-  // ---------- queue ----------
-  function counts(filterFn) {
-    const now = Date.now();
-    const eod = SRS.startOfDay(now) + SRS.DAY;
-    let learn = 0, rev = 0, neu = 0;
-    ALL.forEach((c) => {
-      if (filterFn && !filterFn(c)) return;
-      const s = st(c.id);
-      if (!s || s.type === "new") neu++;
-      else if (s.type === "learn" || s.type === "relearn") { if (s.due <= eod) learn++; }
-      else if (s.due <= eod) rev++;
+  // ---------- math ----------
+  function math(node) {
+    if (!node || !window.renderMathInElement) return;
+    window.renderMathInElement(node, {
+      delimiters: [{ left: "\\[", right: "\\]", display: true }, { left: "\\(", right: "\\)", display: false }],
+      throwOnError: false, strict: "ignore",
+      errorCallback: (msg) => { if (window.__ddMathErrors) window.__ddMathErrors.push(msg); },
     });
-    return { learn, rev, neu };
-  }
-  function newLeftToday() { return Math.max(0, S.settings.newPerDay - today().new); }
-  function revLeftToday() { return Math.max(0, S.settings.maxReviews - today().rev); }
-
-  let sessionSeed = Math.random();
-  function shuffleKey(id) {
-    let h = 2166136261 ^ Math.floor(sessionSeed * 1e9);
-    for (let i = 0; i < id.length; i++) { h ^= id.charCodeAt(i); h = Math.imul(h, 16777619); }
-    return h >>> 0;
   }
 
-  function nextCard(extraNew) {
-    const now = Date.now();
-    const eod = SRS.startOfDay(now) + SRS.DAY;
-    const pool = ALL.filter(inScope);
-    const learnDue = pool.filter((c) => { const s = st(c.id); return s && (s.type === "learn" || s.type === "relearn") && s.due <= now; })
-      .sort((a, b) => st(a.id).due - st(b.id).due);
-    if (learnDue.length) return { card: learnDue[0], kind: "learn" };
-    if (revLeftToday() > 0) {
-      const revDue = pool.filter((c) => { const s = st(c.id); return s && s.type === "review" && s.due <= eod; })
-        .sort((a, b) => st(a.id).due - st(b.id).due);
-      if (revDue.length) return { card: revDue[0], kind: "review" };
+  // ---------- theme / display ----------
+  const mqDark = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  function applyDisplay() {
+    const th = G.theme === "system" ? (mqDark && !mqDark.matches ? "light" : "dark") : G.theme;
+    document.documentElement.dataset.theme = th;
+    document.documentElement.lang = L();
+    document.documentElement.style.setProperty("--fs", (16 * (G.fontScale || 100) / 100) + "px");
+    document.documentElement.classList.toggle("reduce-motion", G.motion === "reduce");
+    $("#app").classList.toggle("rail", !!G.rail);
+  }
+  if (mqDark && mqDark.addEventListener) mqDark.addEventListener("change", () => { if (G.theme === "system") applyDisplay(); });
+
+  // ---------- layer (dialogs / drawers) ----------
+  const layers = [];
+  function openLayer(opts) {
+    // opts: {title, body(html|node), foot(html), cls:'drawer'|'bottom'|'', size:'narrow'|'full', onClose, init(root)}
+    const prevFocus = document.activeElement;
+    const ov = document.createElement("div");
+    ov.className = "overlay " + (opts.cls || "");
+    const id = "dlg" + Date.now();
+    ov.innerHTML = `<div class="dialog ${opts.size || ""}" role="dialog" aria-modal="true" aria-labelledby="${id}">
+      <div class="dlg-head"><h2 id="${id}">${esc(opts.title || "")}</h2><button class="icon-btn" data-close aria-label="${esc(t("close"))}">${ico("close")}</button></div>
+      <div class="dlg-body"></div>${opts.foot ? `<div class="dlg-foot">${opts.foot}</div>` : ""}</div>`;
+    const body = $(".dlg-body", ov);
+    if (typeof opts.body === "string") body.innerHTML = opts.body; else if (opts.body) body.appendChild(opts.body);
+    const layer = { ov, close: () => {
+      const i = layers.indexOf(layer); if (i >= 0) layers.splice(i, 1);
+      ov.remove(); if (opts.onClose) opts.onClose();
+      if (prevFocus && prevFocus.focus && document.contains(prevFocus)) prevFocus.focus();
+    } };
+    ov.addEventListener("click", (e) => { if (e.target === ov || e.target.closest("[data-close]")) layer.close(); });
+    ov.addEventListener("keydown", (e) => {
+      if (e.key !== "Tab") return;
+      const f = $$('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])', ov).filter((x) => !x.disabled && x.offsetParent !== null);
+      if (!f.length) return;
+      if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f[f.length - 1].focus(); }
+      else if (!e.shiftKey && document.activeElement === f[f.length - 1]) { e.preventDefault(); f[0].focus(); }
+    });
+    $("#layer").appendChild(ov);
+    layers.push(layer);
+    if (opts.init) opts.init(ov, layer);
+    math(ov);
+    const first = $("[autofocus]", ov) || $(".dlg-body button, .dlg-body input, .dlg-body select", ov) || $("[data-close]", ov);
+    if (first) first.focus();
+    return layer;
+  }
+  const closeTop = () => { const l = layers[layers.length - 1]; if (l) { l.close(); return true; } return false; };
+  function confirmDialog(title, text, okLabel, danger) {
+    return new Promise((resolve) => {
+      let ok = false;
+      openLayer({ title, size: "narrow", body: `<p>${esc(text)}</p>`, foot: `<button class="btn" data-close>${esc(t("cancel"))}</button><button class="btn ${danger ? "danger" : "primary"}" data-ok autofocus>${esc(okLabel)}</button>`,
+        init: (ov, layer) => { $("[data-ok]", ov).onclick = () => { ok = true; layer.close(); }; }, onClose: () => resolve(ok) });
+    });
+  }
+
+  // ---------- navigation ----------
+  let route = ROUTES.includes(UI.route) ? UI.route : "today";
+  if (route === "study") route = "today"; // a reopened app lands on Today; "Resume Study" continues the saved card
+  let fromSearch = false;
+  const history = [];
+  function go(r, opts) {
+    if (!ROUTES.includes(r)) r = "today";
+    if (r !== route) history.push(route);
+    if (history.length > 30) history.shift();
+    route = r; UI.route = r; saveUI();
+    fromSearch = !!(opts && opts.fromSearch);
+    render({ focusMain: !(opts && opts.keepFocus) });
+  }
+
+  // ---------- shell rendering ----------
+  function renderShell() {
+    const NAV = [["today"], ["study"], ["read"], ["search"], ["sep"], ["stats"], ["method"], ["settings"]];
+    $("#nav").innerHTML = NAV.map(([r]) => r === "sep" ? '<div class="nav-sep" role="separator"></div>'
+      : `<button class="nav-btn" data-go="${r}" ${route === r ? 'aria-current="page"' : ""} aria-label="${esc(t(r))}" title="${esc(t(r))}">${ico(r)}<span class="nav-l">${esc(t(r))}</span></button>`).join("");
+    const rb = $("#railBtn"); rb.innerHTML = `<span class="ico" aria-hidden="true">${ICONS.rail}</span>`; rb.setAttribute("aria-label", G.rail ? t("expand") : t("collapse")); rb.title = rb.getAttribute("aria-label"); rb.setAttribute("aria-pressed", G.rail ? "true" : "false");
+    $("#skip").textContent = t("skip");
+    $("#sideFoot").innerHTML = `<div class="muted small lbl" style="padding:0 8px">v${esc(P.appVersion())}${navigator.onLine === false ? " · " + esc(t("offline")) : ""}</div>`;
+    const BN = ["today", "study", "read", "search", "more"];
+    const moreActive = ["stats", "method", "settings"].includes(route);
+    $("#bottomnav").innerHTML = BN.map((r) => `<button data-go="${r}" ${route === r || (r === "more" && moreActive) ? 'aria-current="page"' : ""} aria-label="${esc(t(r))}">${ico(r)}<span>${esc(t(r))}</span></button>`).join("");
+    const sum = C.summary(DECK, S, now());
+    const crumbs = [`<b>${esc(t(route))}</b>`];
+    if ((route === "study" && curCard()) || route === "read") { const c = route === "study" ? curCard() : readCard(); if (c) crumbs.push(`<span>${esc(chLabel(c.ch))} · ${esc(chTitle(c.ch))}</span>`); }
+    const showAI = AI && (route === "study" || route === "read");
+    $("#topbar").innerHTML = `
+      <button class="book-btn" id="bookBtn" aria-haspopup="dialog" aria-label="${esc(t("library"))}: ${esc(BOOK.meta.title)}">
+        <span class="ico" aria-hidden="true" style="width:18px;height:18px;display:inline-flex">${ICONS.book}</span>
+        <span style="min-width:0;display:flex;flex-direction:column;line-height:1.2"><span class="bt">${esc(BOOK.meta.title)}</span><span class="ba">${esc(BOOK.meta.author)}</span></span>
+        <span class="tag st-rev count" title="${esc(t("due"))}">${nf(sum.learnDue + sum.queuedRev)}</span>
+      </button>
+      <nav class="crumbs" aria-label="breadcrumb">${crumbs.join('<span aria-hidden="true">›</span>')}</nav>
+      <span class="top-sp"></span>
+      ${route === "study" && curCard() ? `<button class="btn small session-exit" data-go="today" title="${esc(t("session_hint"))}">${esc(t("exit"))}</button>` : ""}
+      <button class="icon-btn" data-go="search" aria-label="${esc(t("search"))} (Ctrl+K)" title="${esc(t("search"))} (Ctrl+K)"><span class="ico">${ICONS.search}</span><span class="top-wide"><kbd>Ctrl K</kbd></span></button>
+      ${showAI ? `<button class="icon-btn top-wide" id="aiJump" aria-label="AI" title="AI"><span class="ico">${ICONS.ai}</span>AI</button>` : ""}
+      <div class="seg" role="group" aria-label="${esc(t("lang"))}"><button data-lang="tr" aria-pressed="${L() === "tr"}">TR</button><button data-lang="en" aria-pressed="${L() === "en"}">EN</button></div>
+      <label class="sr-only" for="themeSel">${esc(t("theme"))}</label>
+      <select id="themeSel" class="top-wide" style="min-height:32px;font-size:13px" title="${esc(t("theme"))}">${["system", "dark", "light", "contrast"].map((k) => `<option value="${k}" ${G.theme === k ? "selected" : ""}>${esc(t("th_" + k))}</option>`).join("")}</select>`;
+    document.body.classList.toggle("in-session", route === "study" && !!curCard());
+  }
+
+  let firstRender = true;
+  function render(opts) {
+    const o = opts || {};
+    applyDisplay();
+    const main = $("#main");
+    const keepScroll = o.keepScroll ? main.scrollTop : 0;
+    const active = document.activeElement && document.activeElement.id;
+    renderShell();
+    main.innerHTML = "";
+    main.setAttribute("aria-label", t(route));
+    ({ today: viewToday, study: viewStudy, read: viewRead, search: viewSearch, stats: viewStats, method: viewMethod, settings: viewSettings })[route](main);
+    if (o.keepScroll) main.scrollTop = keepScroll; else if (!o.noScroll) main.scrollTop = 0;
+    if (o.keepFocus && active && document.getElementById(active)) document.getElementById(active).focus();
+    else if (o.focusMain && !firstRender) main.focus({ preventScroll: true });
+    firstRender = false;
+  }
+
+  // ---------- library ----------
+  function openLibrary() {
+    const rows = BOOKS.map((b) => {
+      const st = bookState(b.code); const sm = C.summary(DECKS[b.code], st, now());
+      return `<button class="lib-item" data-book="${b.code}" ${b === BOOK ? 'aria-current="true"' : ""}>
+        <span class="lt">${esc(b.meta.title)}</span>
+        <span class="la">${esc(b.meta.author)} · ${esc(loc(b.meta.edition))} · ${nf(DECKS[b.code].chapters.length)} ${esc(t("book_sets"))} · ${nf(DECKS[b.code].all.length)} ${esc(t("cards"))}</span>
+        <span class="ld"><span class="tag st-rev">${nf(sm.learnDue + sm.queuedRev)} ${esc(t("due"))}</span><span class="tag st-new">${nf(sm.queuedNew)} ${esc(t("remain_new").toLowerCase())}</span></span></button>`;
+    }).join("");
+    openLayer({ title: t("books_h"), cls: window.innerWidth <= 760 ? "bottom" : "", body: `<div class="lib">${rows}</div>`,
+      init: (ov, layer) => $$("[data-book]", ov).forEach((b) => (b.onclick = async () => { const code = b.dataset.book; layer.close(); await switchBook(code); })) });
+  }
+  async function switchBook(code) {
+    if (code === BOOK.code) return;
+    if (route === "study" && curCard()) {
+      const ok = await confirmDialog(t("switch_q"), t("switch_p", { b: BOOK.meta.title }), t("switch_ok"));
+      if (!ok) return;
     }
-    if (newLeftToday() > 0 || extraNew) {
-      let fresh = pool.filter((c) => { const s = st(c.id); return !s || s.type === "new"; });
-      if (fresh.length) {
-        if (S.settings.interleave) fresh.sort((a, b) => shuffleKey(a.id) - shuffleKey(b.id));
-        else fresh.sort((a, b) => a.ord - b.ord);
-        return { card: fresh[0], kind: "new" };
-      }
-    }
-    const later = pool.filter((c) => { const s = st(c.id); return s && (s.type === "learn" || s.type === "relearn") && s.due <= eod; })
-      .sort((a, b) => st(a.id).due - st(b.id).due);
-    if (later.length) return { card: null, waitUntil: st(later[0].id).due };
-    return { card: null };
-  }
-
-  // ---------- views ----------
-  let view = "home";
-  let undoStack = [];
-  let studyState = null;
-
-  function setView(v) {
-    view = v;
-    document.querySelectorAll(".nav-btn").forEach((b) => b.classList.toggle("active", b.dataset.view === v));
+    await persist(BOOK.code).catch(() => {});
+    BOOK = BOOKS.find((b) => b.code === code); DECK = DECKS[code]; S = bookState(code);
+    G.book = code; saveG(); undoStack = [];
     render();
   }
 
-  function render() {
-    document.querySelectorAll("[data-i18n]").forEach((n) => (n.textContent = t(n.dataset.i18n)));
-    document.querySelectorAll(".lang-btn").forEach((b) => b.classList.toggle("active", b.dataset.lang === L()));
-    document.documentElement.dataset.theme = S.settings.theme;
-    document.documentElement.lang = L();
-    const main = $("#main");
-    main.innerHTML = "";
-    ({ home: viewHome, study: viewStudy, learn: viewLearn, search: viewSearch, stats: viewStats, method: viewMethod, settings: viewSettings })[view](main);
-  }
-
-  function statPill(label, value, cls) {
-    return `<div class="pill ${cls || ""}"><div class="pill-v">${value}</div><div class="pill-l">${label}</div></div>`;
-  }
-
-  function streak() {
-    let n = 0; let d = Date.now();
-    for (;;) { const k = dayKey(d); const x = S.days[k]; if (x && x.new + x.rev > 0) { n++; d -= SRS.DAY; } else break; }
-    return n;
-  }
-
-  function viewHome(main) {
-    const c = counts(inScope);
-    const td = today();
-    const box = el("section", { class: "panel" });
-    box.innerHTML = `<h1>${t("today")}</h1>
-      <div class="pills">${statPill(t("due_learn"), c.learn, "learn")}${statPill(t("due_review"), Math.min(c.rev, revLeftToday()), "rev")}
-      ${statPill(t("new_avail"), Math.min(c.neu, newLeftToday()), "new")}${statPill(t("studied_today"), td.new + td.rev)}${statPill(t("streak"), streak())}</div>`;
-    const go = el("button", { class: "primary big", onclick: () => setView("study") }, t("study_now"));
-    box.appendChild(go);
-    main.appendChild(box);
-
-    const scope = el("section", { class: "panel" });
-    scope.innerHTML = `<div class="row-between"><h2>${t("scope")}</h2><div><button class="ghost small" id="scAll">${t("all")}</button> <button class="ghost small" id="scNone">${t("none")}</button></div></div>`;
-    const list = el("div", { class: "chapter-list" });
-    DATA.chapters.forEach((ch) => {
-      const cc = counts((x) => x.ch === ch.no && S.settings.types.includes(x.t));
-      const total = ch.cards.length;
-      const seen = ch.cards.filter((x) => st(x.id) && st(x.id).type !== "new").length;
-      const row = el("label", { class: "chapter-row" });
-      row.innerHTML = `<input type="checkbox" ${S.settings.scope.includes(ch.no) ? "checked" : ""}>
-        <span class="ch-no">${ch.no === 99 ? "★" : (ch.short || ch.no)}</span>
-        <span class="ch-title">${loc(ch.title)}<span class="ch-pages">${ch.pages ? t("pages") + " " + ch.pages : ""}</span></span>
-        <span class="ch-counts"><b class="c-new">${cc.neu}</b> <b class="c-learn">${cc.learn}</b> <b class="c-rev">${cc.rev}</b></span>
-        <span class="bar"><span style="width:${(100 * seen / total).toFixed(0)}%"></span></span>`;
-      row.querySelector("input").addEventListener("change", (e) => {
-        const set = new Set(S.settings.scope);
-        e.target.checked ? set.add(ch.no) : set.delete(ch.no);
-        S.settings.scope = DATA.chapters.map((x) => x.no).filter((n) => set.has(n));
-        save(); render();
-      });
-      list.appendChild(row);
-    });
-    scope.appendChild(list);
-    scope.appendChild(el("div", { class: "legend" }, `<b class="c-new">■</b> ${t("new_lbl")} &nbsp; <b class="c-learn">■</b> ${t("learn_lbl")} &nbsp; <b class="c-rev">■</b> ${t("rev_lbl")}`));
-    main.appendChild(scope);
-    $("#scAll").onclick = () => { S.settings.scope = DATA.chapters.map((x) => x.no); save(); render(); };
-    $("#scNone").onclick = () => { S.settings.scope = []; save(); render(); };
-
-    const types = el("section", { class: "panel" });
-    types.innerHTML = `<h2>${t("types")}</h2>`;
-    const chips = el("div", { class: "chips" });
-    TYPE_KEYS.forEach((k) => {
-      const on = S.settings.types.includes(k);
-      const b = el("button", { class: "chip" + (on ? " on" : ""), style: `--c:${DATA.types[k].color}` }, DATA.types[k][L()]);
-      b.onclick = () => {
-        const set = new Set(S.settings.types); on ? set.delete(k) : set.add(k);
-        S.settings.types = TYPE_KEYS.filter((x) => set.has(x)); save(); render();
-      };
-      chips.appendChild(b);
-    });
-    types.appendChild(chips);
-    main.appendChild(types);
-  }
-
-  function cardHeader(c) {
-    const ty = DATA.types[c.t];
-    return `<div class="card-head"><span class="badge" style="background:${ty.color}">${ty[L()]}</span>
-      <span class="ch-tag">${chLabel(c.ch)} · ${chTitle(c.ch)}</span>
-      ${isFallback(c) ? `<span class="fallback">${t("tr_only")}</span>` : ""}</div>`;
-  }
-  const DEEP_KEYS = ["intu", "simple", "real", "use", "sym", "steps", "hook"];
-  function deepBlock(c) {
-    if (!c.d) return "";
-    const d = c.d[L()] || c.d.tr || c.d.en; if (!d) return "";
-    const parts = DEEP_KEYS.filter((k) => d[k] && d[k].length).map((k) => {
-      let body;
-      if (k === "sym") body = `<ul class="sym">${d.sym.map((x) => `<li><span class="sym-s">\\(${x[0]}\\)</span><span class="sym-m">${x[1]}</span></li>`).join("")}</ul>`;
-      else if (k === "steps") body = `<ol>${d.steps.map((x) => `<li>${x}</li>`).join("")}</ol>`;
-      else body = `<p>${d[k]}</p>`;
-      return `<div class="deep-sec deep-${k}"><div class="deep-l">${t("d_" + k)}</div>${body}</div>`;
-    });
-    if (!parts.length) return "";
-    const open = S.settings.deepOpen !== false;
-    return `<details class="deep" ${open ? "open" : ""}><summary>${t("deep")}</summary>${parts.join("")}</details>`;
-  }
-  document.addEventListener("toggle", (e) => {
-    if (e.target && e.target.classList && e.target.classList.contains("deep")) { S.settings.deepOpen = e.target.open; save(); }
-  }, true);
-  function answerBlock(c) {
-    const ex = loc(c.ex);
-    return `<div class="answer">${loc(c.a)}</div>
-      ${c.img ? `<img class="diagram" src="assets/img/${c.img}" alt="diagram">` : ""}
-      ${deepBlock(c)}
-      ${ex ? `<div class="note"><span class="note-l">${t("note")}</span>${ex}</div>` : ""}
-      <div class="src">${t("source")}: ${BOOK.cite}, ${loc(c.src)}</div>
-      ${AI ? AI.block(c) : ""}`;
-  }
-
-  function viewStudy(main) {
-    if (!studyState || !studyState.card) {
-      const n = nextCard(studyState && studyState.extraNew);
-      studyState = { card: n.card, kind: n.kind, shown: false, waitUntil: n.waitUntil, extraNew: studyState && studyState.extraNew };
+  // ---------- TODAY ----------
+  const effScopeState = () => (S.session && S.session.scopeOverride ? Object.assign({}, S, { settings: Object.assign({}, S.settings, { scope: S.session.scopeOverride }) }) : S);
+  function viewToday(main) {
+    const col = document.createElement("div"); col.className = "col"; main.appendChild(col);
+    const n = now(); const ES = effScopeState(); const sm = C.summary(DECK, ES, n);
+    const resumable = S.session && S.session.cur && DECK.byId[S.session.cur];
+    const queued = sm.queued;
+    const head = document.createElement("section"); head.className = "panel";
+    head.innerHTML = `<div class="today-head"><div class="today-book"><div class="tb">${esc(BOOK.meta.author)} · ${esc(loc(BOOK.meta.edition))}</div><h1>${esc(BOOK.meta.title)}</h1>
+        <div class="streak">${esc(t("streak"))}: ${nf(C.streak(S, n))}</div></div></div>
+      <div class="counts" role="list">
+        ${countBox("learning_now", sm.learnDue, "st-learn", sm.learnNow < sm.learnDue ? `${nf(sm.learnNow)} ${L() === "tr" ? "şimdi" : "now"}` : "")}
+        ${countBox("reviews_due", sm.queuedRev, "st-rev", sm.revOverLimit ? `+${nf(sm.revOverLimit)} ${L() === "tr" ? "sınır üstü" : "over limit"}` : "")}
+        ${countBox("new_avail", sm.queuedNew, "st-new", `${nf(sm.newEligible)} ${L() === "tr" ? "uygun" : "eligible"}`)}
+        ${countBox("studied_today", sm.studiedToday, "", "")}
+      </div>`;
+    const startRow = document.createElement("div"); startRow.className = "row";
+    if (queued > 0 || resumable) {
+      const b = document.createElement("button"); b.className = "btn primary big"; b.id = "startBtn";
+      b.innerHTML = `${esc(resumable ? t("resume") : t("start"))} <span class="tag plain" style="border-color:currentColor;color:inherit">${esc(t("cards_n", { n: nf(queued) }))}</span>`;
+      b.onclick = () => go("study");
+      startRow.appendChild(b);
     }
-    const c = counts(inScope);
-    const top = el("div", { class: "study-top" },
-      `<span class="c-new">${Math.min(c.neu, newLeftToday())}</span> + <span class="c-learn">${c.learn}</span> + <span class="c-rev">${Math.min(c.rev, revLeftToday())}</span> <span class="muted">${t("cards_left")}</span>
-       <span class="muted keys">${t("keys")}</span>`);
-    main.appendChild(top);
+    head.appendChild(startRow);
+    const detail = document.createElement("ul"); detail.className = "queue-detail";
+    const lines = [t("q_line", { n: nf(queued), l: nf(sm.learnDue), r: nf(sm.queuedRev), w: nf(sm.queuedNew) }),
+      t("q_due", { n: nf(sm.revDue), q: nf(sm.queuedRev), lim: nf(S.settings.maxReviews) })];
+    if (sm.revOverLimit) lines.push(t("q_over", { n: nf(sm.revOverLimit) }));
+    lines.push(t("q_new", { e: nf(sm.newEligible), q: nf(sm.queuedNew), lim: nf(S.settings.newPerDay), d: nf(sm.studiedNew) }));
+    if (sm.learnDue > sm.learnNow) lines.push(t("q_later", { n: nf(sm.learnDue - sm.learnNow) }));
+    if (sm.nextDue) lines.push(t("q_next", { t: fmtTime(sm.nextDue) }));
+    detail.innerHTML = lines.map((x) => `<li>${esc(x)}</li>`).join("");
+    head.appendChild(detail);
+    if (!queued && !resumable) head.appendChild(emptyState(C.nextCard(DECK, ES, n, { seed: sessionSeed() })));
+    col.appendChild(head);
+    if (S.session && S.session.scopeOverride) col.appendChild(overrideBanner());
+    col.appendChild(scopeSummary());
+    maybeTourHint(col);
+  }
+  function countBox(k, v, cls, sub) {
+    return `<div class="count ${cls}" role="listitem" style="--c:var(${cls === "st-learn" ? "--learn" : cls === "st-rev" ? "--rev" : cls === "st-new" ? "--new" : "--outline"})"><div class="v">${nf(v)}</div><div class="l">${esc(t(k))}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>`;
+  }
+  function emptyState(nx) {
+    const box = document.createElement("div"); box.className = "empty";
+    const why = { "empty-scope": "empty_scope", "new-limit": "empty_new_limit", "review-limit": "empty_rev_limit", "all-seen": "empty_all" }[nx.reason] || "empty_done";
+    box.innerHTML = `<h2>${esc(t(why))}</h2>${nx.nextDue ? `<p class="why">${esc(t("q_next", { t: fmtTime(nx.nextDue) }))}</p>` : ""}${nx.waitUntil ? `<p class="why">${esc(t("q_next", { t: fmtTime(nx.waitUntil) }))}</p>` : ""}`;
+    const row = document.createElement("div"); row.className = "row"; row.style.justifyContent = "center";
+    const add = (label, fn, primary) => { const b = document.createElement("button"); b.className = "btn" + (primary ? " primary" : ""); b.textContent = label; b.onclick = fn; row.appendChild(b); };
+    if (nx.reason !== "empty-scope") add(t("act_extra"), () => { S.session = Object.assign({}, S.session || {}, { extraNew: true, day: SRS.dayKey(now()) }); saveSoon(); go("study"); }, nx.reason === "new-limit");
+    add(t("act_scope"), openScope, nx.reason === "empty-scope");
+    add(t("act_read"), () => go("read"));
+    add(t("act_search"), () => go("search"));
+    box.appendChild(row);
+    return box;
+  }
+  function overrideBanner() {
+    const b = document.createElement("div"); b.className = "banner"; b.style.setProperty("--c", "var(--note)");
+    const chs = S.session.scopeOverride.map((no) => chLabel(no)).join(", ");
+    b.innerHTML = `<div class="row between"><span>${esc(t("scope_override", { c: chs }))}</span><button class="btn small">${esc(t("clear_override"))}</button></div>`;
+    $("button", b).onclick = () => { S.session.scopeOverride = null; S.session.cur = null; S.session.shown = false; saveSoon(); render({ keepScroll: true }); };
+    return b;
+  }
+  function scopeSummary() {
+    const p = document.createElement("section"); p.className = "panel";
+    const all = DECK.chapters.length; const sel = S.settings.scope.length;
+    const bw = DECK.chapters.some((c) => c.no === 99);
+    const what = sel === all ? t("scope_all") : t("scope_sel", { n: nf(sel), m: nf(all) });
+    const ty = S.settings.types.length === DECK.types.length ? t("types_all") : t("types_some", { n: S.settings.types.length, m: DECK.types.length });
+    p.innerHTML = `<h2>${esc(t("scope_h"))}</h2><div class="scope-sum"><span class="what">${esc(what)}</span>${bw && S.settings.scope.includes(99) ? `<span class="tag st-note">${esc(t("scope_bw"))}</span>` : ""}<span class="muted small">${esc(ty)}</span>
+      <span class="top-sp"></span><button class="btn" id="scopeBtn">${esc(t("scope_change"))}</button></div>
+      <p class="muted small" style="margin:8px 0 0">${esc(S.settings.interleave ? t("scope_order_i") : t("scope_order_b"))}</p>`;
+    $("#scopeBtn", p).onclick = openScope;
+    return p;
+  }
+  function openScope() {
+    const n = now();
+    const body = document.createElement("div");
+    const sel = new Set(S.settings.scope), types = new Set(S.settings.types);
+    function rows(filter) {
+      const f = (filter || "").toLocaleLowerCase(L());
+      return DECK.chapters.filter((ch) => !f || (chLabel(ch.no) + " " + loc(ch.title) + " " + (ch.title.en || "") + " " + (ch.title.tr || "")).toLocaleLowerCase(L()).includes(f)).map((ch) => {
+        const sm = C.summary(DECK, S, n, (c) => c.ch === ch.no && types.has(c.t));
+        const id = "sc-" + String(ch.no);
+        return `<label class="ch-row" for="${id}"><input type="checkbox" id="${id}" data-ch="${ch.no}" ${sel.has(ch.no) ? "checked" : ""}>
+          <span class="no">${ch.no === 99 ? "★" : ch.no}</span><span class="tt">${esc(loc(ch.title))}<small>${esc(chLabel(ch.no))}${ch.pages ? " · " + esc(t("pages")) + " " + esc(ch.pages) : ""} · ${nf(ch.cards.length)} ${esc(t("cards"))}</small></span>
+          <span class="cc"><span class="tag st-new">${nf(sm.newEligible)} ${esc(t("remain_new").toLowerCase())}</span><span class="tag st-rev">${nf(sm.learnDue + sm.revDue)} ${esc(t("due"))}</span></span></label>`;
+      }).join("");
+    }
+    body.innerHTML = `<div class="row" style="margin-bottom:8px"><input type="search" id="chFind" placeholder="${esc(t("scope_find"))}" aria-label="${esc(t("scope_find"))}" style="flex:1"><button class="btn small" id="chAll">${esc(t("all"))}</button><button class="btn small" id="chNone">${esc(t("none"))}</button></div>
+      <div class="ch-list" id="chList" role="group" aria-label="${esc(t("chapter"))}">${rows("")}</div>
+      <h3>${esc(t("card_types"))}</h3><div class="type-chips">${DECK.types.map((k) => `<button class="type-chip" data-type="${k}" aria-pressed="${types.has(k)}">${esc(typeLabel(k))}</button>`).join("")}</div>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="chInter" ${S.settings.interleave ? "checked" : ""}><span>${esc(t("interleave"))}</span></label>`;
+    const commit = () => { S.settings.scope = DECK.chapters.map((c) => c.no).filter((x) => sel.has(x)); S.settings.types = DECK.types.filter((x) => types.has(x)); if (S.session) { S.session.cur = null; S.session.shown = false; } saveSoon(); };
+    openLayer({ title: t("scope_h"), body, foot: `<button class="btn primary" data-close>${esc(t("done"))}</button>`, onClose: () => render({ keepScroll: true }),
+      init: (ov) => {
+        const list = $("#chList", ov);
+        const bindRows = () => $$("input[data-ch]", list).forEach((cb) => (cb.onchange = () => { const no = Number(cb.dataset.ch); cb.checked ? sel.add(no) : sel.delete(no); commit(); }));
+        bindRows();
+        $("#chFind", ov).oninput = (e) => { list.innerHTML = rows(e.target.value); bindRows(); };
+        $("#chAll", ov).onclick = () => { DECK.chapters.forEach((c) => sel.add(c.no)); commit(); list.innerHTML = rows($("#chFind", ov).value); bindRows(); };
+        $("#chNone", ov).onclick = () => { sel.clear(); commit(); list.innerHTML = rows($("#chFind", ov).value); bindRows(); };
+        $$("[data-type]", ov).forEach((b) => (b.onclick = () => { const k = b.dataset.type; types.has(k) ? types.delete(k) : types.add(k); b.setAttribute("aria-pressed", types.has(k)); commit(); list.innerHTML = rows($("#chFind", ov).value); bindRows(); }));
+        $("#chInter", ov).onchange = (e) => { S.settings.interleave = e.target.checked; commit(); };
+      } });
+  }
 
-    if (!studyState.card) {
-      const p = el("section", { class: "panel center" });
-      if (studyState.waitUntil) {
-        p.innerHTML = `<h2>${t("waiting")}</h2><p class="muted">${t("come_back")} ${SRS.fmt(studyState.waitUntil - Date.now(), L())}</p>`;
-        setTimeout(() => { if (view === "study" && studyState && !studyState.card) { studyState = null; render(); } }, Math.max(1000, studyState.waitUntil - Date.now() + 500));
-      } else {
-        p.innerHTML = `<h2>${t("session_done")}</h2><p class="muted">${t("nothing_due")}</p>`;
-      }
-      const ahead = el("button", { class: "ghost", onclick: () => { studyState = { extraNew: true }; render(); } }, t("study_ahead"));
-      p.appendChild(ahead);
-      if (undoStack.length) p.appendChild(el("button", { class: "ghost", onclick: undo }, t("undo")));
-      main.appendChild(p);
+  // ---------- STUDY ----------
+  let undoStack = [];
+  let committing = false;
+  function sessionSeed() {
+    const day = SRS.dayKey(now());
+    if (!S.session || S.session.day !== day) return SRS.unit(BOOK.code + "|" + day) * 1e9 >>> 0;
+    return S.session.seed;
+  }
+  function ensureSession() {
+    const day = SRS.dayKey(now());
+    if (!S.session || S.session.day !== day) S.session = { day, seed: sessionSeed(), cur: null, shown: false, extraNew: false, scopeOverride: S.session ? S.session.scopeOverride || null : null };
+    return S.session;
+  }
+  function curCard() { return S.session && S.session.cur ? DECK.byId[S.session.cur] || null : null; }
+  function pickNext() {
+    const ss = ensureSession();
+    const nx = C.nextCard(DECK, effScopeState(), now(), { seed: ss.seed, extraNew: ss.extraNew });
+    ss.cur = nx.card ? nx.card.id : null; ss.shown = false; ss.kind = nx.kind || null;
+    return nx;
+  }
+  function viewStudy(main) {
+    const ss = ensureSession();
+    let nx = null;
+    if (!ss.cur || !DECK.byId[ss.cur]) { nx = pickNext(); saveSoon(); }
+    const card = curCard();
+    const col = document.createElement("div"); col.className = "col"; main.appendChild(col);
+    if (ss.scopeOverride) col.appendChild(overrideBanner());
+    if (!card) {
+      const p = document.createElement("section"); p.className = "panel";
+      p.appendChild(emptyState(nx || C.nextCard(DECK, effScopeState(), now(), { seed: ss.seed })));
+      if (nx && nx.waitUntil) setTimeout(() => { if (route === "study" && !curCard()) render({ keepScroll: true }); }, Math.min(10 * 60 * 1000, Math.max(1000, nx.waitUntil - now() + 500)));
+      col.appendChild(p);
+      if (undoStack.length) { const u = document.createElement("button"); u.className = "btn"; u.textContent = t("undo") + " (Ctrl+Z)"; u.onclick = undo; col.appendChild(u); }
+      renderShell();
       return;
     }
-
-    const card = studyState.card;
-    const box = el("section", { class: "panel card" });
-    box.innerHTML = cardHeader(card) + `<div class="question">${loc(card.q)}</div>`;
-    const ansWrap = el("div", { class: "ans-wrap" });
-    box.appendChild(ansWrap);
-    main.appendChild(box);
-    const bar = el("div", { class: "grade-bar" });
-    main.appendChild(bar);
-
-    function showAnswer() {
-      studyState.shown = true;
-      ansWrap.innerHTML = `<hr>` + answerBlock(card);
-      math(ansWrap);
-      if (AI) AI.mount(ansWrap);
-      bar.innerHTML = "";
-      const pv = SRS.preview(st(card.id) || SRS.newState(), Date.now());
+    const sm = C.summary(DECK, effScopeState(), now());
+    const top = document.createElement("div"); top.className = "study-top";
+    top.innerHTML = `<span>${esc(BOOK.meta.title)}</span><span aria-hidden="true">›</span><span>${esc(chLabel(card.ch))} · ${esc(chTitle(card.ch))}</span><span aria-hidden="true">›</span>${typeTag(card.t)}
+      <span class="remain" aria-label="${esc(t("remaining"))}"><span class="tag st-new">${esc(t("remain_new"))} ${nf(sm.queuedNew)}</span><span class="tag st-learn">${esc(t("remain_learn"))} ${nf(sm.learnDue)}</span><span class="tag st-rev">${esc(t("remain_rev"))} ${nf(sm.queuedRev)}</span></span>`;
+    col.appendChild(top);
+    const art = document.createElement("article"); art.className = "card"; art.setAttribute("aria-label", typeLabel(card.t));
+    art.innerHTML = cardHead(card) + `<div class="question" id="qText">${loc(card.q)}</div>`;
+    if (!ss.shown && card.t === "diyagram") art.appendChild(sketchBlock());
+    if (ss.shown) art.appendChild(answerBlock(card, { ai: true }));
+    col.appendChild(art);
+    col.appendChild(studyDock(card, ss.shown));
+    math(art);
+    if (AI && ss.shown) AI.mount(art);
+  }
+  function cardHead(c) {
+    return `<div class="card-head">${typeTag(c.t)}<span>${esc(chLabel(c.ch))} · ${esc(chTitle(c.ch))}</span><span aria-hidden="true">·</span><span>${esc(loc(c.src))}</span></div>`;
+  }
+  function sketchBlock() {
+    const w = document.createElement("div");
+    w.innerHTML = `<div class="sketch-hint"><span>${esc(t("sketch"))}</span><button class="btn small" aria-expanded="false" id="scratchBtn">${esc(t("scratch"))}</button></div>`;
+    $("#scratchBtn", w).onclick = (e) => {
+      const ex = $(".scratch", w);
+      if (ex) { ex.remove(); e.target.setAttribute("aria-expanded", "false"); return; }
+      e.target.setAttribute("aria-expanded", "true");
+      const box = document.createElement("div"); box.className = "scratch";
+      box.innerHTML = `<canvas aria-label="${esc(t("scratch"))}"></canvas><div class="row"><span class="muted small">${esc(t("scratch_note"))}</span><button class="btn small">${esc(t("clear"))}</button></div>`;
+      w.appendChild(box);
+      const cv = $("canvas", box); const r = cv.getBoundingClientRect(); const dpr = window.devicePixelRatio || 1;
+      cv.width = r.width * dpr; cv.height = 260 * dpr; const g = cv.getContext("2d"); g.scale(dpr, dpr);
+      g.strokeStyle = getComputedStyle(document.documentElement).getPropertyValue("--text"); g.lineWidth = 2; g.lineCap = "round";
+      let draw = false;
+      const pos = (ev) => { const b = cv.getBoundingClientRect(); return [ev.clientX - b.left, ev.clientY - b.top]; };
+      cv.onpointerdown = (ev) => { draw = true; cv.setPointerCapture(ev.pointerId); const [x, y] = pos(ev); g.beginPath(); g.moveTo(x, y); };
+      cv.onpointermove = (ev) => { if (!draw) return; const [x, y] = pos(ev); g.lineTo(x, y); g.stroke(); };
+      cv.onpointerup = () => (draw = false);
+      $("button", box).onclick = () => g.clearRect(0, 0, cv.width, cv.height);
+    };
+    return w;
+  }
+  const DEEP_KEYS = ["intu", "simple", "sym", "steps", "real", "use", "hook"];
+  function answerBlock(c, o) {
+    const wrap = document.createElement("div"); wrap.className = "answer-wrap";
+    let html = `<div class="answer">${loc(c.a)}</div>`;
+    if (c.img) html += figureHTML(c);
+    const d = c.d && (c.d[L()] || c.d.tr || c.d.en);
+    if (d) {
+      const parts = DEEP_KEYS.filter((k) => d[k] && d[k].length).map((k) => {
+        let body;
+        if (k === "sym") body = `<ul class="sym">${d.sym.map((x) => `<li><span class="sym-s">\\(${x[0]}\\)</span><span>${x[1]}</span></li>`).join("")}</ul>`;
+        else if (k === "steps") body = `<ol>${d.steps.map((x) => `<li>${x}</li>`).join("")}</ol>`;
+        else body = `<p>${d[k]}</p>` + (k === "hook" ? `<div class="cond">${esc(t("hook_cond"))}</div>` : "");
+        const open = S.settings.deepOpen !== false;
+        return `<details class="deep-sec deep-${k}" ${open ? "open" : ""}><summary>${esc(t("d_" + k))}</summary><div class="deep-body">${body}</div></details>`;
+      });
+      if (parts.length) html += `<section class="deep" aria-label="${esc(t("deep"))}"><div class="deep-head"><h3>${esc(t("deep"))}</h3><span class="top-sp"></span><button class="btn small ghost" data-deep="open">${esc(t("expand_all"))}</button><button class="btn small ghost" data-deep="close">${esc(t("collapse_all"))}</button></div>${parts.join("")}</section>`;
+    }
+    const ex = loc(c.ex);
+    if (ex) html += `<details class="note-panel" style="--c:var(--note)" open><summary><span class="tag st-note">${esc(t("note_h"))}</span></summary><div class="nb">${ex}</div></details>`;
+    const ch = chOf(DECK, c.ch);
+    html += `<div class="src">${esc(t("source"))}: ${esc(BOOK.meta.author)}, <i>${esc(BOOK.meta.title)}</i>, ${esc(loc(BOOK.meta.edition))} — ${esc(chLabel(c.ch))}${ch && ch.title ? " (" + esc(loc(ch.title)) + ")" : ""}, ${esc(loc(c.src))}</div>`;
+    if (o && o.ai && AI) html += AI.block(c);
+    wrap.innerHTML = html;
+    $$("[data-deep]", wrap).forEach((b) => (b.onclick = () => { const open = b.dataset.deep === "open"; $$(".deep-sec", wrap).forEach((x) => (x.open = open)); S.settings.deepOpen = open; saveSoon(); }));
+    $$(".fig-expand", wrap).forEach((b) => (b.onclick = () => expandFigure(c, b)));
+    $$(".fig-table", wrap).forEach((b) => (b.onclick = () => { const tb = b.closest("figure").querySelector(".fig-vals"); tb.hidden = !tb.hidden; b.textContent = tb.hidden ? t("show_table") : t("hide_table"); b.setAttribute("aria-expanded", String(!tb.hidden)); }));
+    return wrap;
+  }
+  function figMeta(c) { return (META.figures && META.figures[c.img]) || null; }
+  function figTable(fm) {
+    if (!fm || !fm.table) return "";
+    const tw = (x) => (L() === "tr" && fm.table.trWords && fm.table.trWords[x]) || x;
+    return `<table class="tbl fig-vals" hidden><thead><tr>${loc(fm.table.head).map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead><tbody>${fm.table.rows.map((r) => `<tr>${r.map((x) => `<td>${esc(tw(x))}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+  }
+  function figureHTML(c) {
+    const fm = figMeta(c);
+    const alt = fm && fm.alt ? loc(fm.alt) : `${t("fig_h")}: ${plain(loc(c.q)).slice(0, 180)}`;
+    return `<figure class="figure"><div class="fig-img"><img src="assets/img/${esc(c.img)}" alt="${esc(alt)}" loading="lazy"><button class="icon-btn expand fig-expand" aria-label="${esc(t("expand_fig"))}" title="${esc(t("expand_fig"))}"><span class="ico">${ICONS.expand}</span></button></div>
+      ${fm && fm.cap ? `<figcaption>${esc(loc(fm.cap))}</figcaption>` : ""}
+      ${fm && fm.table ? `<button class="btn small fig-table" aria-expanded="false" style="margin-top:6px">${esc(t("show_table"))}</button>${figTable(fm)}` : ""}</figure>`;
+  }
+  function expandFigure(c, trigger) {
+    const fm = figMeta(c);
+    const alt = fm && fm.alt ? loc(fm.alt) : t("fig_h");
+    const sc = $("#main").scrollTop;
+    openLayer({ title: t("fig_h"), size: "full", body: `<div class="zoom-img"><img src="assets/img/${esc(c.img)}" alt="${esc(alt)}"></div>${fm && fm.cap ? `<p class="muted small" style="margin-top:8px">${esc(loc(fm.cap))}</p>` : ""}${figTable(fm).replace(" hidden", "")}`,
+      foot: `<button class="btn" id="zoomBtn">+ / −</button><button class="btn primary" data-close>${esc(t("close"))}</button>`,
+      init: (ov) => { $("#zoomBtn", ov).onclick = () => $(".zoom-img", ov).classList.toggle("z2"); },
+      onClose: () => { $("#main").scrollTop = sc; if (trigger && document.contains(trigger)) trigger.focus(); } });
+  }
+  function studyDock(card, shown) {
+    const dock = document.createElement("div"); dock.className = "dock"; dock.setAttribute("role", "region"); dock.setAttribute("aria-label", t("study"));
+    const inner = document.createElement("div"); inner.className = "dock-inner" + (shown ? " grades" : "");
+    if (!shown) {
+      const b = document.createElement("button"); b.className = "btn primary big reveal"; b.id = "revealBtn";
+      b.innerHTML = `${esc(t("reveal"))} <kbd>Space</kbd>`;
+      b.onclick = reveal; inner.appendChild(b);
+    } else {
+      const st = S.cards[card.id] || SRS.newState();
+      const pv = SRS.preview(st, now(), null, card.id);
       [[1, "again"], [2, "hard"], [3, "good"], [4, "easy"]].forEach(([g, k]) => {
-        const b = el("button", { class: "grade g" + g, onclick: () => grade(g) }, `<span class="gi">${SRS.fmt(pv[g], L())}</span><span>${t(k)}</span><span class="gk">${g}</span>`);
-        bar.appendChild(b);
+        const b = document.createElement("button"); b.className = "grade"; b.dataset.grade = g;
+        const iv = SRS.fmt(pv[g], L());
+        b.setAttribute("aria-label", `${t(k)} — ${t("next_due")} ${iv} (${g})`);
+        b.innerHTML = `<span class="gl"><kbd>${g}</kbd>${esc(t(k))}</span><span class="gi">${esc(L() === "tr" ? iv + " sonra" : "in " + iv)}</span>`;
+        b.onclick = () => grade(g);
+        inner.appendChild(b);
       });
     }
-    if (studyState.shown) showAnswer();
-    else bar.appendChild(el("button", { class: "primary big", onclick: showAnswer }, t("show_answer") + ` <span class="gk">Space</span>`));
-    if (undoStack.length) main.appendChild(el("button", { class: "ghost small undo", onclick: undo }, t("undo") + " (Ctrl+Z)"));
-    math(box);
-    studyState.showAnswer = showAnswer;
+    dock.appendChild(inner);
+    const meta = document.createElement("div"); meta.className = "dock-meta";
+    meta.innerHTML = `<span>${shown ? esc(t("dock_note")) : ""}</span>`;
+    if (undoStack.length) { const u = document.createElement("button"); u.className = "btn small ghost"; u.textContent = `${t("undo")} (Ctrl+Z)`; u.onclick = undo; meta.appendChild(u); }
+    dock.appendChild(meta);
+    return dock;
+  }
+  function reveal() {
+    const ss = S.session; if (!ss || !curCard() || ss.shown) return;
+    ss.shown = true; saveSoon();
+    render({ keepScroll: true, noScroll: true });
+    // focus the answer (not a rating button) so no grade looks pre-selected; 1–4 still work
+    const aw = $(".answer-wrap"); if (aw) { aw.setAttribute("tabindex", "-1"); aw.focus({ preventScroll: true }); }
+  }
+  async function grade(g) {
+    if (committing) return; // block rapid duplicate input while the rating commits
+    const card = curCard(); if (!card || !S.session.shown) return;
+    committing = true;
+    $$(".grade").forEach((b) => (b.disabled = true));
+    const n = now();
+    const { state, undo: u } = C.applyGrade(S, card.id, g, n);
+    const next = Object.assign({}, state, { session: Object.assign({}, S.session, { cur: null, shown: false }) });
+    try {
+      await persist(BOOK.code, next); // one atomic write: card state + event + day counter + cursor
+      STATES[BOOK.code] = S = next;
+      undoStack.push(u); if (undoStack.length > 100) undoStack.shift();
+      pickNext(); saveSoon();
+      render({ focusMain: false });
+      const rb = $("#revealBtn"); if (rb) rb.focus({ preventScroll: true });
+    } catch (e) {
+      toast(t("grade_err") + " (" + (e && e.message) + ")", true);
+      $$(".grade").forEach((b) => (b.disabled = false));
+    } finally { committing = false; }
+  }
+  async function undo() {
+    if (committing) return;
+    const u = undoStack.pop(); if (!u) return;
+    const back = C.applyUndo(S, u);
+    back.session = Object.assign({}, S.session || ensureSession(), u.session || {}, { cur: u.id, shown: false });
+    try { await persist(BOOK.code, back); STATES[BOOK.code] = S = back; go("study"); }
+    catch (e) { undoStack.push(u); toast(t("save_err") + " " + e.message, true); }
   }
 
-  function grade(g) {
-    const card = studyState.card;
-    const now = Date.now();
-    const prev = st(card.id);
-    const next = SRS.answer(prev || SRS.newState(), g, now);
-    const td = today();
-    const wasNew = !prev || prev.type === "new";
-    undoStack.push({ id: card.id, prev: prev ? Object.assign({}, prev) : null, wasNew, wasRev: prev && prev.type === "review", day: dayKey(now) });
-    if (undoStack.length > 50) undoStack.shift();
-    S.cards[card.id] = next;
-    if (wasNew) td.new += 1; else if (prev.type === "review") td.rev += 1;
-    S.log.push({ t: now, id: card.id, g, k: prev ? prev.type : "new", ivl: next.ivl });
-    if (S.log.length > 20000) S.log.splice(0, S.log.length - 20000);
-    save();
-    studyState = { extraNew: studyState.extraNew };
-    render();
-  }
-
-  function undo() {
-    const u = undoStack.pop();
-    if (!u) return;
-    if (u.prev) S.cards[u.id] = u.prev; else delete S.cards[u.id];
-    const d = S.days[u.day];
-    if (d) { if (u.wasNew) d.new = Math.max(0, d.new - 1); else if (u.wasRev) d.rev = Math.max(0, d.rev - 1); }
-    for (let i = S.log.length - 1; i >= 0; i--) if (S.log[i].id === u.id) { S.log.splice(i, 1); break; }
-    save();
-    studyState = { card: BY_ID[u.id], kind: "undo", shown: false };
-    setView("study");
-  }
-
-  function viewLearn(main) {
-    const sel = el("div", { class: "learn-top" });
-    const select = el("select", {});
-    DATA.chapters.forEach((ch) => {
-      const o = el("option", { value: ch.no }, `${chLabel(ch.no)} · ${loc(ch.title)}`);
-      select.appendChild(o);
-    });
-    const cur = S.learnPos.ch !== undefined ? S.learnPos.ch : DATA.chapters[0].no;
-    select.value = cur;
-    const testLbl = el("label", { class: "toggle" }, `<input type="checkbox" ${S.learnPos.test ? "checked" : ""}> ${t("self_test")}`);
-    sel.appendChild(select); sel.appendChild(testLbl);
-    main.appendChild(sel);
-    const ch = DATA.chapters.find((x) => x.no === Number(cur)) || DATA.chapters[0];
-    let i = Math.max(0, Math.min(S.learnPos.i || 0, ch.cards.length - 1));
-    S.learnPos.i = i;
-    const card = ch.cards[i];
-    const box = el("section", { class: "panel card" });
+  // ---------- READ ----------
+  function readChapter() { const no = S.learnPos && S.learnPos.ch !== undefined ? S.learnPos.ch : DECK.chapters[0].no; return chOf(DECK, Number(no)) || DECK.chapters[0]; }
+  function readCard() { const ch = readChapter(); const i = Math.max(0, Math.min((S.readPos[ch.no] !== undefined ? S.readPos[ch.no] : (S.learnPos.i || 0)), ch.cards.length - 1)); return ch.cards[i]; }
+  function setReadPos(ch, i) { S.learnPos.ch = ch.no; S.learnPos.i = i; S.readPos[ch.no] = i; S.learnPos.revealed = false; saveSoon(); }
+  function viewRead(main) {
+    const col = document.createElement("div"); col.className = "col"; main.appendChild(col);
+    const ch = readChapter(); const card = readCard(); const i = card.idx;
+    const bar = document.createElement("div"); bar.className = "read-bar";
+    bar.innerHTML = `<label class="sr-only" for="chSel">${esc(t("sel_ch"))}</label><select id="chSel">${DECK.chapters.map((c) => `<option value="${c.no}" ${c.no === ch.no ? "selected" : ""}>${esc(chLabel(c.no))} · ${esc(loc(c.title))}</option>`).join("")}</select>
+      <label class="row small" style="gap:6px">${esc(t("jump"))} <input type="number" id="jumpIn" class="jump" min="1" max="${ch.cards.length}" value="${i + 1}" aria-label="${esc(t("jump"))}"></label>
+      <label class="check small"><input type="checkbox" id="stToggle" ${S.learnPos.test ? "checked" : ""}><span>${esc(t("selftest"))}</span></label>
+      <span class="top-sp"></span><button class="btn small" id="studyCh">${esc(t("study_ch"))}</button>`;
+    col.appendChild(bar);
+    if (fromSearch) { const b = document.createElement("button"); b.className = "btn small"; b.style.marginBottom = "8px"; b.textContent = "← " + t("back_search"); b.onclick = () => go("search", { keepFocus: true }); col.appendChild(b); }
     const hidden = S.learnPos.test && !S.learnPos.revealed;
-    box.innerHTML = cardHeader(card) + `<div class="question">${loc(card.q)}</div>` + (hidden ? "" : "<hr>" + answerBlock(card));
-    main.appendChild(box);
-    const nav = el("div", { class: "learn-nav" });
-    nav.appendChild(el("button", { class: "ghost", onclick: () => { S.learnPos.i = Math.max(0, i - 1); S.learnPos.revealed = false; save(); render(); } }, "← " + t("prev")));
-    nav.appendChild(el("span", { class: "muted" }, `${t("card_of")} ${i + 1} ${t("of")} ${ch.cards.length}`));
-    if (S.learnPos.test) nav.appendChild(el("button", { class: "ghost", onclick: () => { S.learnPos.revealed = !S.learnPos.revealed; save(); render(); } }, hidden ? t("reveal") : t("hide")));
-    nav.appendChild(el("button", { class: "primary", onclick: () => { S.learnPos.i = Math.min(ch.cards.length - 1, i + 1); S.learnPos.revealed = false; save(); render(); } }, t("next") + " →"));
-    main.appendChild(nav);
-    select.onchange = () => { S.learnPos = { ch: Number(select.value), i: 0, test: S.learnPos.test }; save(); render(); };
-    testLbl.querySelector("input").onchange = (e) => { S.learnPos.test = e.target.checked; S.learnPos.revealed = false; save(); render(); };
-    math(box);
-    if (AI) AI.mount(box);
+    if (S.learnPos.test) { const bn = document.createElement("div"); bn.className = "banner"; bn.style.setProperty("--c", "var(--note)"); bn.textContent = t("selftest_on"); col.appendChild(bn); }
+    const art = document.createElement("article"); art.className = "card" + (S.learnPos.test ? " selftest" : "");
+    art.innerHTML = cardHead(card) + `<div class="question">${loc(card.q)}</div>`;
+    if (!hidden) art.appendChild(answerBlock(card, { ai: true }));
+    col.appendChild(art);
+    const nav = document.createElement("div"); nav.className = "read-nav";
+    nav.innerHTML = `<button class="btn" id="prevBtn" ${i === 0 ? "disabled" : ""}>← ${esc(t("prev"))}</button><span class="muted tnum" aria-live="polite">${esc(t("position", { i: nf(i + 1), n: nf(ch.cards.length) }))}</span>
+      ${S.learnPos.test ? `<button class="btn" id="revealNg">${esc(hidden ? t("reveal_ng") : t("hide"))}</button>` : ""}<button class="btn primary" id="nextBtn" ${i >= ch.cards.length - 1 ? "disabled" : ""}>${esc(t("next"))} →</button>`;
+    col.appendChild(nav);
+    $("#chSel", bar).onchange = (e) => { const c2 = chOf(DECK, Number(e.target.value)); setReadPos(c2, S.readPos[c2.no] || 0); render({ keepFocus: true }); };
+    $("#jumpIn", bar).onchange = (e) => { const v = Math.max(1, Math.min(ch.cards.length, parseInt(e.target.value || "1", 10))); setReadPos(ch, v - 1); render({ keepFocus: true }); };
+    $("#stToggle", bar).onchange = (e) => { S.learnPos.test = e.target.checked; S.learnPos.revealed = false; saveSoon(); render({ keepFocus: true }); };
+    $("#studyCh", bar).onclick = async () => {
+      const ok = await confirmDialog(t("study_ch_q", { c: chLabel(ch.no) }), t("study_ch_p"), t("study_ok"));
+      if (!ok) return;
+      const ss = ensureSession(); ss.scopeOverride = [ch.no]; ss.cur = null; ss.shown = false; saveSoon(); go("study");
+    };
+    $("#prevBtn", nav).onclick = () => readStep(-1);
+    $("#nextBtn", nav).onclick = () => readStep(1);
+    if ($("#revealNg", nav)) $("#revealNg", nav).onclick = () => { S.learnPos.revealed = !S.learnPos.revealed; saveSoon(); render({ keepScroll: true, keepFocus: true }); };
+    math(art);
+    if (AI && !hidden) AI.mount(art);
+  }
+  function readStep(d) {
+    const ch = readChapter(); const i = readCard().idx + d;
+    if (i < 0 || i >= ch.cards.length) return;
+    setReadPos(ch, i); render({ keepFocus: true });
   }
 
-  let lastQuery = "";
-  function strip(h) { return (h || "").replace(/<[^>]+>/g, " ").replace(/\\[a-zA-Z]+/g, " "); }
-  function viewSearch(main) {
-    const inp = el("input", { class: "search", type: "search", placeholder: t("search_ph") });
-    inp.value = lastQuery;
-    main.appendChild(inp);
-    const res = el("div", { class: "results" });
-    main.appendChild(res);
-    function run() {
-      lastQuery = inp.value;
-      const q = inp.value.trim().toLocaleLowerCase(L() === "tr" ? "tr" : "en");
-      res.innerHTML = "";
-      if (q.length < 2) return;
-      const hits = ALL.filter((c) => [c.q.tr, c.q.en, c.a.tr, c.a.en, c.ex.tr, c.ex.en, c.src.tr, c.src.en, c.d ? JSON.stringify(c.d) : ""].some((x) => x && strip(x).toLocaleLowerCase().includes(q)));
-      res.appendChild(el("div", { class: "muted" }, `${hits.length} ${t("results")}`));
-      hits.slice(0, 150).forEach((c) => {
-        const r = el("div", { class: "result" }, `<div class="r-head"><span class="badge" style="background:${DATA.types[c.t].color}">${DATA.types[c.t][L()]}</span> <span class="ch-tag">${chLabel(c.ch)} · ${loc(c.src)}</span></div><div class="r-q">${loc(c.q)}</div>`);
-        r.onclick = () => { S.learnPos = { ch: c.ch, i: c.idx, test: false }; save(); setView("learn"); };
-        res.appendChild(r);
-      });
-      math(res);
-    }
-    let timer;
-    inp.addEventListener("input", () => { clearTimeout(timer); timer = setTimeout(run, 200); });
-    run();
-    inp.focus();
-  }
-
-  function viewStats(main) {
-    const now = Date.now();
-    const sod = SRS.startOfDay(now);
-    let mature = 0, young = 0, learning = 0, neu = 0;
-    ALL.forEach((c) => { const s = st(c.id); if (!s || s.type === "new") neu++; else if (s.type === "review") (s.ivl >= 21 ? mature++ : young++); else learning++; });
-    const recent = S.log.filter((x) => x.t > now - 30 * SRS.DAY && x.k === "review");
-    const ret = recent.length ? Math.round(100 * recent.filter((x) => x.g > 1).length / recent.length) + "%" : "—";
-    const box = el("section", { class: "panel" });
-    box.innerHTML = `<h1>${t("nav_stats")}</h1><div class="pills">${statPill(t("total"), ALL.length)}${statPill(t("new_lbl"), neu, "new")}${statPill(t("learn_lbl"), learning, "learn")}${statPill(t("young"), young, "rev")}${statPill(t("mature"), mature)}${statPill(t("retention"), ret)}</div>`;
-    main.appendChild(box);
-
-    const fc = [];
-    for (let d = 0; d < 7; d++) {
-      const lo = sod + d * SRS.DAY, hi = lo + SRS.DAY;
-      fc.push(ALL.filter((c) => { const s = st(c.id); return s && s.type !== "new" && (d === 0 ? s.due < hi : s.due >= lo && s.due < hi); }).length);
-    }
-    const hist = [];
-    for (let d = 13; d >= 0; d--) { const k = dayKey(now - d * SRS.DAY); const x = S.days[k]; hist.push(x ? x.new + x.rev : 0); }
-    const bars = (arr, labels) => { const mx = Math.max(1, ...arr); return `<div class="bars">${arr.map((v, i) => `<div class="bcol"><div class="bval">${v}</div><div class="b" style="height:${(100 * v / mx).toFixed(0)}%"></div><div class="blab">${labels[i]}</div></div>`).join("")}</div>`; };
-    const g = el("section", { class: "panel two" });
-    g.innerHTML = `<div><h2>${t("forecast")}</h2>${bars(fc, ["0", "+1", "+2", "+3", "+4", "+5", "+6"])}</div><div><h2>${t("reviews_14")}</h2>${bars(hist, hist.map((_, i) => (i === 13 ? "0" : "−" + (13 - i))))}</div>`;
-    main.appendChild(g);
-
-    const tb = el("section", { class: "panel" });
-    let rows = "";
-    DATA.chapters.forEach((ch) => {
-      let n = 0, l = 0, y = 0, m = 0;
-      ch.cards.forEach((c) => { const s = st(c.id); if (!s || s.type === "new") n++; else if (s.type === "review") (s.ivl >= 21 ? m++ : y++); else l++; });
-      rows += `<tr><td>${chLabel(ch.no)}</td><td>${loc(ch.title)}</td><td>${ch.cards.length}</td><td class="c-new">${n}</td><td class="c-learn">${l}</td><td class="c-rev">${y}</td><td>${m}</td></tr>`;
+  // ---------- SEARCH ----------
+  const FOLD = { "ı": "i", "İ": "i", "ş": "s", "Ş": "s", "ğ": "g", "Ğ": "g", "ü": "u", "Ü": "u", "ö": "o", "Ö": "o", "ç": "c", "Ç": "c", "â": "a", "î": "i", "û": "u" };
+  const ALIASES = [["σ", "sigma"], ["δ", "delta"], ["δ", "Δ"], ["γ", "gamma"], ["γ", "Γ"], ["ν", "vega"], ["θ", "theta"], ["ρ", "rho"], ["λ", "lambda"], ["μ", "mu"], ["κ", "kappa"], ["α", "alpha"], ["β", "beta"], ["π", "pi"], ["φ", "phi"], ["ξ", "xi"],
+    ["\\sigma", "sigma"], ["\\delta", "delta"], ["\\gamma", "gamma"], ["\\theta", "theta"], ["\\lambda", "lambda"], ["\\kappa", "kappa"], ["\\alpha", "alpha"], ["\\mu", "mu"], ["\\rho", "rho"],
+    ["put-call", "put call"], ["putcall", "put call"], ["libor", "libor"], ["fra", "fra"], ["cds", "cds"], ["irs", "interest rate swap"], ["vol", "volatility"], ["volatilite", "volatility"], ["opsiyon", "option"], ["vadeli", "forward"], ["takas", "settlement"], ["faiz", "rate"], ["tahvil", "bond"]];
+  const fold = (s) => String(s || "").replace(/[ıİşŞğĞüÜöÖçÇâîû]/g, (c) => FOLD[c]).toLowerCase();
+  const searchIndex = {};
+  function indexBook(code) {
+    if (searchIndex[code]) return searchIndex[code];
+    const b = BOOKS.find((x) => x.code === code); const deck = DECKS[code];
+    searchIndex[code] = deck.all.map((c) => {
+      const ch = chOf(deck, c.ch);
+      const deep = c.d ? fold(plain(JSON.stringify(c.d).replace(/\\\\/g, "\\"))) : "";
+      return { c, book: b, f: { q: fold(plain((c.q.tr || "") + " " + (c.q.en || ""))), a: fold(plain((c.a.tr || "") + " " + (c.a.en || ""))), d: deep, n: fold(plain(((c.ex && c.ex.tr) || "") + " " + ((c.ex && c.ex.en) || ""))),
+        c: fold((ch ? (ch.title.tr || "") + " " + (ch.title.en || "") : "") + " chapter bölüm " + c.ch), t: fold((b.data.types[c.t].tr || "") + " " + (b.data.types[c.t].en || "")), s: fold(((c.src && c.src.tr) || "") + " " + ((c.src && c.src.en) || "")) } };
     });
-    tb.innerHTML = `<h2>${t("per_chapter")}</h2><table class="tbl"><thead><tr><th></th><th></th><th>${t("total")}</th><th>${t("new_lbl")}</th><th>${t("learn_lbl")}</th><th>${t("young")}</th><th>${t("mature")}</th></tr></thead><tbody>${rows}</tbody></table>`;
-    main.appendChild(tb);
+    return searchIndex[code];
+  }
+  function expandQuery(q) {
+    const f = fold(q.trim());
+    const alts = new Set([f]);
+    ALIASES.forEach(([a, b]) => { const fa = fold(a), fb = fold(b); if (f.includes(fa)) alts.add(f.split(fa).join(fb)); if (f.includes(fb)) alts.add(f.split(fb).join(fa)); });
+    return Array.from(alts).filter((x) => x.length >= 2 || /[\u0370-\u03ff]/.test(x));
+  }
+  function snippet(html, q) {
+    const p = plain(html); const fp = fold(p); let i = -1; let len = 0;
+    for (const a of q) { const j = fp.indexOf(a); if (j >= 0 && (i < 0 || j < i)) { i = j; len = a.length; } }
+    if (i < 0) return esc(p.slice(0, 160)) + (p.length > 160 ? "…" : "");
+    const s = Math.max(0, i - 60), e = Math.min(p.length, i + len + 90);
+    return (s ? "…" : "") + esc(p.slice(s, i)) + "<mark>" + esc(p.slice(i, i + len)) + "</mark>" + esc(p.slice(i + len, e)) + (e < p.length ? "…" : "");
+  }
+  let searchTimer = null; let kbIdx = -1;
+  function viewSearch(main) {
+    const st = UI.search;
+    const col = document.createElement("div"); col.className = "col"; main.appendChild(col);
+    col.innerHTML = `<h1 class="sr-only">${esc(t("search"))}</h1>
+      <div class="search-bar" role="search"><input type="search" id="sq" value="${esc(st.q)}" placeholder="${esc(t("s_ph"))}" aria-label="${esc(t("search"))}" autocomplete="off">
+        <div class="seg" role="group" aria-label="${esc(t("st_scope"))}"><button data-sc="book" aria-pressed="${st.scope === "book"}">${esc(t("s_this"))}</button><button data-sc="all" aria-pressed="${st.scope === "all"}">${esc(t("s_all"))}</button></div></div>
+      <div class="filters">
+        <label class="sr-only" for="sfCh">${esc(t("chapter"))}</label><select id="sfCh" ${st.scope === "all" ? "disabled" : ""}><option value="">${esc(t("s_any_ch"))}</option>${DECK.chapters.map((c) => `<option value="${c.no}" ${String(st.ch) === String(c.no) ? "selected" : ""}>${esc(chLabel(c.no))} · ${esc(loc(c.title)).slice(0, 50)}</option>`).join("")}</select>
+        <label class="sr-only" for="sfType">${esc(t("card_types"))}</label><select id="sfType"><option value="">${esc(t("s_any_type"))}</option>${Object.keys(META.types || BOOK.data.types).map((k) => `<option value="${k}" ${st.type === k ? "selected" : ""}>${esc(typeLabel(k))}</option>`).join("")}</select>
+        <label class="check"><input type="checkbox" id="sfFig" ${st.fig ? "checked" : ""}><span>${esc(t("s_fig"))}</span></label>
+        <label class="check"><input type="checkbox" id="sfNote" ${st.note ? "checked" : ""}><span>${esc(t("s_note"))}</span></label>
+      </div>
+      <div class="muted small" id="sCount" aria-live="polite"></div><div class="results" id="sRes" role="listbox" aria-label="${esc(t("search"))}"></div>`;
+    const inp = $("#sq", col);
+    const run = () => {
+      const res = $("#sRes", col); const cnt = $("#sCount", col);
+      const q = st.q.trim(); kbIdx = -1;
+      if (q.length < 2 && !/[\u0370-\u03ff]/.test(q)) { res.innerHTML = ""; cnt.textContent = t("s_empty"); return; }
+      const alts = expandQuery(q);
+      const codes = st.scope === "all" ? BOOKS.map((b) => b.code) : [BOOK.code];
+      const hits = [];
+      for (const code of codes) for (const it of indexBook(code)) {
+        const c = it.c;
+        if (st.scope !== "all" && st.ch !== "" && String(c.ch) !== String(st.ch)) continue;
+        if (st.type && c.t !== st.type) continue;
+        if (st.fig && !c.img) continue;
+        if (st.note && !(c.ex && (c.ex.tr || c.ex.en))) continue;
+        const where = Object.keys(it.f).filter((k) => alts.some((a) => it.f[k].includes(a)));
+        if (where.length) hits.push({ it, where, score: (where.includes("q") ? 4 : 0) + (where.includes("a") ? 2 : 0) + where.length });
+      }
+      hits.sort((a, b) => b.score - a.score || (a.it.book === BOOK ? -1 : 0) || a.it.c.ord - b.it.c.ord);
+      cnt.textContent = t("s_results", { n: nf(hits.length) }) + (hits.length > 120 ? " · " + t("s_more", { n: 120 }) : "");
+      if (!hits.length) { res.innerHTML = `<p class="muted">${esc(t("s_none"))}</p>`; return; }
+      const wName = { q: t("m_q"), a: t("m_a"), d: t("m_d"), n: t("m_n"), c: t("m_c"), t: t("m_t"), s: t("m_s") };
+      res.innerHTML = hits.slice(0, 120).map((h, j) => {
+        const c = h.it.c, b = h.it.book, deck = DECKS[b.code];
+        const showSnip = h.where.includes("a") ? snippet(loc(c.a), alts) : h.where.includes("n") ? snippet(loc(c.ex), alts) : h.where.includes("d") ? snippet(JSON.stringify(c.d[L()] || c.d.tr || {}).replace(/[{}"\[\]]/g, " "), alts) : "";
+        return `<button class="result" role="option" data-i="${j}" data-book="${b.code}" data-id="${esc(c.id)}">
+          <div class="rh">${typeTag(c.t, b)}${st.scope === "all" ? `<span>${esc(b.meta.title)}</span>` : ""}<span>${esc(chLabel(c.ch, deck))} · ${esc(loc(c.src))}</span><span>· ${esc(t("s_in"))}: ${h.where.map((w) => esc(wName[w])).join(", ")}</span></div>
+          <div class="rq">${h.where.includes("q") ? snippet(loc(c.q), alts) : esc(plain(loc(c.q)).slice(0, 220))}</div>${showSnip ? `<div class="rs">${showSnip}</div>` : ""}</button>`;
+      }).join("");
+      $$(".result", res).forEach((r) => (r.onclick = () => openResult(r.dataset.book, r.dataset.id)));
+    };
+    inp.oninput = () => { st.q = inp.value; saveUI(); clearTimeout(searchTimer); searchTimer = setTimeout(run, 160); };
+    inp.onkeydown = (e) => {
+      const rs = $$(".result", col);
+      if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); if (!rs.length) return; kbIdx = Math.max(0, Math.min(rs.length - 1, kbIdx + (e.key === "ArrowDown" ? 1 : -1))); rs.forEach((x, j) => { x.classList.toggle("kb", j === kbIdx); x.setAttribute("aria-selected", String(j === kbIdx)); }); rs[kbIdx].scrollIntoView({ block: "nearest" }); }
+      if (e.key === "Enter" && kbIdx >= 0 && rs[kbIdx]) { e.preventDefault(); rs[kbIdx].click(); }
+    };
+    $$("[data-sc]", col).forEach((b) => (b.onclick = () => { st.scope = b.dataset.sc; saveUI(); render({ keepFocus: true }); }));
+    $("#sfCh", col).onchange = (e) => { st.ch = e.target.value; saveUI(); run(); };
+    $("#sfType", col).onchange = (e) => { st.type = e.target.value; saveUI(); run(); };
+    $("#sfFig", col).onchange = (e) => { st.fig = e.target.checked; saveUI(); run(); };
+    $("#sfNote", col).onchange = (e) => { st.note = e.target.checked; saveUI(); run(); };
+    run();
+    requestAnimationFrame(() => { main.scrollTop = st.scroll || 0; if (!st.fromResult) inp.focus(); st.fromResult = false; });
+    main.onscroll = () => { if (route === "search") st.scroll = main.scrollTop; };
+  }
+  async function openResult(code, id) {
+    UI.search.fromResult = true; saveUI();
+    if (code !== BOOK.code) await switchBook(code);
+    const c = DECK.byId[id]; if (!c) return;
+    const ch = chOf(DECK, c.ch);
+    S.learnPos.test = false; setReadPos(ch, c.idx);
+    go("read", { fromSearch: true });
   }
 
-  const METHOD = {
-    en: `<h1>Purpose and method</h1>
-      <p><b>Goal:</b> learn Neftci's <i>Principles of Financial Engineering</i> (2nd ed.) completely, from the book's own text, so that you can <b>remember</b> the instruments, formulas and logic and <b>use</b> them: decompose any product, price it, hedge it and apply it to Turkish markets. 22 chapters + a whole-book set, every card in English and Turkish, every formula in LaTeX, every card tied to a book page.</p>
-      <h2>1. Spaced repetition (Nielsen)</h2>
-      <p>Each card has its own due date. A card you recall gets a longer interval (1 day → 4 days → weeks → months); a card you forget comes back in 10 minutes and its interval shrinks. So you spend time only on what you are about to forget. Learning steps: 1 min, 10 min; then 1 day (Good) or 4 days (Easy). The day rolls over at 04:00.</p>
-      <h2>2. Atomic cards + forcing questions (Nielsen, <i>Using spaced repetition systems to see through a piece of mathematics</i>)</h2>
-      <p>Each chapter is broken into <b>atomic</b> cards (one fact, one step of an argument), then pulled back together with <b>forcing questions</b> that compress a chapter into one equation and one sentence, and <b>variations</b> that make you re-derive a result with a changed input. Recalling is not enough: you should be able to rebuild.</p>
-      <h2>3. The four-step routine for every instrument</h2>
-      <ol><li><b>Blind diagram</b>: draw the cash-flow diagram on paper before revealing (up arrow = cash in, down = cash out, dashed = unknown at \\(t_0\\)).</li>
-      <li><b>Contractual equation</b>: write the instrument as a sum of building blocks (zero coupon, Libor 'zero', FRN, swap, FRA, option, CDS).</li>
-      <li><b>Who uses it and why</b>: funding, hedging, tax, regulation, a market view.</li>
-      <li><b>Turkey application</b>: a weekly open-ended exercise on BİST/VİOP/TL markets; take contract specs and data from current official sources and note them.</li></ol>
-      <h2>4. Interleaving and the whole book</h2>
-      <p>Keep all chapters selected: new cards are mixed across the whole book (one big deck), which forces you to recognize <i>which</i> tool a question needs. The ★ <b>Whole book</b> set links chapters: master contractual equations, which measure for which product, every convexity adjustment, where volatility and correlation hide, and the five-step Neftci routine for any new product.</p>
-      <h2>Daily routine (15–25 minutes)</h2>
-      <ol><li>Read a section in the book, then go through it in <b>Read</b> (optionally in self-test mode).</li>
-      <li>Open <b>Today</b> → <b>Study now</b>. Answer out loud or on paper <i>before</i> pressing Space. Grade honestly: <b>1 Again</b> = forgot, <b>2 Hard</b> = with real effort, <b>3 Good</b> = recalled, <b>4 Easy</b> = instant. Ctrl+Z undoes the last grade.</li>
-      <li>Don't skip days; 20 new cards a day is a sustainable default (change it in Settings). Do the Turkey application cards once a week, in writing.</li></ol>
-      <h2>Card types</h2>
-      <ul><li><b>Atomic</b>: one fact or one step.</li><li><b>Blind diagram</b>: draw first, then compare.</li><li><b>Contractual equation</b>: the synthetic as an equation.</li><li><b>Derive the formula</b>: rebuild from first principles.</li><li><b>Who uses it / why</b>: the market context.</li><li><b>Turkey application</b>: apply to TL markets.</li><li><b>Forcing question</b>: a chapter in one equation and one sentence.</li><li><b>Variation</b>: change one input, re-derive.</li></ul>
-      <h2>✦ Ask AI</h2><p>Under every answer there is an <b>✦ Ask AI</b> box. (1) Choose what the AI reads: this card, text you selected (select it on the card and press the <b>✦ Ask</b> bubble) or the whole chapter. (2) Press an AI button: Explain more, Intuition, Break down the formula, Worked example, Real world &amp; Turkey, What's it for?, Compare, Main points, TL;DR, Common mistakes, Quiz me, Make it stick. Pick Short / Medium / Long; turn on <b>Combine</b> to get several buttons in one answer. (3) Ask your own question; follow-ups remember the conversation on that card. Each answer has Shorter / Longer / Redo / Copy. Answers are kept on this computer. It runs on your own Claude API key (Settings → AI).</p>
-      <h2>Notes on the book</h2><p>Where the book's numbers or equations are inconsistent, the card shows a <b>Note</b> with the check that was run (often a Python recomputation). Market facts on the cards are as of the book's period; verify current values before using them.</p>
-      <h2>Your progress</h2><p>Progress is saved on this computer. Use Settings → Export to back it up or move it to another computer.</p>`,
-    tr: `<h1>Amaç ve yöntem</h1>
-      <p><b>Amaç:</b> Neftci'nin <i>Principles of Financial Engineering</i> (2. baskı) kitabını, kitabın kendi metninden, eksiksiz öğrenmek: enstrümanları, formülleri ve mantığı <b>hatırlamak</b> ve <b>kullanmak</b>, yani her ürünü ayrıştırabilmek, fiyatlayabilmek, hedge edebilmek ve Türkiye piyasalarına uygulayabilmek. 22 bölüm + kitap geneli seti; her kart İngilizce ve Türkçe, her formül LaTeX, her kart bir kitap sayfasına bağlı. Terimler İngilizce kalır.</p>
-      <h2>1. Spaced repetition (Nielsen)</h2>
-      <p>Her kartın kendi tekrar tarihi var. Hatırladığın kartın aralığı uzar (1 gün → 4 gün → haftalar → aylar); unuttuğun kart 10 dakika sonra geri gelir ve aralığı kısalır. Böylece sadece unutmak üzere olduğun şeye zaman harcarsın. Öğrenme adımları: 1 dk, 10 dk; sonra 1 gün (İyi) ya da 4 gün (Kolay). Gün 04:00'te döner.</p>
-      <h2>2. Atomik kartlar + zorlayıcı sorular (Nielsen, <i>Using spaced repetition systems to see through a piece of mathematics</i>)</h2>
-      <p>Her bölüm <b>atomik</b> kartlara (tek bilgi, argümanın tek adımı) bölünür; sonra bölümü tek denklem ve tek cümleye indiren <b>zorlayıcı sorular</b> ve girdisi değiştirilmiş sonucu yeniden türettiren <b>varyasyonlar</b>la tekrar birleştirilir. Hatırlamak yetmez: yeniden kurabilmelisin.</p>
-      <h2>3. Her enstrüman için dört adımlı rutin</h2>
-      <ol><li><b>Kör diyagram</b>: cevabı açmadan önce nakit akışı diyagramını kâğıda çiz (yukarı ok = giriş, aşağı = çıkış, kesikli = \\(t_0\\)'da bilinmeyen).</li>
-      <li><b>Kontrat denklemi</b>: enstrümanı yapı taşlarının toplamı olarak yaz (sıfır kupon, Libor 'sıfırı', FRN, swap, FRA, opsiyon, CDS).</li>
-      <li><b>Kim kullanır, neden</b>: fonlama, hedge, vergi, düzenleme, piyasa görüşü.</li>
-      <li><b>Türkiye uygulaması</b>: BİST/VİOP/TL piyasalarında haftalık açık uçlu alıştırma; kontrat şartlarını ve veriyi güncel resmi kaynaktan al ve not et.</li></ol>
-      <h2>4. Karıştırma (interleaving) ve kitap geneli</h2>
-      <p>Tüm bölümleri seçili tut: yeni kartlar kitabın tamamından karışık gelir (tek büyük deste); bu, sorunun <i>hangi</i> aracı gerektirdiğini tanımaya zorlar. ★ <b>Kitap geneli</b> seti bölümleri birbirine bağlar: ana kontrat denklemleri, hangi ürün için hangi ölçü, tüm konveksite düzeltmeleri, volatilite ve korelasyonun saklandığı yerler ve her yeni ürün için beş adımlı Neftci rutini.</p>
-      <h2>Günlük rutin (15–25 dakika)</h2>
-      <ol><li>Kitapta bir bölüm oku, sonra <b>Oku</b> ekranında kart kart geç (istersen kendini test et modunda).</li>
-      <li><b>Bugün</b> → <b>Çalışmaya başla</b>. Boşluk tuşuna basmadan <i>önce</i> sesli ya da kâğıda cevapla. Dürüst değerlendir: <b>1 Tekrar</b> = unuttum, <b>2 Zor</b> = zorlanarak, <b>3 İyi</b> = hatırladım, <b>4 Kolay</b> = anında. Ctrl+Z son notu geri alır.</li>
-      <li>Gün atlama; günde 20 yeni kart sürdürülebilir bir başlangıç (Ayarlar'dan değişir). Türkiye uygulaması kartlarını haftada bir, yazılı yap.</li></ol>
-      <h2>Kart türleri</h2>
-      <ul><li><b>Atomik</b>: tek bilgi ya da tek adım.</li><li><b>Kör diyagram</b>: önce çiz, sonra karşılaştır.</li><li><b>Kontrat denklemi</b>: sentetik bir denklem olarak.</li><li><b>Formülü türet</b>: ilk prensiplerden yeniden kur.</li><li><b>Kim / neden kullanır</b>: piyasa bağlamı.</li><li><b>Türkiye uygulaması</b>: TL piyasalarına uygula.</li><li><b>Zorlayıcı soru</b>: bir bölüm tek denklem ve tek cümlede.</li><li><b>Varyasyon</b>: bir girdiyi değiştir, yeniden türet.</li></ul>
-      <h2>✦ AI'a sor</h2><p>Her cevabın altında bir <b>✦ AI'a sor</b> kutusu var. (1) AI'ın neyi okuyacağını seç: bu kart, seçtiğin metin (kartta metni seçip çıkan <b>✦ Sor</b> balonuna bas) ya da tüm bölüm. (2) Bir AI tuşuna bas: Daha fazla açıkla, Sezgi, Formülü parçala, Sayısal örnek, Gerçek dünya &amp; Türkiye, Ne işe yarar?, Karşılaştır, Ana noktalar, Kısaca, Sık hatalar, Beni test et, Akılda kalsın. Kısa / Orta / Uzun seç; <b>Birleştir</b>'i açarsan birden çok tuşu tek cevapta alırsın. (3) Kendi sorunu sor; devam soruları o karttaki konuşmayı hatırlar. Her cevapta Kısalt / Uzat / Yeniden / Kopyala var. Cevaplar bu bilgisayarda saklanır. Kendi Claude API anahtarınla çalışır (Ayarlar → AI).</p>
-      <h2>Kitapla ilgili notlar</h2><p>Kitaptaki sayılar ya da denklemler tutarsızsa kartta yapılan kontrolü (çoğu zaman Python ile yeniden hesap) gösteren bir <b>Not</b> var. Kartlardaki piyasa bilgileri kitabın dönemine ait; kullanmadan önce güncel değerleri doğrula.</p>
-      <h2>İlerlemen</h2><p>İlerleme bu bilgisayarda saklanır. Yedeklemek ya da başka bilgisayara taşımak için Ayarlar → Dışa aktar.</p>`,
-  };
-  function viewMethod(main) {
-    let html = METHOD[L()]
-      .replace("Neftci's <i>Principles of Financial Engineering</i> (2nd ed.)", BOOK.mtitle.en)
-      .replace("Neftci'nin <i>Principles of Financial Engineering</i> (2. baskı) kitabını", BOOK.mtitle.tr + " kitabını");
-    if (BOOK.mnote) html = html.replace("<h2>Daily routine", `<p>${BOOK.mnote.en}</p><h2>Daily routine`).replace("<h2>Günlük rutin", `<p>${BOOK.mnote.tr}</p><h2>Günlük rutin`);
-    const box = el("section", { class: "panel prose" }, html);
-    main.appendChild(box); math(box);
-  }
-
-  function viewSettings(main) {
-    const box = el("section", { class: "panel" });
-    box.innerHTML = `<h1>${t("nav_settings")}</h1>
-      <label class="field"><span>${t("new_per_day")}</span><input id="sNew" type="number" min="0" max="500" value="${S.settings.newPerDay}"></label>
-      <label class="field"><span>${t("max_reviews")}</span><input id="sRev" type="number" min="0" max="5000" value="${S.settings.maxReviews}"></label>
-      <label class="toggle"><input id="sInt" type="checkbox" ${S.settings.interleave ? "checked" : ""}> ${t("interleave")}</label>
-      <div class="btn-row"><button class="ghost" id="sExp">${t("export")}</button>
-      <label class="ghost btn-like">${t("import")}<input id="sImp" type="file" accept="application/json" hidden></label>
-      <button class="danger" id="sReset">${t("reset")}</button></div>`;
-    main.appendChild(box);
-    if (AI) { const aiBox = el("section", { class: "panel" }, AI.settingsHTML()); main.appendChild(aiBox); AI.bindSettings(aiBox); }
-    $("#sNew").onchange = (e) => { S.settings.newPerDay = Math.max(0, parseInt(e.target.value || "0", 10)); save(); toast(t("saved")); };
-    $("#sRev").onchange = (e) => { S.settings.maxReviews = Math.max(0, parseInt(e.target.value || "0", 10)); save(); toast(t("saved")); };
-    $("#sInt").onchange = (e) => { S.settings.interleave = e.target.checked; save(); toast(t("saved")); };
-    $("#sExp").onclick = () => {
-      const blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" });
-      const a = el("a", { href: URL.createObjectURL(blob), download: `neftci-progress-${dayKey(Date.now())}.json` });
-      document.body.appendChild(a); a.click(); a.remove();
-    };
-    $("#sImp").onchange = (e) => {
-      const f = e.target.files[0]; if (!f) return;
-      const r = new FileReader();
-      r.onload = () => { try { const s = JSON.parse(r.result); if (!s.cards || !s.settings) throw new Error("bad file"); S = s; save(); toast(t("imported")); render(); } catch (err) { toast("Import error: " + err.message); } };
-      r.readAsText(f);
-    };
-    let armed = false;
-    $("#sReset").onclick = (e) => {
-      if (!armed) { armed = true; e.target.textContent = t("reset_confirm"); return; }
-      const keep = S.settings; S = defaultStore(); S.settings = keep; save(); toast(t("reset_done")); render();
-    };
-  }
-
-  // ---------- events ----------
-  document.querySelectorAll(".nav-btn").forEach((b) => b.addEventListener("click", () => { if (b.dataset.view === "study") studyState = studyState && studyState.card ? studyState : null; setView(b.dataset.view); }));
-  (function bookSelector() {
-    const sel = $("#bookSel"); if (!sel) return;
-    sel.innerHTML = BOOKS.map((b) => `<option value="${b.code}" ${b === BOOK ? "selected" : ""}>${b.short}</option>`).join("");
-    sel.hidden = BOOKS.length < 2;
-    sel.addEventListener("change", () => { G.book = sel.value; saveG(); location.reload(); });
-  })();
-  document.querySelectorAll(".lang-btn").forEach((b) => b.addEventListener("click", () => { S.settings.lang = b.dataset.lang; G.lang = S.settings.lang; saveG(); save(); render(); }));
-  $("#themeBtn").addEventListener("click", () => { S.settings.theme = S.settings.theme === "dark" ? "light" : "dark"; G.theme = S.settings.theme; saveG(); save(); render(); });
-  document.addEventListener("keydown", (e) => {
-    if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "SELECT" || e.target.tagName === "TEXTAREA")) return;
-    if (e.target && e.target.closest && e.target.closest(".ai") && (e.code === "Space" || e.key === "Enter")) return;
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); undo(); return; }
-    if (view === "study" && studyState && studyState.card) {
-      if (!studyState.shown && (e.code === "Space" || e.key === "Enter")) { e.preventDefault(); studyState.showAnswer(); return; }
-      if (studyState.shown && ["1", "2", "3", "4"].includes(e.key)) { e.preventDefault(); grade(Number(e.key)); return; }
-      if (studyState.shown && (e.code === "Space" || e.key === "Enter")) { e.preventDefault(); grade(3); return; }
+  // ---------- STATS ----------
+  let statsScope = "book"; let statsTable = false;
+  function viewStats(main) {
+    const col = document.createElement("div"); col.className = "col wide"; main.appendChild(col);
+    const n = now(); const eod = SRS.endOfDay(n); const sod = SRS.startOfDay(n);
+    const codes = statsScope === "all" ? BOOKS.map((b) => b.code) : [BOOK.code];
+    let neu = 0, learn = 0, revDue = 0, revLater = 0, mature = 0, total = 0;
+    const fc = new Array(7).fill(0); const evs = new Array(14).fill(0); const dist = Array.from({ length: 14 }, () => new Set());
+    const keys14 = []; for (let d = 13; d >= 0; d--) keys14.push(SRS.dayKey(SRS.dueAfterDays(n, -d)));
+    let recent = 0, recentOk = 0;
+    codes.forEach((code) => {
+      const st = bookState(code); const deck = DECKS[code];
+      deck.all.forEach((c) => {
+        total++; const s = st.cards[c.id]; const cls = SRS.classify(s);
+        if (cls === "new") neu++;
+        else if (cls === "learning") learn++;
+        else { if (s.due <= eod) revDue++; else revLater++; if (s.ivl >= 21) mature++; }
+        if (cls !== "new") for (let d = 0; d < 7; d++) { const lo = d === 0 ? -Infinity : SRS.dueAfterDays(n, d), hi = SRS.dueAfterDays(n, d + 1); if (s.due >= lo && s.due < hi) { fc[d]++; break; } }
+      });
+      st.log.forEach((e) => {
+        const k = SRS.dayKey(e.t); const j = keys14.indexOf(k);
+        if (j >= 0) { evs[j]++; dist[j].add(code + ":" + e.id); }
+        if (e.t > n - 30 * SRS.DAY && e.k === "review") { recent++; if (e.g > 1) recentOk++; }
+      });
+    });
+    const ret = recent ? Math.round((100 * recentOk) / recent) + "%" : "—";
+    const head = document.createElement("section"); head.className = "panel";
+    head.innerHTML = `<div class="row between"><h1 style="margin:0">${esc(t("stats"))}</h1><div class="seg" role="group" aria-label="${esc(t("st_scope"))}"><button data-ss="book" aria-pressed="${statsScope === "book"}">${esc(t("st_book"))}</button><button data-ss="all" aria-pressed="${statsScope === "all"}">${esc(t("st_all"))}</button></div></div>
+      <p class="muted small" style="margin:6px 0 0">${esc(statsScope === "all" ? t("st_all") + " · " + nf(BOOKS.length) : BOOK.meta.title)} · ${nf(total)} ${esc(t("cards"))}</p>
+      <div class="counts" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">${countBox("st_new", neu, "st-new", "")}${countBox("st_learn", learn, "st-learn", "")}${countBox("st_rev_due", revDue, "st-rev", "")}${countBox("st_rev_later", revLater, "st-rev", "")}${countBox("st_mature", mature, "", "")}
+        <div class="count"><div class="v">${esc(ret)}</div><div class="l">${esc(t("st_ret"))}</div></div></div>`;
+    col.appendChild(head);
+    $$("[data-ss]", head).forEach((b) => (b.onclick = () => { statsScope = b.dataset.ss; render({ keepFocus: true }); }));
+    const ch = document.createElement("section"); ch.className = "panel";
+    const fcLab = fc.map((_, i) => (i === 0 ? (L() === "tr" ? "bugün" : "today") : "+" + i));
+    const evLab = keys14.map((k, i) => (i === 13 ? (L() === "tr" ? "bugün" : "today") : "−" + (13 - i)));
+    const chart = (arr, labels, cls) => { const mx = Math.max(1, ...arr); return `<div class="chart" aria-hidden="true">${arr.map((v, i) => `<div class="bc"><div class="bv">${v}</div><div class="b ${cls}" style="height:${((100 * v) / mx).toFixed(0)}%"></div><div class="bl">${labels[i]}</div></div>`).join("")}</div>`; };
+    const table = (cols, rows) => `<table class="tbl"><thead><tr>${cols.map((c, i) => `<th class="${i ? "n" : ""}">${esc(c)}</th>`).join("")}</tr></thead><tbody>${rows.map((r) => `<tr>${r.map((x, i) => `<td class="${i ? "n" : ""}">${esc(x)}</td>`).join("")}</tr>`).join("")}</tbody></table>`;
+    ch.innerHTML = `<div class="row between"><span></span><button class="btn small" id="stTbl" aria-pressed="${statsTable}">${esc(statsTable ? t("st_chart") : t("st_table"))}</button></div>
+      <div class="grid2"><div><h2>${esc(t("st_7"))}</h2>${statsTable ? "" : chart(fc, fcLab, "sched")}${table([t("day"), t("count")], fc.map((v, i) => [fcLab[i], nf(v)])).replace("<table", statsTable ? "<table" : '<table class="sr-only"')}</div>
+      <div><h2>${esc(t("st_14"))}</h2>${statsTable ? "" : chart(evs, evLab, "actual")}${table([t("day"), t("st_events"), t("st_distinct")], evs.map((v, i) => [evLab[i] + " (" + keys14[i] + ")", nf(v), nf(dist[i].size)])).replace("<table", statsTable ? "<table" : '<table class="sr-only"')}
+      <p class="muted small">${esc(t("st_events"))}: ${nf(evs.reduce((a, b) => a + b, 0))} · ${esc(t("st_distinct"))}: ${nf(new Set(dist.flatMap((s) => Array.from(s))).size)}</p></div></div>`;
+    col.appendChild(ch);
+    $("#stTbl", ch).onclick = () => { statsTable = !statsTable; render({ keepScroll: true, keepFocus: true }); };
+    if (statsScope === "book") {
+      const tb = document.createElement("section"); tb.className = "panel";
+      const rows = DECK.chapters.map((c) => {
+        let nn = 0, l = 0, d = 0, seen = 0;
+        c.cards.forEach((x) => { const s = S.cards[x.id]; const cls = SRS.classify(s); if (cls === "new") nn++; else { seen++; if (cls === "learning") l++; if (s.due <= eod) d++; } });
+        return `<tr><td>${esc(chLabel(c.no))}</td><td>${esc(loc(c.title))}</td><td class="n">${nf(c.cards.length)}</td><td class="n">${nf(nn)}</td><td class="n">${nf(l)}</td><td class="n">${nf(d)}</td><td style="min-width:110px"><div class="progress" role="progressbar" aria-valuemin="0" aria-valuemax="${c.cards.length}" aria-valuenow="${seen}" aria-label="${esc(t("st_prog"))}"><span style="width:${((100 * seen) / c.cards.length).toFixed(0)}%"></span></div><span class="muted small">${nf(seen)}/${nf(c.cards.length)}</span></td></tr>`;
+      }).join("");
+      tb.innerHTML = `<h2>${esc(t("st_ch"))}</h2><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>${esc(t("chapter"))}</th><th></th><th class="n">${esc(t("st_total"))}</th><th class="n">${esc(t("st_new"))}</th><th class="n">${esc(t("st_learn"))}</th><th class="n">${esc(t("st_due"))}</th><th>${esc(t("st_prog"))}</th></tr></thead><tbody>${rows}</tbody></table></div>`;
+      col.appendChild(tb);
     }
-    if (view === "learn") {
-      if (e.key === "ArrowRight") { S.learnPos.i = (S.learnPos.i || 0) + 1; S.learnPos.revealed = false; render(); }
-      if (e.key === "ArrowLeft") { S.learnPos.i = Math.max(0, (S.learnPos.i || 0) - 1); S.learnPos.revealed = false; render(); }
-      if (e.code === "Space" && S.learnPos.test) { e.preventDefault(); S.learnPos.revealed = !S.learnPos.revealed; render(); }
+    const defs = document.createElement("section"); defs.className = "panel flat";
+    defs.innerHTML = `<h2>${esc(t("st_defs"))}</h2><dl class="defs"><dt>${esc(t("st_new"))}</dt><dd>${esc(t("def_new"))}</dd><dt>${esc(t("st_learn"))}</dt><dd>${esc(t("def_learn"))}</dd><dt>${esc(t("remain_rev"))}</dt><dd>${esc(t("def_rev"))}</dd><dt>${esc(t("st_mature"))}</dt><dd>${esc(t("def_mature"))}</dd><dt>${esc(t("day"))}</dt><dd>${esc(t("def_day"))}</dd></dl>`;
+    col.appendChild(defs);
+  }
+
+  // ---------- METHOD ----------
+  function viewMethod(main) {
+    const col = document.createElement("div"); col.className = "col prose"; main.appendChild(col);
+    const tr = L() === "tr";
+    const d0 = 1765530000000; // fixed example time for illustrative intervals
+    const pvNew = SRS.preview(SRS.newState(), d0, null, "example");
+    const revEx = { type: "review", step: 0, due: d0, ivl: 10, ease: 2.5, reps: 4, lapses: 0, last: d0 - 10 * SRS.DAY };
+    const pvRev = SRS.preview(revEx, d0, null, "example");
+    const f = (ms) => SRS.fmt(ms, L());
+    const ex = [["pfe", "c05-017"], ["pfe", "c05-018"], ["pfe", "c05-033"], ["pfe", "c05-054"]].filter(([b, id]) => DECKS[b] && DECKS[b].byId[id]);
+    const exLinks = ex.map(([b, id], i) => { const c = DECKS[b].byId[id]; return `<li><b>${i + 1}. ${esc(typeLabel(c.t, BOOKS.find((x) => x.code === b)))}</b> — ${esc(plain(loc(c.q)).slice(0, 140))} <button class="btn small" data-open="${b}|${id}">${esc(tr ? "Kartı aç" : "Open card")}</button></li>`; }).join("");
+    col.innerHTML = tr ? `
+      <section class="panel"><h1>Yöntem</h1>
+      <p><b>Kısaca:</b> Her gün 15–25 dakika. Bugün'den çalışmaya başla, cevabı açmadan önce hatırla (sesli ya da kâğıda), sonra karşılaştır ve dürüstçe değerlendir. Uygulama her kartı tam unutmak üzereyken geri getirir.</p>
+      <p class="row"><button class="btn primary" id="tourBtn">${esc(t("tour"))}</button></p></section>
+      <section class="panel"><h2>Günlük rutin (15–25 dk)</h2><ol><li>Kitapta bir bölüm oku; sonra <b>Oku</b>'da kartları geç (istersen kendini test et — takvim değişmez).</li><li><b>Bugün › Çalışmaya başla</b>. Boşluk'a basmadan önce cevabı kur.</li><li>Değerlendir: 1 Tekrar, 2 Zor, 3 İyi, 4 Kolay. Ctrl+Z son değerlendirmeyi geri alır.</li><li>Uygulama kartlarını haftada bir yazılı yap.</li></ol></section>
+      <section class="panel"><h2>Aralıklı tekrar — gerçek kurallar</h2><p>Yeni kart: Tekrar <b>${f(pvNew[1])}</b> · Zor <b>${f(pvNew[2])}</b> · İyi <b>${f(pvNew[3])}</b> (ikinci adım) · Kolay <b>${f(pvNew[4])}</b>. İkinci adımda İyi kartı mezun eder: ertesi gün 04:00. Unutulan tekrar kartı 10 dakikada döner ve aralığı yarıya iner.</p>
+      <p>Örnek: 10 günlük aralıktaki bir tekrar kartında Tekrar <b>${f(pvRev[1])}</b> · Zor <b>${f(pvRev[2])}</b> · İyi <b>${f(pvRev[3])}</b> · Kolay <b>${f(pvRev[4])}</b>. Düğmelerdeki süreler, kaydedilen sürelerin aynısıdır. Çalışma günü 04:00'te döner.</p>
+      <p><b>Hangisini seçmeli?</b> Tekrar: hatırlayamadın ya da önemli bir hata yaptın (bir başarısızlık değil, sadece bir planlama tercihi). Zor: zorlanarak, eksik hatırladın. İyi: doğru ve makul sürede. Kolay: anında ve eksiksiz.</p></section>
+      <section class="panel"><h2>Aktif hatırlama</h2><p>Cevabı açmadan önce kafanda ya da kâğıtta yeniden kur. Tanımaya değil, üretmeye çalış; formülü yaz, diyagramı çiz.</p></section>
+      <section class="panel"><h2>Karıştırma (interleaving)</h2><p>Tüm bölümler seçiliyken yeni kartlar kitabın tamamından karışık gelir. Bu, sorunun hangi aracı gerektirdiğini tanımaya zorlar. Belirli bir bölüme odaklanmak için Oku › Bu bölümü çalış.</p></section>
+      <section class="panel"><h2>Diyagram pratiği</h2><p>Kör diyagram kartlarında önce nakit akışını ya da payoff'u çiz: yukarı ok = giriş (+), aşağı ok = çıkış (−), kimin bakış açısından olduğunu yaz. Karalama alanı çevrimdışıdır, kaydedilmez ve notu etkilemez.</p></section>
+      <section class="panel"><h2>Türetmeler ve varyasyonlar</h2><p>Formülü türet kartlarında ilk prensiplerden kur; varyasyonlarda bir girdiyi değiştirip sonucu yeniden türet. Hatırlamak yetmez: yeniden kurabilmelisin.</p>
+      <h3>Örnek zincir: atomik kart → diyagram → türetme → varyasyon</h3><ol class="steps-ex">${exLinks}</ol></section>`
+      : `
+      <section class="panel"><h1>Method</h1>
+      <p><b>In short:</b> 15–25 minutes a day. Start from Today, recall the answer before revealing it (aloud or on paper), compare, and rate honestly. The app brings each card back just before you would forget it.</p>
+      <p class="row"><button class="btn primary" id="tourBtn">${esc(t("tour"))}</button></p></section>
+      <section class="panel"><h2>Daily routine (15–25 min)</h2><ol><li>Read a chapter in the book; then step through its cards in <b>Read</b> (self-test if you like — the schedule doesn't change).</li><li><b>Today › Start Study</b>. Build the answer before pressing Space.</li><li>Rate: 1 Again, 2 Hard, 3 Good, 4 Easy. Ctrl+Z undoes the last rating.</li><li>Do the Application cards in writing once a week.</li></ol></section>
+      <section class="panel"><h2>Spaced repetition — the actual rules</h2><p>New card: Again <b>${f(pvNew[1])}</b> · Hard <b>${f(pvNew[2])}</b> · Good <b>${f(pvNew[3])}</b> (second step) · Easy <b>${f(pvNew[4])}</b>. Good on the second step graduates the card: due at 04:00 the next day. A forgotten review card returns in 10 minutes and its interval is halved.</p>
+      <p>Example: a review card with a 10-day interval — Again <b>${f(pvRev[1])}</b> · Hard <b>${f(pvRev[2])}</b> · Good <b>${f(pvRev[3])}</b> · Easy <b>${f(pvRev[4])}</b>. The intervals on the buttons are exactly what gets saved. The study day rolls over at 04:00.</p>
+      <p><b>Which to choose?</b> Again: you couldn't recall it or made a material error (a scheduling choice, not a failure). Hard: recalled with effort or partly. Good: correct in reasonable time. Easy: instant and complete.</p></section>
+      <section class="panel"><h2>Active recall</h2><p>Rebuild the answer in your head or on paper before revealing it. Aim to produce, not to recognise: write the formula, draw the diagram.</p></section>
+      <section class="panel"><h2>Interleaving</h2><p>With all chapters selected, new cards come mixed from the whole book. That trains you to recognise which tool a problem needs. To focus on one chapter use Read › Study this chapter.</p></section>
+      <section class="panel"><h2>Diagram practice</h2><p>On Blind Diagram cards draw the cash flows or payoff first: up arrow = receipt (+), down arrow = payment (−), and note whose perspective it is. The scratchpad works offline, isn't saved and doesn't affect the rating.</p></section>
+      <section class="panel"><h2>Derivations and variations</h2><p>On Derive the Formula cards rebuild from first principles; on Variations change one input and re-derive. Remembering isn't enough: you should be able to rebuild it.</p>
+      <h3>Worked chain: atomic card → diagram → derivation → variation</h3><ol class="steps-ex">${exLinks}</ol></section>`;
+    $("#tourBtn", col).onclick = () => startTour(0);
+    $$("[data-open]", col).forEach((b) => (b.onclick = () => { const [code, id] = b.dataset.open.split("|"); openResult(code, id); }));
+    math(col);
+  }
+
+  // ---------- tour ----------
+  function maybeTourHint(col) {
+    if (G.tourSeen) return;
+    const b = document.createElement("div"); b.className = "banner"; b.style.setProperty("--c", "var(--primary)");
+    b.innerHTML = `<div class="row between"><span>${esc(t("tour_hi"))}</span><span class="row"><button class="btn small primary" id="tourGo">${esc(t("tour"))}</button><button class="btn small" id="tourNo">${esc(t("tour_skip"))}</button></span></div>`;
+    col.appendChild(b);
+    $("#tourGo", b).onclick = () => { G.tourSeen = true; saveG(); startTour(0); };
+    $("#tourNo", b).onclick = () => { G.tourSeen = true; saveG(); b.remove(); };
+  }
+  function startTour(i) {
+    const steps = [["today", "tour1"], ["study", "tour2"], ["read", "tour3"], ["search", "tour4"]];
+    if (i >= steps.length) return;
+    go(steps[i][0]);
+    const last = i === steps.length - 1;
+    openLayer({ title: `${t("tour")} ${i + 1}/${steps.length}`, size: "narrow", cls: "", body: `<p>${esc(t(steps[i][1]))}</p>`,
+      foot: `<button class="btn" data-close>${esc(t("tour_skip"))}</button><button class="btn primary" data-next autofocus>${esc(last ? t("tour_done") : t("tour_next"))}</button>`,
+      init: (ov, layer) => { $("[data-next]", ov).onclick = () => { layer.close(); if (!last) startTour(i + 1); }; } });
+  }
+
+  // ---------- SETTINGS ----------
+  let setTab = "general";
+  function viewSettings(main) {
+    const col = document.createElement("div"); col.className = "col"; main.appendChild(col);
+    const TABS = ["general", "display", "study", "data", "ai", "keys", "about"];
+    col.innerHTML = `<h1>${esc(t("settings"))}</h1><div class="tabs" role="tablist">${TABS.map((k) => `<button class="tab" role="tab" id="tab-${k}" aria-selected="${setTab === k}" aria-controls="tp" tabindex="${setTab === k ? 0 : -1}" data-tab="${k}">${esc(t("set_" + k))}</button>`).join("")}</div><section class="panel" id="tp" role="tabpanel" aria-labelledby="tab-${setTab}"></section>`;
+    $$("[data-tab]", col).forEach((b) => (b.onclick = () => { setTab = b.dataset.tab; render({ keepFocus: true }); }));
+    $(".tabs", col).onkeydown = (e) => { if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return; const i = TABS.indexOf(setTab) + (e.key === "ArrowRight" ? 1 : -1); setTab = TABS[(i + TABS.length) % TABS.length]; render(); $("#tab-" + setTab).focus(); };
+    const tp = $("#tp", col);
+    if (setTab === "general") {
+      tp.innerHTML = `<div class="field"><span>${esc(t("lang"))}</span><div class="seg" role="group"><button data-lang="tr" aria-pressed="${L() === "tr"}">Türkçe</button><button data-lang="en" aria-pressed="${L() === "en"}">English</button></div></div>
+        <div class="field"><span>${esc(t("library"))}</span><span><button class="btn" id="libBtn">${esc(BOOK.meta.title)}</button></span></div>`;
+      $("#libBtn", tp).onclick = openLibrary;
+    } else if (setTab === "display") {
+      tp.innerHTML = `<div class="field"><span>${esc(t("theme"))}</span><div class="seg" role="group">${["system", "dark", "light", "contrast"].map((k) => `<button data-theme-set="${k}" aria-pressed="${G.theme === k}">${esc(t("th_" + k))}</button>`).join("")}</div></div>
+        <div class="field"><span>${esc(t("font"))}</span><div class="seg" role="group">${[100, 112, 125, 140].map((k) => `<button data-font="${k}" aria-pressed="${G.fontScale === k}">${k}%</button>`).join("")}</div></div>
+        <div class="field"><span>${esc(t("motion"))}</span><div class="seg" role="group"><button data-motion="system" aria-pressed="${G.motion !== "reduce"}">${esc(t("motion_sys"))}</button><button data-motion="reduce" aria-pressed="${G.motion === "reduce"}">${esc(t("motion_red"))}</button></div></div>
+        <label class="check"><input type="checkbox" id="railChk" ${G.rail ? "checked" : ""}><span>${esc(t("rail"))}</span></label>`;
+      $$("[data-theme-set]", tp).forEach((b) => (b.onclick = () => { G.theme = b.dataset.themeSet; saveG(); render({ keepFocus: true, keepScroll: true }); }));
+      $$("[data-font]", tp).forEach((b) => (b.onclick = () => { G.fontScale = Number(b.dataset.font); saveG(); render({ keepFocus: true, keepScroll: true }); }));
+      $$("[data-motion]", tp).forEach((b) => (b.onclick = () => { G.motion = b.dataset.motion; saveG(); render({ keepFocus: true, keepScroll: true }); }));
+      $("#railChk", tp).onchange = (e) => { G.rail = e.target.checked; saveG(); render({ keepFocus: true }); };
+    } else if (setTab === "study") {
+      tp.innerHTML = `<p class="hint">${esc(t("book_note", { b: BOOK.meta.title }))}</p>
+        <div class="field"><label for="sNew">${esc(t("new_per_day"))}</label><input id="sNew" type="number" min="0" max="500" value="${S.settings.newPerDay}"></div>
+        <div class="field"><label for="sRev">${esc(t("max_rev"))}</label><input id="sRev" type="number" min="0" max="5000" value="${S.settings.maxReviews}"></div>
+        <label class="check"><input type="checkbox" id="sInt" ${S.settings.interleave ? "checked" : ""}><span>${esc(t("interleave"))}</span></label>
+        <label class="check"><input type="checkbox" id="sDeep" ${S.settings.deepOpen !== false ? "checked" : ""}><span>${esc(t("deep_open"))}</span></label>`;
+      const num = (id, k) => ($(id, tp).onchange = (e) => { S.settings[k] = Math.max(0, parseInt(e.target.value || "0", 10)); saveSoon(); toast(t("saved")); });
+      num("#sNew", "newPerDay"); num("#sRev", "maxReviews");
+      $("#sInt", tp).onchange = (e) => { S.settings.interleave = e.target.checked; if (S.session) S.session.cur = S.session.shown ? S.session.cur : null; saveSoon(); toast(t("saved")); };
+      $("#sDeep", tp).onchange = (e) => { S.settings.deepOpen = e.target.checked; saveSoon(); toast(t("saved")); };
+    } else if (setTab === "data") {
+      tp.innerHTML = `<div class="row"><button class="btn primary" id="expAll">${esc(t("exp_all"))}</button><button class="btn" id="expBook">${esc(t("exp_book"))}</button><button class="btn" id="impBtn">${esc(t("imp"))}</button><button class="btn danger" id="resetBtn">${esc(t("reset"))}</button></div>
+        <h3>${esc(t("transfer_h"))}</h3><p class="hint">${esc(t("transfer_p"))}</p>`;
+      $("#expAll", tp).onclick = () => exportBackup(BOOKS.map((b) => b.code));
+      $("#expBook", tp).onclick = () => exportBackup([BOOK.code]);
+      $("#impBtn", tp).onclick = importBackup;
+      $("#resetBtn", tp).onclick = resetDialog;
+    } else if (setTab === "ai") {
+      if (AI) { tp.innerHTML = AI.settingsHTML(); AI.bindSettings(tp); } else tp.innerHTML = "<p>AI unavailable</p>";
+    } else if (setTab === "keys") {
+      const K = [["Space", "k_reveal"], ["1 · 2 · 3 · 4", "k_grade"], ["Ctrl + Z", "k_undo"], ["← / →", "k_browse"], ["Space", "k_selftest"], ["Ctrl + K  ·  /", "k_search"], ["Esc", "k_esc"]];
+      tp.innerHTML = `<h2>${esc(t("keys_h"))}</h2><table class="tbl"><tbody>${K.map(([k, d]) => `<tr><td style="white-space:nowrap"><kbd>${esc(k)}</kbd></td><td>${esc(t(d))}</td></tr>`).join("")}</tbody></table>`;
+    } else if (setTab === "about") {
+      const tot = BOOKS.reduce((a, b) => ({ s: a.s + DECKS[b.code].chapters.length, c: a.c + DECKS[b.code].all.length, d: a.d + DECKS[b.code].all.filter((x) => x.img).length }), { s: 0, c: 0, d: 0 });
+      const mig = storeInfo.meta && storeInfo.meta.migratedFrom;
+      tp.innerHTML = `<dl class="kv"><dt>${esc(t("about_v"))}</dt><dd>Delta Deck ${esc(P.appVersion())} (${esc(P.kind)})</dd>
+        <dt>${esc(t("about_store"))}</dt><dd>${esc(Store.mode())}</dd>
+        <dt>${esc(t("about_mig"))}</dt><dd>${mig ? esc(mig.source) + " — " + esc(mig.keys.join(", ")) + " (" + esc(new Date(mig.at).toLocaleString()) + ")" : esc(t("about_none"))}</dd>
+        <dt>${esc(t("about_content"))}</dt><dd>${esc(t("about_content_v", { b: BOOKS.length, s: nf(tot.s), c: nf(tot.c), d: nf(tot.d) }))}</dd>
+        <dt>${esc(t("about_lic"))}</dt><dd>KaTeX (MIT) · Electron (MIT) · Capacitor (MIT)</dd></dl><p class="hint" style="margin-top:12px">${esc(t("about_priv"))}</p>`;
+    }
+    $$("[data-lang]", tp).forEach((b) => (b.onclick = () => setLang(b.dataset.lang)));
+  }
+  async function exportBackup(codes) {
+    const books = {}; codes.forEach((c) => (books[c] = bookState(c)));
+    const aiState = AI && AI.exportState ? AI.exportState() : null;
+    const obj = C.makeBackup(books, G, aiState ? { ai: aiState } : null, P.appVersion(), now());
+    const name = `delta-deck-backup-${codes.length === 1 ? codes[0] + "-" : ""}${SRS.dayKey(now())}.json`;
+    try { const r = await P.saveFile(name, JSON.stringify(obj, null, 1)); if (r && r.ok !== false) toast(t("exp_done") + (r.where ? ": " + r.where : "")); }
+    catch (e) { toast(t("save_err") + " " + e.message, true); }
+  }
+  async function importBackup() {
+    const f = await P.pickFile(); if (!f) return;
+    let parsed;
+    try { parsed = C.parseBackup(JSON.parse(f.text), KNOWN, BOOK.code); } catch (e) { toast(t("imp_fail") + " " + e.message, true); return; }
+    const current = {}; Object.keys(parsed.books).forEach((c) => { if (DECKS[c]) current[c] = Store.get("book:" + c) ? bookState(c) : undefined; });
+    const plan = C.planImport(current, parsed, KNOWN, DECKS);
+    const rows = Object.entries(plan.report).map(([code, r]) => { const b = BOOKS.find((x) => x.code === code); return `<tr><td>${esc(b ? b.meta.title : code + " (" + t("imp_unknown") + ")")}</td><td class="n">${r.added}</td><td class="n">${r.updated}</td><td class="n">${r.unchanged}</td><td class="n">${r.keptLocal}</td><td class="n">${r.unavailable}</td><td class="n">${r.invalid}</td><td class="n">${r.eventsAdded}</td><td class="n">${r.eventsDuplicate}</td></tr>`; }).join("");
+    const anyUnav = Object.values(plan.report).some((r) => r.unavailable);
+    openLayer({ title: t("imp_h"), size: "full", body: `<p class="muted small">${esc(t("imp_file"))}: ${esc(f.name || "")} · ${esc(parsed.legacy ? t("imp_kind_v1") : t("imp_kind_v2"))}</p>
+      <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>${esc(t("i_book"))}</th><th class="n">${esc(t("i_add"))}</th><th class="n">${esc(t("i_upd"))}</th><th class="n">${esc(t("i_same"))}</th><th class="n">${esc(t("i_keep"))}</th><th class="n">${esc(t("i_unav"))}</th><th class="n">${esc(t("i_bad"))}</th><th class="n">${esc(t("i_ev"))}</th><th class="n">${esc(t("i_dup"))}</th></tr></thead><tbody>${rows}</tbody></table></div>
+      ${anyUnav ? `<p class="hint">${esc(t("imp_unav_note"))}</p>` : ""}`,
+      foot: `<button class="btn" data-close>${esc(t("cancel"))}</button><button class="btn primary" data-go-imp>${esc(t("imp_go"))}</button>`,
+      init: (ov, layer) => {
+        $("[data-go-imp]", ov).onclick = async (e) => {
+          e.target.classList.add("pending"); e.target.disabled = true;
+          const put = {}; Object.entries(plan.result).forEach(([code, st]) => (put["book:" + code] = st));
+          if (parsed.ai && AI && AI.importState) put.ai = AI.importState(parsed.ai);
+          try {
+            await Store.putMany(put); // one transaction: all books or none
+            Object.entries(plan.result).forEach(([code, st]) => (STATES[code] = st));
+            S = bookState(BOOK.code); undoStack = [];
+            layer.close(); toast(t("imp_done")); render();
+          } catch (err) { e.target.classList.remove("pending"); e.target.disabled = false; toast(t("imp_fail") + " " + err.message, true); }
+        };
+      } });
+  }
+  function resetDialog() {
+    let scope = "book";
+    const counts = (sc) => { const codes = sc === "all" ? BOOKS.map((b) => b.code) : [BOOK.code]; let c = 0, e = 0; codes.forEach((k) => { const st = bookState(k); c += Object.keys(st.cards).length; e += st.log.length; }); return { c, e, codes }; };
+    const word = t("reset_word");
+    openLayer({ title: t("reset_h"), size: "narrow", body: `<div role="radiogroup"><label class="check"><input type="radio" name="rs" value="book" checked><span>${esc(t("reset_this", { b: BOOK.meta.title }))}</span></label><label class="check"><input type="radio" name="rs" value="all"><span>${esc(t("reset_all"))}</span></label></div>
+      <p class="banner" style="--c:var(--error)" id="rsWhat"></p><p><button class="btn" id="rsExp">${esc(t("reset_export"))}</button></p>
+      <label class="stack small"><span>${esc(t("reset_type", { w: word }))}</span><input type="text" id="rsWord" autocomplete="off"></label>`,
+      foot: `<button class="btn" data-close>${esc(t("cancel"))}</button><button class="btn danger" id="rsGo" disabled>${esc(t("reset_go"))}</button>`,
+      init: (ov, layer) => {
+        const paint = () => { const k = counts(scope); $("#rsWhat", ov).textContent = t("reset_what", { c: nf(k.c), e: nf(k.e) }); };
+        paint();
+        $$("input[name=rs]", ov).forEach((r) => (r.onchange = () => { scope = r.value; paint(); }));
+        $("#rsExp", ov).onclick = () => exportBackup(counts(scope).codes);
+        $("#rsWord", ov).oninput = (e) => { $("#rsGo", ov).disabled = e.target.value.trim().toLocaleUpperCase(L()) !== word; };
+        $("#rsGo", ov).onclick = async () => {
+          const k = counts(scope); const put = {};
+          k.codes.forEach((code) => { const old = bookState(code); const fresh = C.defaultBookState(DECKS[code]); fresh.settings = old.settings; put["book:" + code] = fresh; });
+          try { await Store.putMany(put); Object.entries(put).forEach(([key, st]) => (STATES[key.slice(5)] = st)); S = bookState(BOOK.code); undoStack = []; layer.close(); toast(t("reset_done")); render(); }
+          catch (err) { toast(t("save_err") + " " + err.message, true); }
+        };
+      } });
+  }
+
+  // ---------- global events ----------
+  function setLang(l) { G.lang = l; saveG(); render({ keepScroll: true, keepFocus: true, noScroll: true }); }
+  document.addEventListener("click", (e) => {
+    const g = e.target.closest("[data-go]");
+    if (g) {
+      e.preventDefault();
+      if (g.dataset.go === "more") return openMore();
+      return go(g.dataset.go);
+    }
+    const lb = e.target.closest("#topbar [data-lang]"); if (lb) return setLang(lb.dataset.lang);
+    if (e.target.closest("#bookBtn")) return openLibrary();
+    if (e.target.closest("#railBtn")) { G.rail = !G.rail; saveG(); render({ keepScroll: true, keepFocus: true, noScroll: true }); return; }
+    if (e.target.closest("#aiJump")) { const a = $(".ai"); if (a) { a.open = true; a.scrollIntoView({ block: "start", behavior: "smooth" }); const f = $("button, textarea", a); if (f) f.focus({ preventScroll: true }); } else if (route === "study") toast(L() === "tr" ? "AI, cevap açıldıktan sonra kullanılabilir." : "AI is available after the answer is revealed."); }
+  });
+  document.addEventListener("change", (e) => { if (e.target && e.target.id === "themeSel") { G.theme = e.target.value; saveG(); render({ keepScroll: true, keepFocus: true, noScroll: true }); } });
+  function openMore() {
+    const items = ["stats", "method", "settings"].map((r) => `<button class="lib-item" data-go="${r}" style="grid-template-columns:auto 1fr">${ico(r)}<span class="lt">${esc(t(r))}</span></button>`).join("") +
+      `<button class="lib-item" id="moreLib" style="grid-template-columns:auto 1fr">${ico("book")}<span class="lt">${esc(t("library"))}</span></button>`;
+    openLayer({ title: t("more"), cls: "bottom", body: `<div class="lib">${items}</div>`, init: (ov, layer) => { $$("[data-go]", ov).forEach((b) => b.addEventListener("click", () => layer.close())); $("#moreLib", ov).onclick = () => { layer.close(); openLibrary(); }; } });
+  }
+  const typing = (el) => el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") { if (closeTop()) { e.preventDefault(); return; } if (typing(e.target)) { e.target.blur(); return; } }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if (!layers.length) go("search"); return; }
+    if (layers.length || typing(e.target) || e.isComposing) return;
+    if (e.target && e.target.closest && e.target.closest(".ai")) return; // AI composer and controls keep their keys
+    const sel = window.getSelection ? String(window.getSelection()) : "";
+    if (e.key === "/" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); go("search"); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { if (undoStack.length) { e.preventDefault(); undo(); } return; }
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (route === "study" && curCard()) {
+      if (!S.session.shown && (e.code === "Space" || e.key === "Enter") && !sel) { if (e.target.tagName === "BUTTON" && e.target.id !== "revealBtn" && e.key === "Enter") return; e.preventDefault(); reveal(); return; }
+      if (S.session.shown && ["1", "2", "3", "4"].includes(e.key)) { e.preventDefault(); grade(Number(e.key)); return; }
+    }
+    if (route === "read") {
+      if (e.key === "ArrowRight") { e.preventDefault(); readStep(1); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); readStep(-1); }
+      else if (e.code === "Space" && S.learnPos.test && !sel && e.target.tagName !== "BUTTON") { e.preventDefault(); S.learnPos.revealed = !S.learnPos.revealed; saveSoon(); render({ keepScroll: true }); }
     }
   });
+  P.onBack(() => {
+    if (closeTop()) return true;
+    if (route === "read" && fromSearch) { go("search"); return true; }
+    if (route !== "today") { go("today"); return true; }
+    return false;
+  });
+  window.addEventListener("online", () => renderShell());
+  window.addEventListener("offline", () => renderShell());
+  const flush = () => { persist(BOOK.code).catch(() => {}); Store.put("ui", UI).catch(() => {}); };
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
+  window.addEventListener("pagehide", flush);
 
-  const aiReady = AI ? AI.init({ L, t, loc, DATA, BOOK, BY_ID, chTitle, chLabel, math, toast, goSettings: () => setView("settings") }) : null;
+  // test hooks (no effect in normal use)
+  window.__dd = { state: () => S, book: () => BOOK.code, route: () => route, go, switchBook, undoDepth: () => undoStack.length, persist: () => persist(BOOK.code) };
+
+  const aiReady = AI ? AI.init({ L, t, loc, DATA: BOOK.data, get BOOK() { return BOOK; }, get DECK() { return DECK; }, BY_ID: () => DECK.byId, chTitle, chLabel, math, toast, esc, goSettings: () => { setTab = "ai"; go("settings"); }, typeOf: (c) => c.t, storeGet: Store.get, storePut: Store.put, META, bookOf: (id) => { const b = BOOKS.find((x) => KNOWN[x.code].has(id)); return b ? b.code : null; } }) : null;
+  if (AI && AI.setOpenCard) AI.setOpenCard((id) => openResult(BOOK.code, id));
   render();
-  if (aiReady) aiReady.then(() => { if (view === "study" || view === "learn") render(); });
+  if (aiReady) aiReady.then(() => { if (route === "study" || route === "read" || route === "settings") render({ keepScroll: true, keepFocus: true, noScroll: true }); });
 })();

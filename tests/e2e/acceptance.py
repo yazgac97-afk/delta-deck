@@ -1,0 +1,243 @@
+"""End-to-end acceptance flows through the real interface (Chromium + Playwright).
+Usage: python3 tests/e2e/acceptance.py [--chrome /path/to/chrome]
+Each check prints PASS/FAIL; exit code 1 on any failure."""
+import asyncio, json, os, sys, tempfile
+from pathlib import Path
+from playwright.async_api import async_playwright
+
+ROOT = Path(__file__).resolve().parents[2]
+URL = (ROOT / "app" / "index.html").as_uri()
+CHROME = sys.argv[sys.argv.index("--chrome") + 1] if "--chrome" in sys.argv else (os.environ.get("CHROME") or None)
+results = []
+
+def check(name, ok, detail=""):
+    results.append((name, bool(ok), detail))
+    print(("PASS " if ok else "FAIL ") + name + (f" — {detail}" if detail else ""))
+
+async def fresh(browser, w=1440, h=900, init=None, lang="en"):
+    ctx = await browser.new_context(viewport={"width": w, "height": h}, accept_downloads=True, bypass_csp=True)
+    if init:
+        await ctx.add_init_script(init)
+    pg = await ctx.new_page()
+    pg.errs = []
+    pg.on("pageerror", lambda e: pg.errs.append(str(e)))
+    await pg.goto(URL); await pg.wait_for_function("window.__dd !== undefined")
+    await pg.evaluate(f"async()=>{{const g=DDStore.get('global')||{{}}; g.lang='{lang}'; g.tourSeen=true; await DDStore.put('global', g);}}")
+    await pg.reload(); await pg.wait_for_function("window.__dd !== undefined")
+    return ctx, pg
+
+async def state(pg):
+    return await pg.evaluate("JSON.parse(JSON.stringify(__dd.state()))")
+
+async def main():
+    async with async_playwright() as p:
+        browser = await p.chromium.launch(executable_path=CHROME, args=["--allow-file-access-from-files"]) if CHROME else await p.chromium.launch(args=["--allow-file-access-from-files"])
+
+        # 1. Books, manifest totals, separate progress, stable ids
+        ctx, pg = await fresh(browser)
+        manifest = json.loads((ROOT / "app" / "data" / "manifest.json").read_text())
+        app_counts = await pg.evaluate("(window.DD_BOOKS).map(b=>[b.code,b.data.chapters.reduce((a,c)=>a+c.cards.length,0),b.data.chapters.length])")
+        man = {b["code"]: [b["cards"], b["sets"]] for b in manifest["books"]}
+        check("8 books present", len(app_counts) == 8)
+        check("app counts match manifest", all(man[c] == [n, s] for c, n, s in app_counts), str(app_counts))
+        await pg.click("#startBtn"); await pg.keyboard.press("Space"); await pg.keyboard.press("3"); await pg.wait_for_timeout(300)
+        pfe_id = list((await state(pg))["cards"].keys())[0]
+        await pg.evaluate("__dd.go('today')")
+        for code, n, s in app_counts[1:]:
+            await pg.evaluate(f"__dd.switchBook('{code}')"); await pg.wait_for_timeout(150)
+            st = await state(pg)
+            if st["cards"]:
+                check(f"separate progress {code}", False, "unexpected cards"); break
+            title = await pg.inner_text(".book-btn .bt")
+            if not title:
+                check(f"book title {code}", False)
+        await pg.evaluate("__dd.switchBook('pfe')"); await pg.wait_for_timeout(150)
+        check("progress kept per book", pfe_id in (await state(pg))["cards"])
+        await ctx.close()
+
+        # 2. Sessions, limits, empty states, 04:00 rollover with a controlled clock
+        clock = "window.__T = new Date(2026, 11, 12, 10, 0).getTime(); window.__ddNow = () => window.__T;"
+        ctx, pg = await fresh(browser, init=clock)
+        await pg.evaluate("async()=>{__dd.state().settings.newPerDay=2; await __dd.persist();}")
+        await pg.evaluate("__dd.go('today')")
+        txt = await pg.inner_text("#startBtn")
+        check("queued count respects new limit", "2 cards" in txt, txt)
+        for _ in range(2):
+            await pg.click("#revealBtn") if await pg.query_selector("#revealBtn") else await pg.click("#startBtn")
+            if await pg.query_selector("#revealBtn"):
+                await pg.click("#revealBtn")
+            await pg.keyboard.press("4"); await pg.wait_for_timeout(200)
+        body = await pg.inner_text("#main")
+        check("empty state explains new-card limit", "new-card limit" in body, body[:120])
+        await pg.evaluate("window.__T = new Date(2026, 11, 13, 3, 59).getTime(); __dd.go('today')")
+        sm = await pg.inner_text(".counts")
+        check("03:59 still the same study day", "2\nStudied today" in sm or "2\nStudied" in sm, sm.replace("\n", " | "))
+        await pg.evaluate("window.__T = new Date(2026, 11, 13, 4, 0).getTime(); __dd.go('read'); __dd.go('today')")
+        sm = await pg.inner_text(".counts")
+        check("04:00 starts a new study day", "0\nStudied today" in sm, sm.replace("\n", " | "))
+        # scoped session from Read
+        await pg.evaluate("__dd.go('read')")
+        await pg.select_option("#chSel", "7")
+        await pg.click("#studyCh"); await pg.click("[data-ok]"); await pg.wait_for_timeout(300)
+        st = await state(pg)
+        cur = st["session"]["cur"]
+        check("scoped session stays in chapter 7", cur is not None and cur.startswith("c07"), str(cur))
+        check("saved scope unchanged by scoped session", len(st["settings"]["scope"]) == 23)
+        await ctx.close()
+
+        # 3. Reveal / rate / undo / duplicate input / write failure / restart / resume
+        ctx, pg = await fresh(browser)
+        await pg.click("#startBtn")
+        hidden_html = await pg.inner_html("#main")
+        st = await state(pg); cid = st["session"]["cur"]
+        ans = await pg.evaluate(f"(()=>{{for(const b of DD_BOOKS) for(const ch of b.data.chapters) for(const c of ch.cards) if(c.id==='{cid}') return c.a.en.replace(/<[^>]+>/g,'').slice(0,40); }})()")
+        check("answer absent from DOM before reveal", ans not in hidden_html and "answer-wrap" not in hidden_html and 'class="ai"' not in hidden_html)
+        await pg.keyboard.press("Space"); await pg.wait_for_timeout(200)
+        label = await pg.get_attribute(".grade[data-grade='3']", "aria-label")
+        await pg.keyboard.press("3"); await pg.keyboard.press("3"); await pg.keyboard.press("3")
+        await pg.wait_for_timeout(400)
+        st = await state(pg)
+        check("rapid duplicate input commits once", len(st["log"]) == 1, f"events={len(st['log'])}")
+        saved_ms = st["cards"][cid]["due"] - st["log"][0]["t"]
+        check("grade button interval matches saved due", ("10 min" in label and saved_ms == 600000), f"{label} / {saved_ms}")
+        await pg.keyboard.press("Control+z"); await pg.wait_for_timeout(300)
+        st = await state(pg)
+        check("undo restores state, counters and card", cid not in st["cards"] and len(st["log"]) == 0 and st["session"]["cur"] == cid)
+        await pg.keyboard.press("Space"); await pg.evaluate("window.__ddFailWrites = true")
+        await pg.keyboard.press("3"); await pg.wait_for_timeout(400)
+        st = await state(pg); toast = await pg.inner_text("#toast")
+        check("write failure leaves state unchanged and says so", cid not in st["cards"] and ("nothing was changed" in toast or "failed" in toast), toast)
+        await pg.evaluate("window.__ddFailWrites = false")
+        await pg.keyboard.press("2"); await pg.wait_for_timeout(300)
+        await pg.reload(); await pg.wait_for_function("window.__dd !== undefined")
+        st = await state(pg)
+        check("closing right after a grade keeps exactly one event", len(st["log"]) == 1 and cid in st["cards"])
+        await pg.click("#startBtn"); await pg.keyboard.press("Space"); await pg.wait_for_timeout(200)
+        cur = (await state(pg))["session"]["cur"]
+        await pg.wait_for_timeout(400)
+        await pg.reload(); await pg.wait_for_function("window.__dd !== undefined")
+        btn = await pg.inner_text("#startBtn")
+        await pg.click("#startBtn"); await pg.wait_for_timeout(200)
+        check("resume mid-card returns to the same card", "Resume" in btn and (await state(pg))["session"]["cur"] == cur, btn)
+        await ctx.close()
+
+        # 4. Read / self-test / search do not change the schedule; search restores state
+        ctx, pg = await fresh(browser)
+        before = json.dumps((await state(pg))["cards"])
+        await pg.evaluate("__dd.go('read')"); await pg.click("#stToggle")
+        body = await pg.inner_html("#main")
+        check("self-test hides answer and diagrams", "answer-wrap" not in body)
+        await pg.click("#revealNg"); await pg.keyboard.press("ArrowRight"); await pg.keyboard.press("ArrowRight")
+        await pg.keyboard.press("Control+k"); await pg.fill("#sq", "vasicek"); await pg.wait_for_timeout(400)
+        n1 = await pg.inner_text("#sCount")
+        await pg.click("[data-sc='all']"); await pg.wait_for_timeout(400)
+        n_all = await pg.inner_text("#sCount")
+        check("all-books search finds Vasicek in the Neftci math book", n_all.split()[0] != "0", n_all)
+        await pg.fill("#sq", "oynaklık"); await pg.wait_for_timeout(400)
+        n_tr = await pg.inner_text("#sCount")
+        await pg.fill("#sq", "σ"); await pg.wait_for_timeout(400)
+        n_sig = await pg.inner_text("#sCount")
+        check("Turkish and symbol-alias search work", n_tr.split()[0] != "0" and n_sig.split()[0] != "0", f"{n_tr} / {n_sig}")
+        await pg.fill("#sq", "put-call parity"); await pg.wait_for_timeout(400)
+        await pg.click(".result >> nth=0"); await pg.wait_for_timeout(300)
+        await pg.click("text=Back to search"); await pg.wait_for_timeout(300)
+        check("back to search restores the query", await pg.input_value("#sq") == "put-call parity")
+        check("read, self-test and search left the schedule unchanged", json.dumps((await state(pg))["cards"]) == before)
+        await ctx.close()
+
+        # 5/6. Theme and language mid-card keep the revealed card and session
+        ctx, pg = await fresh(browser)
+        await pg.click("#startBtn"); await pg.keyboard.press("Space")
+        cur = (await state(pg))["session"]["cur"]
+        await pg.select_option("#themeSel", "contrast"); await pg.click("#topbar [data-lang='tr']")
+        st = await state(pg)
+        check("theme/language change keeps the card revealed", st["session"]["cur"] == cur and st["session"]["shown"] and await pg.query_selector(".grade") is not None)
+        check("contrast theme applied", await pg.evaluate("document.documentElement.dataset.theme") == "contrast")
+        await ctx.close()
+
+        # 7. AI: offline/unavailable fallback, failure does not affect study
+        stub = """window.neftciAI={keyStatus:()=>Promise.resolve({has:true,tail:'abcd'}),setKey:()=>Promise.resolve({has:true}),
+          start:(id,body,cb)=>{window.__lastBody=body; setTimeout(()=>cb('error',{status:404,message:'model not found'}),50)},abort:()=>{},models:()=>Promise.resolve([{id:'m1'}])};"""
+        ctx, pg = await fresh(browser, init=stub)
+        await pg.click("#startBtn"); await pg.keyboard.press("Space"); await pg.wait_for_timeout(200)
+        await pg.click(".ai > summary")
+        await pg.click(".ai-ctx > summary"); await pg.wait_for_timeout(100)
+        prev = await pg.inner_text(".ai-ctx-body")
+        check("AI preview shows exact outgoing context", "Question:" in prev and "Answer:" in prev)
+        await pg.click(".ai-tools .ai-tool >> nth=0"); await pg.wait_for_timeout(300)
+        err = await pg.inner_text(".ai-thread")
+        check("AI model error is reported clearly", "isn't available" in err, err[:120])
+        body = await pg.evaluate("JSON.stringify(window.__lastBody)")
+        check("AI payload carries no key", "sk-ant" not in body and "apiKey" not in body)
+        await pg.keyboard.press("Escape"); await pg.click("#main")
+        await pg.keyboard.press("3"); await pg.wait_for_timeout(300)
+        check("grading still works after an AI failure", len((await state(pg))["log"]) == 1)
+        await ctx.close()
+        ctx, pg = await fresh(browser)
+        await pg.click("#startBtn"); await pg.keyboard.press("Space"); await pg.click(".ai > summary")
+        await pg.click("[data-ai='local']"); await pg.wait_for_timeout(200)
+        check("local explanation available without AI", "no AI involved" in await pg.inner_text(".ai-thread"))
+        await ctx.close()
+
+        # 8. Backup transfer, duplicate import, malformed file, legacy 1.0.0 migration, scoped reset
+        ctx, pg = await fresh(browser)
+        await pg.click("#startBtn")
+        for g in ("3", "4", "3"):
+            if await pg.query_selector("#revealBtn"):
+                await pg.keyboard.press("Space")
+            await pg.keyboard.press(g); await pg.wait_for_timeout(200)
+        src = await state(pg)
+        await pg.evaluate("__dd.go('settings')"); await pg.click("#tab-data")
+        async with pg.expect_download() as dl:
+            await pg.click("#expAll")
+        path = str(Path(tempfile.mkdtemp()) / "backup.json")
+        await (await dl.value).save_as(path)
+        backup = json.loads(Path(path).read_text())
+        check("backup v2 written without credentials", backup.get("format") == "delta-deck-backup" and backup.get("version") == 2 and "key" not in json.dumps(backup.get("ai", {})).lower().replace("keystat", ""))
+        await ctx.close()
+        ctx, pg = await fresh(browser)
+        await pg.evaluate("__dd.go('settings')"); await pg.click("#tab-data")
+        async with pg.expect_file_chooser() as fc:
+            await pg.click("#impBtn")
+        await (await fc.value).set_files(path); await pg.wait_for_timeout(300)
+        table = await pg.inner_text(".dialog")
+        await pg.click("[data-go-imp]"); await pg.wait_for_timeout(300)
+        dst = await state(pg)
+        check("import preview then merge preserves due/stage", all(dst["cards"][k] == v for k, v in src["cards"].items()), table.split("\n")[0])
+        async with pg.expect_file_chooser() as fc:
+            await pg.click("#impBtn")
+        await (await fc.value).set_files(path); await pg.wait_for_timeout(300)
+        await pg.click("[data-go-imp]"); await pg.wait_for_timeout(300)
+        check("re-import adds no duplicate events", len((await state(pg))["log"]) == len(src["log"]))
+        bad = Path(tempfile.mkdtemp()) / "bad.json"; bad.write_text("{not json")
+        async with pg.expect_file_chooser() as fc:
+            await pg.click("#impBtn")
+        await (await fc.value).set_files(str(bad)); await pg.wait_for_timeout(300)
+        check("malformed file rejected without changes", "Import failed" in await pg.inner_text("#toast") and len((await state(pg))["log"]) == len(src["log"]))
+        await pg.click("#resetBtn"); await pg.fill("#rsWord", "RESET"); await pg.click("#rsGo"); await pg.wait_for_timeout(300)
+        check("scoped reset clears this book only", (await state(pg))["cards"] == {})
+        await ctx.close()
+        legacy = """if(!localStorage.getItem('neftci_pfe_v1')){localStorage.setItem('dd_global',JSON.stringify({lang:'en',theme:'light',book:'pfe'}));
+          localStorage.setItem('neftci_pfe_v1',JSON.stringify({settings:{lang:'en',theme:'light',newPerDay:17,maxReviews:200,interleave:true,scope:[1,2,3],types:['atom','formul']},cards:{'c01-001':{type:'review',step:0,due:1893456000000,ivl:12,ease:2.5,reps:4,lapses:0,last:1765000000000}},log:[{t:1765000000000,id:'c01-001',g:3,k:'review',ivl:12}],days:{},learnPos:{ch:2,i:3}}));
+          localStorage.setItem('neftci_ai_v1',JSON.stringify({cfg:{model:'x',len:'short'},threads:{'c01-001':{ts:1,items:[{k:'act',act:'brief',md:'hi'}]}}}));}"""
+        ctx = await browser.new_context(viewport={"width": 1280, "height": 800}, bypass_csp=True)
+        await ctx.add_init_script(legacy)
+        pg = await ctx.new_page(); await pg.goto(URL); await pg.wait_for_function("window.__dd !== undefined")
+        st = await state(pg)
+        check("1.0.0 data migrated with due dates, settings and theme", st["cards"]["c01-001"]["due"] == 1893456000000 and st["settings"]["newPerDay"] == 17 and await pg.evaluate("document.documentElement.dataset.theme") == "light")
+        await ctx.close()
+
+        # 9. Keyboard focus, no page errors at phone width
+        ctx, pg = await fresh(browser, 390, 844)
+        await pg.click("#startBtn"); await pg.keyboard.press("Space"); await pg.wait_for_timeout(200)
+        ok = await pg.evaluate("[...document.querySelectorAll('.grade')].every(b=>b.getBoundingClientRect().height>=44 && b.getBoundingClientRect().width>=44)")
+        check("phone: rating targets ≥ 44 px and 2×2 dock", ok and await pg.evaluate("getComputedStyle(document.querySelector('.dock-inner')).display") == "grid")
+        check("phone: no horizontal page scroll", await pg.evaluate("document.documentElement.scrollWidth <= innerWidth"))
+        check("no page errors", not pg.errs, "; ".join(pg.errs[:3]))
+        await ctx.close()
+        await browser.close()
+    failed = [r for r in results if not r[1]]
+    print(f"\n{len(results) - len(failed)}/{len(results)} passed")
+    sys.exit(1 if failed else 0)
+
+asyncio.run(main())

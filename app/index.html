@@ -1,40 +1,38 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="tr" data-theme="dark">
 <head>
   <meta charset="utf-8">
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; img-src 'self' data: blob:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'; connect-src 'self'">
+  <meta name="color-scheme" content="dark light">
   <title>Delta Deck</title>
+  <link rel="icon" href="assets/icon.png">
   <link rel="stylesheet" href="vendor/katex/katex.min.css">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
+  <a class="sr-only" href="#main" id="skip">Skip to content</a>
   <div id="app">
-    <aside id="sidebar">
+    <aside id="sidebar" aria-label="Navigation">
       <div class="brand">
-        <div class="brand-title">Delta Deck</div>
-        <div class="brand-sub" data-i18n="subtitle"></div>
-        <select id="bookSel" class="book-sel" title="Book / Kitap"></select>
+        <img src="assets/icon.png" alt="" width="30" height="30">
+        <span class="brand-title">Delta Deck</span>
+        <button class="icon-btn collapse" id="railBtn" type="button"></button>
       </div>
-      <nav id="nav">
-        <button data-view="home" class="nav-btn active"><span class="ico">◎</span><span data-i18n="nav_home"></span></button>
-        <button data-view="study" class="nav-btn"><span class="ico">▶</span><span data-i18n="nav_study"></span></button>
-        <button data-view="learn" class="nav-btn"><span class="ico">☰</span><span data-i18n="nav_learn"></span></button>
-        <button data-view="search" class="nav-btn"><span class="ico">⌕</span><span data-i18n="nav_search"></span></button>
-        <button data-view="stats" class="nav-btn"><span class="ico">▤</span><span data-i18n="nav_stats"></span></button>
-        <button data-view="method" class="nav-btn"><span class="ico">✦</span><span data-i18n="nav_method"></span></button>
-        <button data-view="settings" class="nav-btn"><span class="ico">⚙</span><span data-i18n="nav_settings"></span></button>
-      </nav>
-      <div class="side-bottom">
-        <div class="lang-toggle" role="group">
-          <button data-lang="en" class="lang-btn">EN</button>
-          <button data-lang="tr" class="lang-btn">TR</button>
-        </div>
-        <button id="themeBtn" class="ghost small" data-i18n="theme"></button>
-      </div>
+      <nav class="nav" id="nav"></nav>
+      <div class="side-foot" id="sideFoot"></div>
     </aside>
-    <main id="main"></main>
+    <div class="workspace">
+      <header id="topbar"></header>
+      <div class="content">
+        <main id="main" tabindex="-1"></main>
+        <aside id="inspector" hidden></aside>
+      </div>
+    </div>
+    <nav id="bottomnav"></nav>
   </div>
-  <div id="toast" class="toast hidden"></div>
+  <div id="layer"></div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
   <script src="vendor/katex/katex.min.js"></script>
   <script src="vendor/katex/contrib/auto-render.min.js"></script>
   <script src="data/cards.js"></script>
@@ -46,7 +44,11 @@
   <script src="data/bou.js"></script>
   <script src="data/tal.js"></script>
   <script src="data/nefm.js"></script>
+  <script src="data/meta.js"></script>
   <script src="srs.js"></script>
+  <script src="core.js"></script>
+  <script src="storage.js"></script>
+  <script src="platform.js"></script>
   <script src="ai.js"></script>
   <script src="app.js"></script>
 </body>

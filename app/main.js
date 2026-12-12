@@ -1,16 +1,21 @@
-const { app, BrowserWindow, Menu, shell, ipcMain, safeStorage, net } = require("electron");
+const { app, BrowserWindow, Menu, shell, ipcMain, safeStorage, net, dialog } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
 // Keep using the old data folder so progress, AI answers and the API key survive the rename.
 try { app.setPath("userData", path.join(app.getPath("appData"), "Neftci PFE")); } catch (e) {}
 
+const smokeArg = process.argv.find((a) => a.startsWith("--smoke-test"));
+const smokeOut = smokeArg ? (smokeArg.split("=")[1] || path.join(app.getPath("temp"), "delta-deck-smoke.json")) : null;
+if (smokeOut) { try { app.setPath("userData", path.join(app.getPath("temp"), "delta-deck-smoke-profile")); } catch (e) {} }
+
 function createWindow() {
   const win = new BrowserWindow({
-    width: 1280,
-    height: 860,
-    minWidth: 900,
-    minHeight: 600,
+    width: 1440,
+    height: 900,
+    minWidth: 360,
+    minHeight: 480,
+    show: !smokeOut,
     title: "Delta Deck",
     icon: path.join(__dirname, "assets", "icon.png"),
     backgroundColor: "#0f1115",
@@ -18,6 +23,7 @@ function createWindow() {
   });
   Menu.setApplicationMenu(null);
   win.loadFile(path.join(__dirname, "index.html"));
+  if (smokeOut) runSmoke(win);
   win.webContents.setWindowOpenHandler(({ url }) => {
     if (/^https?:\/\//i.test(url)) shell.openExternal(url);
     return { action: "deny" };
@@ -26,6 +32,56 @@ function createWindow() {
     if (/^https?:\/\//i.test(url)) { e.preventDefault(); shell.openExternal(url); }
   });
 }
+
+// ---------- packaged-app smoke test: `Delta Deck.exe --smoke-test=out.json` ----------
+function runSmoke(win) {
+  const errors = [];
+  win.webContents.on("console-message", (_e, level, message) => { if (level >= 3) errors.push(message); });
+  win.webContents.on("did-finish-load", async () => {
+    let result = { ok: false };
+    try {
+      await new Promise((r) => setTimeout(r, 2500));
+      result = await win.webContents.executeJavaScript(`(async () => {
+        const out = { books: (window.DD_BOOKS || []).length, cards: (window.DD_BOOKS || []).reduce((a, b) => a + b.data.chapters.reduce((x, c) => x + c.cards.length, 0), 0), mathErrors: [] };
+        window.__ddMathErrors = out.mathErrors;
+        out.route0 = window.__dd && window.__dd.route();
+        window.__dd.go("study"); await new Promise((r) => setTimeout(r, 400));
+        out.question = !!document.querySelector(".question");
+        document.querySelector("#revealBtn") && document.querySelector("#revealBtn").click(); await new Promise((r) => setTimeout(r, 400));
+        out.grades = document.querySelectorAll(".grade").length;
+        const before = Object.keys(window.__dd.state().cards).length;
+        document.querySelector(".grade[data-grade='3']").click(); await new Promise((r) => setTimeout(r, 600));
+        out.graded = Object.keys(window.__dd.state().cards).length - before;
+        out.katex = document.querySelectorAll(".katex").length;
+        out.storage = window.DDStore && window.DDStore.mode();
+        out.version = window.DDPlatform && window.DDPlatform.appVersion();
+        return out;
+      })()`);
+      result.ok = result.books === 8 && result.question && result.grades === 4 && result.graded === 1 && errors.length === 0;
+    } catch (e) { result.error = String(e && e.message || e); }
+    result.consoleErrors = errors;
+    try { fs.writeFileSync(smokeOut, JSON.stringify(result, null, 1)); } catch (e) {}
+    app.exit(result.ok ? 0 : 1);
+  });
+}
+
+// ---------- native file dialogs for backup export/import ----------
+ipcMain.handle("dd:saveFile", async (e, { name, text }) => {
+  const win = BrowserWindow.fromWebContents(e.sender);
+  const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath("documents"), name), filters: [{ name: "Delta Deck backup", extensions: ["json"] }] });
+  if (r.canceled || !r.filePath) return { ok: false };
+  fs.writeFileSync(r.filePath, text, "utf8");
+  return { ok: true, where: r.filePath };
+});
+ipcMain.handle("dd:openFile", async (e) => {
+  const win = BrowserWindow.fromWebContents(e.sender);
+  const r = await dialog.showOpenDialog(win, { properties: ["openFile"], filters: [{ name: "Delta Deck backup", extensions: ["json"] }] });
+  if (r.canceled || !r.filePaths[0]) return null;
+  const f = r.filePaths[0];
+  if (fs.statSync(f).size > 200 * 1024 * 1024) throw new Error("file too large");
+  return { name: path.basename(f), text: fs.readFileSync(f, "utf8") };
+});
+ipcMain.on("dd:version", (e) => { e.returnValue = app.getVersion(); });
 
 // ---------- AI (Claude API) ----------
 const API_URL = process.env.NEFTCI_AI_URL || "https://api.anthropic.com/v1/messages";
@@ -47,6 +103,17 @@ const status = () => { const k = readKey(); return k ? { has: true, tail: k.slic
 
 ipcMain.handle("ai:keyStatus", () => status());
 ipcMain.handle("ai:setKey", (_e, k) => { writeKey(String(k || "").trim()); return status(); });
+
+ipcMain.handle("ai:models", async () => {
+  const key = readKey();
+  if (!key) return { message: "no key" };
+  try {
+    const r = await net.fetch("https://api.anthropic.com/v1/models?limit=100", { headers: { "x-api-key": key, "anthropic-version": "2023-06-01" } });
+    const j = await r.json();
+    if (!r.ok) return { message: (j.error && j.error.message) || "HTTP " + r.status };
+    return (j.data || []).map((m) => ({ id: m.id, display_name: m.display_name }));
+  } catch (e) { return { message: String(e.message || e) }; }
+});
 
 const running = new Map();
 ipcMain.on("ai:abort", (_e, id) => { const c = running.get(id); if (c) c.abort(); });
