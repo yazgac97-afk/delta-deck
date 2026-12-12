@@ -35,10 +35,24 @@ def nodes():
             out.append((t.strip(), [int(x) for x in b]))
     return out
 
+def dismiss_system_dialogs(ns):
+    # Slow CI emulators sometimes show "<System app> isn't responding"; it covers the screen, not our app.
+    if any("isn't responding" in t for t, _ in ns):
+        for t, b in ns:
+            if t.strip() in ("Wait", "Close app"):
+                adb("shell", "input", "tap", str((b[0] + b[2]) // 2), str((b[1] + b[3]) // 2))
+                log.append("dismissed a system 'isn't responding' dialog")
+                time.sleep(2)
+                return True
+    return False
+
 def find(pattern, timeout=25):
     end = time.time() + timeout
     while time.time() < end:
-        for t, b in nodes():
+        ns = nodes()
+        if dismiss_system_dialogs(ns):
+            continue
+        for t, b in ns:
             if re.search(pattern, t):
                 return t, b
         time.sleep(1.5)
@@ -70,6 +84,8 @@ def launch():
     adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
     time.sleep(6)
 
+time.sleep(20)  # let the freshly booted system settle
+dismiss_system_dialogs(nodes())
 adb("logcat", "-c", check=False)
 adb("uninstall", PKG, check=False)
 adb("shell", "cmd", "connectivity", "airplane-mode", "enable", check=False)
