@@ -17,6 +17,7 @@ def adb(*a, check=True):
     return r.stdout
 
 def shot(name):
+    time.sleep(3)  # give the (software-rendered) WebView time to paint before capturing
     with open(OUT / f"{LABEL}_{name}.png", "wb") as f:
         f.write(subprocess.run(["adb", "exec-out", "screencap", "-p"], capture_output=True).stdout)
 
