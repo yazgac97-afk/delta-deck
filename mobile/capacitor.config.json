@@ -1,0 +1,20 @@
+{
+  "appId": "com.yazgac.deltadeck",
+  "appName": "Delta Deck",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "webContentsDebuggingEnabled": false,
+    "allowMixedContent": false
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchShowDuration": 0
+    },
+    "SystemBars": {
+      "insetsHandling": "css"
+    }
+  }
+}

@@ -1,19 +1,64 @@
 {
   "name": "delta-deck",
   "productName": "Delta Deck",
-  "version": "1.0.0",
-  "description": "Delta Deck — spaced-repetition study app for derivatives books (Neftci PFE, Sinclair Option Trading, ...)",
+  "version": "1.1.0",
+  "description": "Delta Deck \u2014 bilingual spaced-repetition study workstation for derivatives and financial engineering books",
   "main": "main.js",
   "author": "Eray Yazgac",
   "license": "UNLICENSED",
   "devDependencies": {
-    "@electron/packager": "^20.3.0",
-    "electron": "^45.3.2",
+    "electron": "45.7.0",
+    "electron-builder": "26.18.0",
     "katex": "^0.16.47"
   },
   "dependencies": {},
   "scripts": {
     "start": "electron .",
-    "pack:win": "electron-packager . \"Delta Deck\" --platform=win32 --arch=x64 --asar --out=dist --overwrite --icon=assets/icon.ico --ignore=\"^/dist\" --ignore=\"\\.zip$\" --ignore=\"^/node_modules/(electron|@electron|katex)\""
+    "dist:win": "electron-builder --win nsis portable --x64 --publish never"
+  },
+  "build": {
+    "appId": "com.yazgac.deltadeck",
+    "productName": "Delta Deck",
+    "copyright": "\u00a9 2026 Eray Yazga\u00e7",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist{,/**}",
+      "!**/*.zip",
+      "!node_modules/katex{,/**}"
+    ],
+    "asar": true,
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "assets/icon.ico",
+      "legalTrademarks": "Delta Deck"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Delta Deck",
+      "artifactName": "Delta-Deck-v${version}-Windows-x64-Setup.${ext}",
+      "deleteAppDataOnUninstall": false
+    },
+    "portable": {
+      "artifactName": "Delta-Deck-v${version}-Windows-x64-Portable.${ext}"
+    }
   }
 }

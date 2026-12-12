@@ -6,3 +6,21 @@ __pycache__/
 content/src_*.txt
 content/out/
 content/media/
+# signing material and local secrets never enter Git
+*.jks
+*.keystore
+*.p12
+*.pfx
+keystore.properties
+signing/
+# generated mobile web bundle and build output
+mobile/www/
+mobile/node_modules/
+mobile/android/app/build/
+mobile/android/build/
+mobile/android/.gradle/
+mobile/android/app/src/main/assets/public/
+mobile/android/app/src/main/assets/capacitor.config.json
+mobile/android/app/src/main/assets/capacitor.plugins.json
+mobile/android/capacitor-cordova-android-plugins/
+mobile/android/local.properties

@@ -36,7 +36,7 @@ function createWindow() {
 // ---------- packaged-app smoke test: `Delta Deck.exe --smoke-test=out.json` ----------
 function runSmoke(win) {
   const errors = [];
-  win.webContents.on("console-message", (_e, level, message) => { if (level >= 3) errors.push(message); });
+  win.webContents.on("console-message", (ev) => { if (ev.level === "error" || ev.level === 3) errors.push(ev.message); });
   win.webContents.on("did-finish-load", async () => {
     let result = { ok: false };
     try {

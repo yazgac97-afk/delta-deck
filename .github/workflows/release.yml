@@ -1,0 +1,220 @@
+name: Release
+# Each version tag builds and tests Windows and Android from that tag's own commit, then publishes.
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - run: for tz in Europe/Istanbul America/New_York UTC; do TZ=$tz node --test tests/*.test.js; done
+      - working-directory: app
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node tools/validate_manifest.js --strict
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install playwright==1.63.0
+          python -m playwright install --with-deps chromium
+          python tests/e2e/acceptance.py
+
+  windows:
+    needs: test
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Install (locked)
+        working-directory: app
+        run: npm ci --no-audit --no-fund
+      - name: Build setup and portable executables (x64)
+        working-directory: app
+        run: npx electron-builder --win nsis portable --x64 --publish never
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: "false"
+      - name: Smoke test — unpacked packaged app
+        working-directory: app
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "dist\win-unpacked\Delta Deck.exe" -ArgumentList "--smoke-test=$env:RUNNER_TEMP\smoke-unpacked.json" -PassThru -Wait
+          Get-Content "$env:RUNNER_TEMP\smoke-unpacked.json"
+          if ($p.ExitCode -ne 0) { throw "unpacked smoke test failed ($($p.ExitCode))" }
+      - name: Smoke test — silent install of the setup, then launch the installed app
+        working-directory: app
+        shell: pwsh
+        run: |
+          $setup = Get-ChildItem dist -Filter "*-Setup.exe" | Select-Object -First 1
+          Start-Process -FilePath $setup.FullName -ArgumentList "/S" -Wait
+          $exe = Join-Path $env:LOCALAPPDATA "Programs\Delta Deck\Delta Deck.exe"
+          if (!(Test-Path $exe)) { $exe = (Get-ChildItem "$env:LOCALAPPDATA\Programs" -Recurse -Filter "Delta Deck.exe" | Select-Object -First 1).FullName }
+          $p = Start-Process -FilePath $exe -ArgumentList "--smoke-test=$env:RUNNER_TEMP\smoke-installed.json" -PassThru -Wait
+          Get-Content "$env:RUNNER_TEMP\smoke-installed.json"
+          if ($p.ExitCode -ne 0) { throw "installed smoke test failed ($($p.ExitCode))" }
+          (Get-Item $exe).VersionInfo | Format-List ProductName, ProductVersion, FileDescription, CompanyName
+          Get-AuthenticodeSignature $setup.FullName | Format-List Status, StatusMessage
+      - name: Smoke test — portable executable
+        working-directory: app
+        shell: pwsh
+        run: |
+          $port = Get-ChildItem dist -Filter "*-Portable.exe" | Select-Object -First 1
+          $p = Start-Process -FilePath $port.FullName -ArgumentList "--smoke-test=$env:RUNNER_TEMP\smoke-portable.json" -PassThru -Wait
+          Get-Content "$env:RUNNER_TEMP\smoke-portable.json"
+          if ($p.ExitCode -ne 0) { throw "portable smoke test failed ($($p.ExitCode))" }
+      - name: Collect smoke reports
+        shell: pwsh
+        run: Copy-Item "$env:RUNNER_TEMP\smoke-*.json" app\dist\
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: |
+            app/dist/*-Setup.exe
+            app/dist/*-Portable.exe
+            app/dist/smoke-*.json
+          if-no-files-found: error
+
+  android:
+    needs: test
+    runs-on: ubuntu-24.04
+    outputs:
+      signed: ${{ steps.sign.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - name: Version from tag
+        id: ver
+        run: |
+          V="${GITHUB_REF_NAME#v}"; [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || V=$(node -p "require('./app/package.json').version")
+          IFS=. read -r MA MI PA <<< "$V"
+          echo "name=$V" >> "$GITHUB_OUTPUT"; echo "code=$((MA*10000+MI*100+PA))" >> "$GITHUB_OUTPUT"
+      - name: Install and sync web core
+        working-directory: mobile
+        run: |
+          npm ci --no-audit --no-fund
+          node scripts/build-web.js
+          npx cap sync android
+      - name: Decode signing key (only when the secret exists)
+        id: sign
+        env:
+          KS: ${{ secrets.ANDROID_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then echo "$KS" | base64 -d > "$RUNNER_TEMP/release.jks"; echo "signed=true" >> "$GITHUB_OUTPUT"; else echo "signed=false" >> "$GITHUB_OUTPUT"; fi
+      - name: Build release APK
+        working-directory: mobile/android
+        env:
+          DELTA_KEYSTORE_FILE: ${{ steps.sign.outputs.signed == 'true' && format('{0}/release.jks', runner.temp) || '' }}
+          DELTA_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          DELTA_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          DELTA_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: ./gradlew --no-daemon assembleRelease -PdeltaVersionCode=${{ steps.ver.outputs.code }} -PdeltaVersionName=${{ steps.ver.outputs.name }}
+      - name: Debug APKs for emulator tests (two versionCodes for the upgrade check)
+        working-directory: mobile/android
+        run: |
+          ./gradlew --no-daemon assembleDebug -PdeltaVersionCode=$(( ${{ steps.ver.outputs.code }} - 1 )) -PdeltaVersionName=${{ steps.ver.outputs.name }}-test1
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/test-v1.apk"
+          ./gradlew --no-daemon assembleDebug -PdeltaVersionCode=${{ steps.ver.outputs.code }} -PdeltaVersionName=${{ steps.ver.outputs.name }}-test2
+          cp app/build/outputs/apk/debug/app-debug.apk "$RUNNER_TEMP/test-v2.apk"
+      - name: Verify package, version and signature
+        run: |
+          BT=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1)
+          mkdir -p out
+          if [ "${{ steps.sign.outputs.signed }}" = "true" ]; then
+            APK=mobile/android/app/build/outputs/apk/release/app-release.apk
+            "$BT/apksigner" verify --print-certs -v "$APK" | tee out/apk-signature.txt
+            if [ -n "${{ secrets.ANDROID_CERT_SHA256 }}" ]; then
+              want=$(echo "${{ secrets.ANDROID_CERT_SHA256 }}" | tr -d ':' | tr 'A-F' 'a-f')
+              grep -qi "SHA-256 digest: $want" out/apk-signature.txt || { echo "signing certificate mismatch"; exit 1; }
+            fi
+            cp "$APK" "out/Delta-Deck-v${{ steps.ver.outputs.name }}-Android.apk"
+          else
+            APK=mobile/android/app/build/outputs/apk/release/app-release-unsigned.apk
+            echo "UNSIGNED build candidate — no signing secret configured" | tee out/apk-signature.txt
+            cp "$APK" "out/Delta-Deck-v${{ steps.ver.outputs.name }}-Android-UNSIGNED-candidate.apk"
+          fi
+          "$BT/aapt2" dump badging "$APK" | head -3 | tee out/apk-badging.txt
+          cp "$RUNNER_TEMP/test-v1.apk" "$RUNNER_TEMP/test-v2.apk" out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: out/
+          if-no-files-found: error
+
+  android-emulator:
+    needs: android
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: phone
+            profile: pixel_7
+          - label: fold
+            profile: pixel_fold
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: android
+          path: apk
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          target: google_apis
+          arch: x86_64
+          profile: ${{ matrix.profile }}
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: python3 mobile/scripts/emulator_test.py apk/test-v1.apk apk/test-v2.apk shots ${{ matrix.label }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: emulator-${{ matrix.label }}
+          path: shots/
+
+  publish:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [windows, android, android-emulator]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: dl
+      - name: Assemble release assets and checksums
+        run: |
+          mkdir rel
+          cp dl/windows/*-Setup.exe dl/windows/*-Portable.exe rel/
+          cp dl/android/Delta-Deck-*.apk rel/
+          cd rel && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt
+      - name: Publish GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          NOTES=docs/release-notes/${GITHUB_REF_NAME}.md
+          PRE=""
+          if [ "${{ needs.android.outputs.signed }}" != "true" ]; then PRE="--prerelease"; fi
+          gh release create "$GITHUB_REF_NAME" rel/* --title "Delta Deck ${GITHUB_REF_NAME}" --notes-file "$NOTES" $PRE --verify-tag

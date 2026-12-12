@@ -1,0 +1,32 @@
+name: CI
+# Pull-request and branch checks. No secrets, no publishing.
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - name: Scheduler and core unit tests (three time zones)
+        run: |
+          for tz in Europe/Istanbul America/New_York UTC; do TZ=$tz node --test tests/*.test.js; done
+      - name: Install KaTeX for the deck validator
+        working-directory: app
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Validate deck (counts, ids, diagrams, KaTeX)
+        run: node tools/validate_manifest.js --strict
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Interface acceptance flows (Chromium)
+        run: |
+          pip install playwright==1.63.0
+          python -m playwright install --with-deps chromium
+          python tests/e2e/acceptance.py

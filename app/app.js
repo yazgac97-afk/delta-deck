@@ -1044,6 +1044,8 @@
     if (route !== "today") { go("today"); return true; }
     return false;
   });
+  // keep a focused text field (AI composer, search, settings) above the on-screen keyboard
+  document.addEventListener("focusin", (e) => { if (typing(e.target) && P.kind === "android") setTimeout(() => e.target.scrollIntoView({ block: "center" }), 300); });
   window.addEventListener("online", () => renderShell());
   window.addEventListener("offline", () => renderShell());
   const flush = () => { persist(BOOK.code).catch(() => {}); Store.put("ui", UI).catch(() => {}); };
