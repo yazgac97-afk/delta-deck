@@ -3,11 +3,13 @@ name: Release
 on:
   push:
     tags: ["v*"]
+  release:
+    types: [published]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: release-${{ github.ref }}
+  group: release-${{ github.ref }}-${{ github.event_name }}
   cancel-in-progress: false
 jobs:
   test:
@@ -238,4 +240,10 @@ jobs:
           NOTES=docs/release-notes/${GITHUB_REF_NAME}.md
           PRE=""
           if [ "${{ needs.android.outputs.signed }}" != "true" ]; then PRE="--prerelease"; fi
-          gh release create "$GITHUB_REF_NAME" rel/* --title "Delta Deck ${GITHUB_REF_NAME}" --notes-file "$NOTES" $PRE --verify-tag
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            # the release was drafted on github.com (which also created the tag): attach the verified files
+            gh release upload "$GITHUB_REF_NAME" rel/* --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "Delta Deck ${GITHUB_REF_NAME}" --notes-file "$NOTES" $( [ -n "$PRE" ] && echo "--prerelease" || echo "--prerelease=false" )
+          else
+            gh release create "$GITHUB_REF_NAME" rel/* --title "Delta Deck ${GITHUB_REF_NAME}" --notes-file "$NOTES" $PRE --verify-tag
+          fi
