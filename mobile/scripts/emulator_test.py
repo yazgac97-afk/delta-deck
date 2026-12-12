@@ -102,6 +102,17 @@ tap(r"Cevabı göster|Reveal Answer", "reveal")
 shot("03_answer_dock")
 tap(r"İyi|Good", "grade good")
 shot("04_next_card")
+if LABEL == "fold":
+    # unfold the device mid-session: the current card and session must survive the configuration change
+    adb("emu", "unfold", check=False)
+    time.sleep(5)
+    still = find(r"Cevabı göster|Reveal Answer", 30)
+    shot("04b_unfolded_same_card")
+    log.append("unfolded mid-session: " + ("same session kept" if still else "SESSION LOST"))
+    adb("emu", "fold", check=False)
+    time.sleep(4)
+    if not still:
+        raise SystemExit("fold: session lost on unfold")
 adb("shell", "input", "keyevent", "4")  # Back → leaves the session for Today
 time.sleep(2)
 adb("shell", "input", "keyevent", "4")
