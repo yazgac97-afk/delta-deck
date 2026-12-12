@@ -44,10 +44,22 @@ def find(pattern, timeout=25):
         time.sleep(1.5)
     return None
 
+def diagnose(tag):
+    shot("diag_" + tag)
+    texts = [t for t, b in nodes() if t]
+    print(f"--- {LABEL} {tag}: {len(texts)} accessibility texts ---")
+    print("\n".join(texts[:60]))
+    lc = subprocess.run(["adb", "logcat", "-d"], capture_output=True, text=True).stdout.splitlines()
+    keep = [l for l in lc if re.search(r"chromium|Capacitor|Console|AndroidRuntime|FATAL|deltadeck|WebView", l)]
+    print("--- logcat (filtered, last 120) ---")
+    print("\n".join(keep[-120:]))
+    print("--- top activity ---")
+    print(adb("shell", "dumpsys", "activity", "activities", check=False)[:1500])
+
 def tap(pattern, what):
     hit = find(pattern)
     if not hit:
-        shot("missing_" + what)
+        diagnose("missing_" + what)
         raise SystemExit(f"{LABEL}: could not find {what} ({pattern})")
     x1, y1, x2, y2 = hit[1]
     adb("shell", "input", "tap", str((x1 + x2) // 2), str((y1 + y2) // 2))
@@ -58,13 +70,14 @@ def launch():
     adb("shell", "monkey", "-p", PKG, "-c", "android.intent.category.LAUNCHER", "1")
     time.sleep(6)
 
+adb("logcat", "-c", check=False)
 adb("uninstall", PKG, check=False)
 adb("shell", "cmd", "connectivity", "airplane-mode", "enable", check=False)
 adb("install", APK1)
 log.append("clean install v1 (airplane mode on)")
 launch()
 if not find(r"Çalışmaya başla|Start Study", 60):
-    shot("no_today"); raise SystemExit(f"{LABEL}: Today screen did not appear offline")
+    diagnose("no_today"); raise SystemExit(f"{LABEL}: Today screen did not appear offline")
 shot("01_today")
 tap(r"Çalışmaya başla|Start Study", "start study")
 shot("02_question")
