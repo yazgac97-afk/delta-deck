@@ -1,0 +1,29 @@
+{
+  "assets": {
+    "eq": { "en": "Equity & Index", "tr": "Hisse & Endeks", "order": 1 },
+    "vol": { "en": "Volatility & Options", "tr": "Volatilite & Opsiyon", "order": 2 },
+    "rates": { "en": "Rates & Fixed Income", "tr": "Faiz & Sabit Getiri", "order": 3 },
+    "fx": { "en": "FX", "tr": "Döviz (FX)", "order": 4 },
+    "credit": { "en": "Credit", "tr": "Kredi", "order": 5 },
+    "cmdty": { "en": "Commodities", "tr": "Emtia", "order": 6 },
+    "multi": { "en": "Correlation, Exotics & Hybrids", "tr": "Korelasyon, Egzotik & Hibrit", "order": 7 },
+    "quant": { "en": "Quant Toolkit", "tr": "Kantitatif Araç Kutusu", "order": 8 }
+  },
+  "purposes": {
+    "price": { "en": "Pricing & valuation", "tr": "Fiyatlama & değerleme", "order": 1 },
+    "greeks": { "en": "Greeks & sensitivities", "tr": "Greek'ler & duyarlılıklar", "order": 2 },
+    "hedge": { "en": "Hedging & replication", "tr": "Hedge & replikasyon", "order": 3 },
+    "pnl": { "en": "P&L, carry & attribution", "tr": "Kâr/zarar, carry & ayrıştırma", "order": 4 },
+    "volest": { "en": "Measuring volatility & statistics", "tr": "Volatilite & istatistik ölçümü", "order": 5 },
+    "fwd": { "en": "Forwards, basis & funding", "tr": "Forward, baz & fonlama", "order": 6 },
+    "conv": { "en": "Conventions & conversions", "tr": "Konvansiyonlar & dönüşümler", "order": 7 },
+    "arb": { "en": "Arbitrage bounds & parity", "tr": "Arbitraj sınırları & parite", "order": 8 },
+    "rv": { "en": "Relative value & correlation", "tr": "Göreli değer & korelasyon", "order": 9 },
+    "risk": { "en": "Risk management & sizing", "tr": "Risk yönetimi & pozisyon büyüklüğü", "order": 10 },
+    "model": { "en": "Model dynamics", "tr": "Model dinamikleri", "order": 11 }
+  },
+  "kinds": {
+    "dirty": { "en": "Dirty approximation", "tr": "Kirli yaklaşım", "sym": "≈" },
+    "exact": { "en": "Calculation formula", "tr": "Hesaplama formülü", "sym": "=" }
+  }
+}

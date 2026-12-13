@@ -1,0 +1,38 @@
+#!/usr/bin/env node
+// Checks the Dirty Formulas catalog: KaTeX renders every formula and inline math, calculator specs parse
+// and evaluate to finite numbers, card links exist. Prints calculator outputs with defaults (--calc).
+"use strict";
+const path = require("path");
+const katex = require(path.join(__dirname, "..", "app", "node_modules", "katex"));
+const FXCalc = require(path.join(__dirname, "..", "app", "fxcalc.js"));
+const D = path.join(__dirname, "..", "app", "data");
+global.window = {};
+require(path.join(D, "fx.js"));
+require(path.join(D, "cards.js")); require(path.join(D, "books.js"));
+["sot", "ben", "spot", "edx", "bou", "tal", "nefm"].forEach((c) => require(path.join(D, c + ".js")));
+const ids = new Set(); window.DD_BOOKS.forEach((b) => b.data.chapters.forEach((ch) => ch.cards.forEach((c) => ids.add(c.id))));
+const FX = window.DD_FX;
+const errs = []; let n = 0;
+const tex = (s, where, display) => { n++; try { katex.renderToString(s, { throwOnError: true, displayMode: !!display, strict: "ignore" }); } catch (e) { errs.push(`${where}: ${e.message.slice(0, 160)}`); } };
+const inline = (txt, where) => { const re = /\\\(([\s\S]+?)\\\)/g; let m; while ((m = re.exec(txt))) tex(m[1], where); if (/\$/.test(txt.replace(/\\\$/g, ""))) errs.push(`${where}: stray $`); };
+const showCalc = process.argv.includes("--calc");
+const only = process.argv.find((a) => a.startsWith("--book="));
+FX.items.forEach((it) => {
+  if (only && it.b !== only.slice(7)) return;
+  tex(it.f, it.id + ".f", true); if (it.fx) tex(it.fx, it.id + ".fx", true);
+  it.v.forEach((v, i) => { tex(v[0], `${it.id}.v${i}`); inline(v[1], `${it.id}.v${i}.en`); inline(v[2], `${it.id}.v${i}.tr`); });
+  ["n", "w", "u", "i", "h", "e", "r", "x"].forEach((k) => { if (it[k]) { inline(it[k].en, `${it.id}.${k}.en`); inline(it[k].tr, `${it.id}.${k}.tr`); } });
+  it.cards.forEach((c) => { if (!ids.has(c)) errs.push(`${it.id}: unknown card ${c}`); });
+  (it.also || []).forEach((a) => a.cards.forEach((c) => { if (!ids.has(c)) errs.push(`${it.id}: unknown also-card ${c}`); }));
+  if (it.calc) {
+    try {
+      const sp = FXCalc.parseSpec(it.calc);
+      const out = FXCalc.run(sp, {});
+      out.forEach((o) => { if (!isFinite(o.value)) errs.push(`${it.id}: calc output "${o.en}" not finite`); });
+      if (showCalc) console.log(`${it.id}: ` + sp.inputs.map((i) => `${i.id}=${i.def}`).join(", ") + " → " + out.map((o) => `${o.en} = ${+o.value.toPrecision(6)}`).join(" | "));
+    } catch (e) { errs.push(`${it.id}: calc ${e.message}`); }
+  }
+});
+Object.entries(FX.guides).forEach(([k, g]) => { inline(g.en, "guide " + k); inline(g.tr, "guide " + k + ".tr"); });
+console.log(`${FX.items.length} formulas, ${n} math segments checked, ${FX.items.filter((i) => i.calc).length} calculators`);
+if (errs.length) { console.error(errs.join("\n")); process.exit(1); }

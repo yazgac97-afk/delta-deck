@@ -1,0 +1,92 @@
+#!/usr/bin/env node
+// Builds app/data/fx.js (Dirty Formulas catalog) from tools/fx_src/*.fx.
+// Source format (one field per line, blank lines and # comments ignored):
+//   @ id | book | chapter | pages | card ids (comma) | asset | purpose | dirty|exact
+//   n: English name            n.tr: Turkish name
+//   f: main formula (LaTeX)    fx: exact counterpart of a dirty approximation (LaTeX, optional)
+//   v: symbol :: English meaning :: Turkish meaning      (repeatable)
+//   w/u/i/h/e/r/x (+ .tr): what it shows / what it's for / intuition / how to use (steps split by " | ")
+//                          / worked example ("[book] " prefix = the book's own numbers) / real-life example / limits
+//   calc: inputs => outputs   (see app/fxcalc.js)
+//   also: book | chapter | pages | card ids   — the same formula in another book (repeatable)
+// Guides: tools/fx_src/_guides.fx with "## asset.purpose" headings followed by "en:" and "tr:" lines.
+"use strict";
+const fs = require("fs");
+const path = require("path");
+const SRC = path.join(__dirname, "fx_src");
+const OUT = path.join(__dirname, "..", "app", "data", "fx.js");
+const TAX = JSON.parse(fs.readFileSync(path.join(SRC, "_taxonomy.json"), "utf8"));
+const PAIR = ["n", "w", "u", "i", "h", "e", "r", "x"];
+
+function parseItems(file) {
+  const items = [];
+  let cur = null;
+  const lines = fs.readFileSync(file, "utf8").split(/\r?\n/);
+  lines.forEach((raw, ln) => {
+    const line = raw.trim();
+    if (!line || line.startsWith("#")) return;
+    const where = `${path.basename(file)}:${ln + 1}`;
+    if (line.startsWith("@")) {
+      const p = line.slice(1).split("|").map((s) => s.trim());
+      if (p.length !== 8) throw new Error(`${where}: header needs 8 fields`);
+      cur = { id: p[0], b: p[1], ch: Number(p[2]), pg: p[3], cards: p[4] ? p[4].split(",").map((s) => s.trim()).filter(Boolean) : [], a: p[5], p: p[6], k: p[7], v: [], _where: where };
+      items.push(cur);
+      return;
+    }
+    if (!cur) throw new Error(`${where}: field before header`);
+    const m = line.match(/^([a-z]+)(\.tr)?:\s?(.*)$/);
+    if (!m) throw new Error(`${where}: cannot parse "${line.slice(0, 60)}"`);
+    const [, key, tr, val] = m;
+    if (key === "v") { const s = val.split("::").map((x) => x.trim()); if (s.length !== 3) throw new Error(`${where}: v needs 3 parts`); cur.v.push(s); return; }
+    if (key === "f" || key === "fx" || key === "calc") { cur[key] = val; return; }
+    if (key === "also") { const s = val.split("|").map((x) => x.trim()); if (s.length !== 4) throw new Error(`${where}: also needs book|ch|pages|cards`); (cur.also = cur.also || []).push({ b: s[0], ch: Number(s[1]), pg: s[2], cards: s[3].split(",").map((x) => x.trim()).filter(Boolean) }); return; }
+    if (!PAIR.includes(key)) throw new Error(`${where}: unknown key ${key}`);
+    cur[key] = cur[key] || {};
+    cur[key][tr ? "tr" : "en"] = val;
+  });
+  return items;
+}
+
+function parseGuides(file) {
+  const g = {};
+  let cur = null;
+  if (!fs.existsSync(file)) return g;
+  fs.readFileSync(file, "utf8").split(/\r?\n/).forEach((raw) => {
+    const line = raw.trim();
+    if (!line || line.startsWith("#") && !line.startsWith("##")) return;
+    if (line.startsWith("##")) { cur = line.slice(2).trim(); g[cur] = { en: [], tr: [] }; return; }
+    const m = line.match(/^(en|tr):\s?(.*)$/);
+    if (m && cur) g[cur][m[1]].push(m[2]);
+  });
+  Object.keys(g).forEach((k) => { g[k].en = g[k].en.join("\n"); g[k].tr = g[k].tr.join("\n"); });
+  return g;
+}
+
+function main() {
+  const files = fs.readdirSync(SRC).filter((f) => f.endsWith(".fx") && !f.startsWith("_")).sort();
+  const items = [];
+  files.forEach((f) => items.push(...parseItems(path.join(SRC, f))));
+  const guides = parseGuides(path.join(SRC, "_guides.fx"));
+  const errs = [];
+  const seen = new Set();
+  items.forEach((it) => {
+    if (seen.has(it.id)) errs.push(`${it._where}: duplicate id ${it.id}`); seen.add(it.id);
+    if (!TAX.assets[it.a]) errs.push(`${it._where}: unknown asset ${it.a}`);
+    if (!TAX.purposes[it.p]) errs.push(`${it._where}: unknown purpose ${it.p}`);
+    if (!["dirty", "exact"].includes(it.k)) errs.push(`${it._where}: kind must be dirty|exact`);
+    if (!it.f) errs.push(`${it._where}: missing formula`);
+    ["n", "w", "u", "i", "h"].forEach((k) => { if (!it[k] || !it[k].en || !it[k].tr) errs.push(`${it._where}: ${it.id} missing ${k} en/tr`); });
+    ["e", "r", "x"].forEach((k) => { if (it[k] && (!it[k].en || !it[k].tr)) errs.push(`${it._where}: ${it.id} ${k} needs both en and tr`); });
+    if (it.k === "dirty" && !it.x) errs.push(`${it._where}: ${it.id} dirty approximation needs limits (x)`);
+    delete it._where;
+  });
+  const ids = new Set(items.map((x) => x.id));
+  Object.keys(guides).forEach((k) => { const [a, p] = k.split("."); if (!TAX.assets[a] || (p !== "_" && !TAX.purposes[p])) errs.push(`guide ${k}: unknown asset/purpose`);
+    [guides[k].en, guides[k].tr].forEach((t) => (t.match(/\[\[([a-z0-9-]+)\]\]/g) || []).forEach((m) => { if (!ids.has(m.slice(2, -2))) errs.push(`guide ${k}: unknown link ${m}`); })); if (!guides[k].en || !guides[k].tr) errs.push(`guide ${k}: needs en and tr`); });
+  if (errs.length) { console.error(errs.join("\n")); process.exit(1); }
+  const out = { version: 1, assets: TAX.assets, purposes: TAX.purposes, kinds: TAX.kinds, guides, items };
+  fs.writeFileSync(OUT, "// Generated by tools/build_fx.js from tools/fx_src — do not edit by hand.\nwindow.DD_FX = " + JSON.stringify(out) + ";\n");
+  const by = {}; items.forEach((it) => { by[it.b] = (by[it.b] || 0) + 1; });
+  console.log(`fx.js: ${items.length} formulas, ${Object.keys(guides).length} guides`, by);
+}
+main();

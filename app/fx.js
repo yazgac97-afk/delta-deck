@@ -1,0 +1,341 @@
+/* Delta Deck — Dirty Formulas module.
+   Catalog of calculation formulas and dirty approximations from the eight books (app/data/fx.js, built from tools/fx_src),
+   grouped by asset class × purpose, with deep-dive guides, calculators, source links into the cards and the AI panel.
+   Depends on: window.DD_FX, window.FXCalc, helpers passed by app.js through init(). Stores only UI state (UI.fx). */
+(function () {
+  "use strict";
+  const FX = window.DD_FX || { items: [], assets: {}, purposes: {}, kinds: {}, guides: {} };
+  const Calc = window.FXCalc;
+  let H = null;
+  const BY = {}; FX.items.forEach((it) => (BY[it.id] = it));
+  const ORD = (o) => Object.keys(o).sort((a, b) => (o[a].order || 0) - (o[b].order || 0));
+  const ASSETS = ORD(FX.assets), PURPOSES = ORD(FX.purposes);
+
+  const S = {
+    en: {
+      title: "Dirty Formulas", sub: "{n} formulas · {d} dirty approximations · {c} calculators · from 8 books",
+      catalog: "Catalog", index: "Book index", search_ph: "Search formulas, symbols, ideas… (e.g. vega, √T, carry, kelly)",
+      asset: "Asset class", purpose: "Purpose", kind: "Kind", book: "Book", group: "Group by", all: "All", all_assets: "All asset classes", all_purposes: "All purposes", all_books: "All books",
+      g_asset: "Asset class → purpose", g_purpose: "Purpose", g_book: "Book → asset class",
+      dirty: "≈ Dirty", exact: "= Exact", dirty_l: "Dirty approximation", exact_l: "Calculation formula",
+      guide: "Deep dive", guide_asset: "Overview", none: "No formula matches these filters.", clear: "Clear filters", results: "{n} formulas",
+      back: "Back to the catalog", exact_form: "Exact form it approximates", vars: "Symbols",
+      w: "What it shows", u: "What it is for", i: "Intuition", h: "How to use it", e: "Worked example", r: "Real-life example", x: "When it breaks / limits",
+      from_book: "Book's own numbers", illus: "Illustrative", calc: "Try it", calc_reset: "Reset", source: "Source", also: "Also in", open_card: "Open card", related: "Same purpose", copy_tex: "Copy LaTeX", copied: "Copied",
+      idx_h: "Every formula in the book's cards, chapter by chapter", idx_ph: "Filter the book index…", idx_n: "{n} cards with formulas", idx_more: "+{n} more",
+      ch: "Ch.", p: "p.", fx_of: "{n} formulas", in_book: "in this book", also_tag: "also",
+    },
+    tr: {
+      title: "Dirty Formulas", sub: "{n} formül · {d} kirli yaklaşım · {c} hesaplayıcı · 8 kitaptan",
+      catalog: "Katalog", index: "Kitap dizini", search_ph: "Formül, sembol, fikir ara… (ör. vega, √T, carry, kelly)",
+      asset: "Varlık sınıfı", purpose: "Amaç", kind: "Tür", book: "Kitap", group: "Gruplama", all: "Tümü", all_assets: "Tüm varlık sınıfları", all_purposes: "Tüm amaçlar", all_books: "Tüm kitaplar",
+      g_asset: "Varlık sınıfı → amaç", g_purpose: "Amaç", g_book: "Kitap → varlık sınıfı",
+      dirty: "≈ Kirli", exact: "= Tam", dirty_l: "Kirli yaklaşım", exact_l: "Hesaplama formülü",
+      guide: "Derin anlatım", guide_asset: "Genel bakış", none: "Bu filtrelere uyan formül yok.", clear: "Filtreleri temizle", results: "{n} formül",
+      back: "Kataloğa dön", exact_form: "Yaklaştırdığı tam form", vars: "Semboller",
+      w: "Ne gösterir", u: "Ne işe yarar", i: "Sezgi", h: "Nasıl kullanılır", e: "Çözümlü örnek", r: "Gerçek hayat örneği", x: "Ne zaman bozulur / sınırlar",
+      from_book: "Kitabın kendi rakamları", illus: "Temsili", calc: "Dene", calc_reset: "Sıfırla", source: "Kaynak", also: "Ayrıca", open_card: "Kartı aç", related: "Aynı amaç", copy_tex: "LaTeX kopyala", copied: "Kopyalandı",
+      idx_h: "Kitabın kartlarındaki tüm formüller, bölüm bölüm", idx_ph: "Kitap dizininde ara…", idx_n: "Formül içeren {n} kart", idx_more: "+{n} daha",
+      ch: "Bl.", p: "s.", fx_of: "{n} formül", in_book: "bu kitapta", also_tag: "ayrıca",
+    },
+  };
+  const L = () => (H ? H.L() : "tr");
+  const tx = (k, v) => { let s = (S[L()] && S[L()][k]) || S.en[k] || k; if (v) Object.keys(v).forEach((x) => (s = s.split("{" + x + "}").join(v[x]))); return s; };
+  const lo = (o) => (o ? o[L()] || o.en || "" : "");
+  const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const DEF = { tab: "catalog", q: "", asset: "", purpose: "", kind: "", book: "", group: "asset", open: null, scroll: 0, idxBook: "", idxQ: "" };
+  const st = () => { const u = H.UI(); if (!u.fx || typeof u.fx !== "object") u.fx = {}; Object.keys(DEF).forEach((k) => { if (u.fx[k] === undefined) u.fx[k] = DEF[k]; }); return u.fx; };
+  const bookOf = (code) => H.BOOKS().find((b) => b.code === code);
+  const SHORT = { pfe: "Neftci · PFE", sot: "Sinclair · Option Trading", ben: "Bennett", spot: "Sinclair · Positional", bou: "Bouzoubaa & Osseiran", edx: "Bouzoubaa · EDX", tal: "Taleb", nefm: "Neftci · Math" };
+  const bookShort = (code) => SHORT[code] || (bookOf(code) ? bookOf(code).short : code);
+  const bookTitle = (code) => { const b = bookOf(code); return b ? (b.meta && b.meta.title) || b.short : code; };
+  const inBook = (it, code) => it.b === code || (it.also || []).some((a) => a.b === code);
+  const fold = (s) => String(s || "").toLocaleLowerCase("tr").normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ı/g, "i");
+  const HAY = {};
+  function hay(it) {
+    if (HAY[it.id]) return HAY[it.id];
+    const parts = [it.id, it.f, it.fx || "", it.v.map((v) => v.join(" ")).join(" ")];
+    ["n", "w", "u", "i", "h", "e", "r", "x"].forEach((k) => it[k] && parts.push(it[k].en, it[k].tr));
+    parts.push(lo(FX.assets[it.a]), lo(FX.purposes[it.p]), FX.assets[it.a].en, FX.assets[it.a].tr, FX.purposes[it.p].en, FX.purposes[it.p].tr);
+    return (HAY[it.id] = fold(parts.join(" ")));
+  }
+  // inline text: escape, keep \( \) math for KaTeX, turn [[id]] into formula links
+  function txt(s) {
+    return esc(s).replace(/\[\[([a-z0-9-]+)\]\]/g, (m, id) => (BY[id] ? `<button class="fx-link" data-fx-open="${id}">${esc(lo(BY[id].n))}</button>` : m));
+  }
+  const kindTag = (k) => `<span class="fx-kind ${k}" title="${esc(tx(k + "_l"))}">${esc(tx(k))}</span>`;
+
+  function filtered() {
+    const s = st(); const q = fold(s.q).trim(); const words = q ? q.split(/\s+/) : [];
+    return FX.items.filter((it) => (!s.asset || it.a === s.asset) && (!s.purpose || it.p === s.purpose) && (!s.kind || it.k === s.kind) && (!s.book || inBook(it, s.book)) && (!words.length || words.every((w) => hay(it).includes(w))));
+  }
+
+  // ---------- views ----------
+  function view(main) {
+    const s = st();
+    const col = document.createElement("div"); col.className = "col wide fx"; main.appendChild(col);
+    if (s.open && BY[s.open] && s.tab === "catalog") { detail(col, BY[s.open]); H.math(col); return; }
+    const nd = FX.items.filter((i) => i.k === "dirty").length, nc = FX.items.filter((i) => i.calc).length;
+    col.innerHTML = `<div class="fx-head"><h1 class="fx-title"><span class="fx-logo" aria-hidden="true">≈</span>${esc(tx("title"))}</h1>
+      <p class="muted small">${esc(tx("sub", { n: FX.items.length, d: nd, c: nc }))}</p>
+      <div class="seg fx-tabs" role="tablist"><button role="tab" data-fx-tab="catalog" aria-pressed="${s.tab === "catalog"}">${esc(tx("catalog"))}</button><button role="tab" data-fx-tab="index" aria-pressed="${s.tab === "index"}">${esc(tx("index"))}</button></div></div>
+      <div class="fx-body"></div>`;
+    const body = col.querySelector(".fx-body");
+    if (s.tab === "index") bookIndex(body); else catalog(body);
+    col.querySelectorAll("[data-fx-tab]").forEach((b) => (b.onclick = () => { s.tab = b.dataset.fxTab; s.scroll = 0; H.saveUI(); H.rerender(); }));
+    requestAnimationFrame(() => { main.scrollTop = s.scroll || 0; });
+    main.onscroll = () => { if (H.route() === "formulas" && !st().open) st().scroll = main.scrollTop; };
+  }
+
+  function select(id, label, value, opts) {
+    return `<label class="fx-f"><span class="lbl">${esc(label)}</span><select id="${id}">${opts.map(([v, l]) => `<option value="${esc(v)}" ${v === value ? "selected" : ""}>${esc(l)}</option>`).join("")}</select></label>`;
+  }
+  function catalog(body) {
+    const s = st();
+    const items = filtered();
+    const countA = {}; FX.items.forEach((it) => (countA[it.a] = (countA[it.a] || 0) + 1));
+    body.innerHTML = `<div class="fx-filters">
+        <label class="sr-only" for="fxQ">${esc(tx("search_ph"))}</label>
+        <input id="fxQ" type="search" class="fx-q" placeholder="${esc(tx("search_ph"))}" value="${esc(s.q)}" autocomplete="off">
+        <div class="fx-chips" role="group" aria-label="${esc(tx("asset"))}">
+          <button class="chip" data-fx-asset="" aria-pressed="${!s.asset}">${esc(tx("all"))} <span class="muted">${FX.items.length}</span></button>
+          ${ASSETS.map((a) => `<button class="chip" data-fx-asset="${a}" aria-pressed="${s.asset === a}">${esc(lo(FX.assets[a]))} <span class="muted">${countA[a] || 0}</span></button>`).join("")}
+        </div>
+        <div class="fx-row">
+          ${select("fxPurpose", tx("purpose"), s.purpose, [["", tx("all_purposes")]].concat(PURPOSES.map((p) => [p, lo(FX.purposes[p])])))}
+          ${select("fxBook", tx("book"), s.book, [["", tx("all_books")]].concat(H.BOOKS().map((b) => [b.code, bookShort(b.code) + " — " + bookTitle(b.code)])))}
+          ${select("fxGroup", tx("group"), s.group, [["asset", tx("g_asset")], ["purpose", tx("g_purpose")], ["book", tx("g_book")]])}
+          <div class="fx-f"><span class="lbl">${esc(tx("kind"))}</span><div class="seg" role="group" aria-label="${esc(tx("kind"))}">
+            <button data-fx-kind="" aria-pressed="${!s.kind}">${esc(tx("all"))}</button><button data-fx-kind="dirty" aria-pressed="${s.kind === "dirty"}">${esc(tx("dirty"))}</button><button data-fx-kind="exact" aria-pressed="${s.kind === "exact"}">${esc(tx("exact"))}</button></div></div>
+        </div>
+        <div class="muted small fx-count" aria-live="polite">${esc(tx("results", { n: items.length }))}${s.q || s.asset || s.purpose || s.kind || s.book ? ` · <button class="fx-link" id="fxClear">${esc(tx("clear"))}</button>` : ""}</div>
+      </div><div class="fx-list"></div>`;
+    const list = body.querySelector(".fx-list");
+    if (!items.length) list.innerHTML = `<p class="empty-p">${esc(tx("none"))}</p>`;
+    else list.innerHTML = groups(items);
+    H.math(list);
+    const q = body.querySelector("#fxQ");
+    let tmr; q.oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => { s.q = q.value; s.scroll = 0; H.saveUI(); const pos = q.selectionStart; H.rerender(); const nq = document.getElementById("fxQ"); if (nq) { nq.focus(); try { nq.setSelectionRange(pos, pos); } catch (e) {} } }, 220); };
+    body.querySelectorAll("[data-fx-asset]").forEach((b) => (b.onclick = () => { s.asset = b.dataset.fxAsset; s.scroll = 0; H.saveUI(); H.rerender(); }));
+    body.querySelectorAll("[data-fx-kind]").forEach((b) => (b.onclick = () => { s.kind = b.dataset.fxKind; H.saveUI(); H.rerender(); }));
+    body.querySelector("#fxPurpose").onchange = (e) => { s.purpose = e.target.value; H.saveUI(); H.rerender(); };
+    body.querySelector("#fxBook").onchange = (e) => { s.book = e.target.value; H.saveUI(); H.rerender(); };
+    body.querySelector("#fxGroup").onchange = (e) => { s.group = e.target.value; H.saveUI(); H.rerender(); };
+    const cl = body.querySelector("#fxClear"); if (cl) cl.onclick = () => { Object.assign(s, { q: "", asset: "", purpose: "", kind: "", book: "" }); H.saveUI(); H.rerender(); };
+  }
+
+  function itemCard(it, bookCtx) {
+    const also = bookCtx && it.b !== bookCtx ? ` <span class="tag">${esc(tx("also_tag"))}</span>` : "";
+    const src = bookCtx && it.b !== bookCtx ? (it.also || []).find((a) => a.b === bookCtx) : it;
+    return `<button class="fx-card" data-fx-open="${it.id}">
+      <span class="fx-card-h"><span class="fx-name">${esc(lo(it.n))}</span>${kindTag(it.k)}${it.calc ? `<span class="fx-calc-ic" title="${esc(tx("calc"))}">⌗</span>` : ""}</span>
+      <span class="fx-mini">\\(\\displaystyle ${esc(it.f)}\\)</span>
+      <span class="fx-meta muted small">${esc(bookShort(src.b || it.b))} · ${esc(tx("ch"))} ${src.ch} · ${esc(tx("p"))} ${esc(src.pg)}${also}</span>
+    </button>`;
+  }
+  function guideBox(key, label) {
+    const g = FX.guides[key]; if (!g) return "";
+    const s = st(); const open = s.openGuide && s.openGuide[key];
+    return `<details class="fx-guide" data-fx-guide="${key}" ${open ? "open" : ""}><summary><span class="fx-guide-ic" aria-hidden="true">◆</span>${esc(label)}</summary><div class="fx-guide-b">${lo(g).split("\n").map((p) => `<p>${txt(p)}</p>`).join("")}</div></details>`;
+  }
+  function groups(items) {
+    const s = st(); let html = "";
+    const byKey = (f) => { const m = {}; items.forEach((it) => { const k = f(it); (m[k] = m[k] || []).push(it); }); return m; };
+    if (s.group === "purpose") {
+      const m = byKey((it) => it.p);
+      PURPOSES.filter((p) => m[p]).forEach((p) => {
+        html += `<section class="fx-sec"><h2>${esc(lo(FX.purposes[p]))} <span class="muted small">${esc(tx("fx_of", { n: m[p].length }))}</span></h2>`;
+        const ma = {}; m[p].forEach((it) => (ma[it.a] = ma[it.a] || []).push(it));
+        ASSETS.filter((a) => ma[a]).forEach((a) => { html += `<h3 class="fx-sub">${esc(lo(FX.assets[a]))}</h3>${guideBox(a + "." + p, tx("guide") + ": " + lo(FX.assets[a]) + " · " + lo(FX.purposes[p]))}<div class="fx-grid">${ma[a].map((it) => itemCard(it)).join("")}</div>`; });
+        html += `</section>`;
+      });
+      return html;
+    }
+    if (s.group === "book") {
+      const books = H.BOOKS().map((b) => b.code).filter((c) => !s.book || c === s.book);
+      books.forEach((code) => {
+        const its = items.filter((it) => inBook(it, code)); if (!its.length) return;
+        html += `<section class="fx-sec"><h2>${esc(bookShort(code))} <span class="muted small">${esc(bookTitle(code))} · ${esc(tx("fx_of", { n: its.length }))}</span></h2>`;
+        const ma = {}; its.forEach((it) => (ma[it.a] = ma[it.a] || []).push(it));
+        ASSETS.filter((a) => ma[a]).forEach((a) => { html += `<h3 class="fx-sub">${esc(lo(FX.assets[a]))}</h3><div class="fx-grid">${ma[a].map((it) => itemCard(it, code)).join("")}</div>`; });
+        html += `</section>`;
+      });
+      return html;
+    }
+    const m = byKey((it) => it.a);
+    ASSETS.filter((a) => m[a]).forEach((a) => {
+      html += `<section class="fx-sec"><h2>${esc(lo(FX.assets[a]))} <span class="muted small">${esc(tx("fx_of", { n: m[a].length }))}</span></h2>${guideBox(a + "._", tx("guide_asset"))}`;
+      const mp = {}; m[a].forEach((it) => (mp[it.p] = mp[it.p] || []).push(it));
+      PURPOSES.filter((p) => mp[p]).forEach((p) => { html += `<h3 class="fx-sub">${esc(lo(FX.purposes[p]))}</h3>${guideBox(a + "." + p, tx("guide") + ": " + lo(FX.purposes[p]))}<div class="fx-grid">${mp[p].map((it) => itemCard(it)).join("")}</div>`; });
+      html += `</section>`;
+    });
+    return html;
+  }
+
+  // ---------- detail ----------
+  function section(key, val, extra) {
+    if (!val) return "";
+    let body = lo(val);
+    if (key === "h") body = `<ol class="fx-steps">${body.split(/\s\|\s/).map((x) => `<li>${txt(x)}</li>`).join("")}</ol>`;
+    else if (key === "e") { const book = /^\[book\]\s*/.test(body); body = `<span class="fx-badge ${book ? "book" : ""}">${esc(book ? tx("from_book") : tx("illus"))}</span><p>${txt(body.replace(/^\[book\]\s*/, ""))}</p>`; }
+    else body = `<p>${txt(body)}</p>`;
+    return `<section class="fx-d-sec fx-d-${key}"><h3>${esc(tx(key))}</h3>${body}${extra || ""}</section>`;
+  }
+  function calcBox(it) {
+    if (!it.calc || !Calc) return "";
+    let sp; try { sp = Calc.parseSpec(it.calc); } catch (e) { return ""; }
+    const s = st(); const saved = (s.calcVals && s.calcVals[it.id]) || {};
+    return `<section class="fx-d-sec fx-calc" data-fx-calc="${it.id}"><h3>⌗ ${esc(tx("calc"))}</h3>
+      <div class="fx-calc-in">${sp.inputs.map((i) => `<label><span>${esc(i[L()] || i.en)}</span><input type="number" step="any" inputmode="decimal" data-in="${i.id}" value="${esc(saved[i.id] !== undefined ? saved[i.id] : i.def)}"></label>`).join("")}</div>
+      <div class="fx-calc-out" aria-live="polite"></div>
+      <button class="btn small ghost" data-fx-calc-reset>${esc(tx("calc_reset"))}</button></section>`;
+  }
+  function paintCalc(box, it) {
+    const sp = Calc.parseSpec(it.calc); const vals = {};
+    box.querySelectorAll("[data-in]").forEach((x) => (vals[x.dataset.in] = x.value === "" ? undefined : Number(String(x.value).replace(",", "."))));
+    const out = Calc.run(sp, vals);
+    box.querySelector(".fx-calc-out").innerHTML = out.map((o) => `<div class="fx-out"><span>${esc(o[L()] || o.en)}</span><b>${esc(Calc.fmt(o.value, L()))}</b></div>`).join("");
+  }
+  function srcLine(b, ch, pg, cards, primary) {
+    const btns = (cards || []).map((id) => `<button class="btn small ghost" data-fx-card="${b}|${id}" title="${esc(id)}">${esc(tx("open_card"))} ${esc(id.replace(/^.*?-?(\d{2}-\d{3})$/, "$1").replace(/^c(\d{2}-\d{3})$/, "$1"))}</button>`).join("");
+    const bk = bookOf(b); const m = bk && bk.meta;
+    return `<div class="fx-src-row${primary ? " primary" : ""}"><div><b>${esc(m ? m.author : b)}</b>, <i>${esc(m ? m.title : b)}</i>${m && m.edition ? ` (${esc(lo(m.edition))})` : ""} — ${esc(tx("ch"))} ${ch}, ${esc(tx("p"))} ${esc(pg)}</div><div class="fx-src-btns">${btns}</div></div>`;
+  }
+  function detail(col, it) {
+    const s = st(); col.classList.add("fx-detail");
+    const rel = FX.items.filter((x) => x.a === it.a && x.p === it.p && x.id !== it.id);
+    const vars = it.v.length ? `<section class="fx-d-sec"><h3>${esc(tx("vars"))}</h3><table class="fx-vars"><tbody>${it.v.map((v) => `<tr><td class="fx-sym">\\(${esc(v[0])}\\)</td><td>${txt(L() === "tr" ? v[2] : v[1])}</td></tr>`).join("")}</tbody></table></section>` : "";
+    col.innerHTML = `<button class="btn small fx-back" data-fx-back>← ${esc(tx("back"))}</button>
+      <nav class="crumbs fx-crumbs" aria-label="breadcrumb"><span>${esc(lo(FX.assets[it.a]))}</span><span aria-hidden="true">›</span><span>${esc(lo(FX.purposes[it.p]))}</span></nav>
+      <h1 class="fx-d-title">${esc(lo(it.n))} ${kindTag(it.k)}</h1>
+      <div class="fx-formula" tabindex="0">\\[${esc(it.f)}\\]</div>
+      ${it.fx ? `<div class="fx-exact"><span class="lbl">${esc(tx("exact_form"))}</span><div class="fx-formula sm">\\[${esc(it.fx)}\\]</div></div>` : ""}
+      <div class="fx-tools"><button class="btn small ghost" data-fx-copy>⧉ ${esc(tx("copy_tex"))}</button></div>
+      ${vars}
+      <div class="fx-d-grid">${section("w", it.w)}${section("u", it.u)}${section("i", it.i)}${section("h", it.h)}</div>
+      ${calcBox(it)}
+      <div class="fx-d-grid">${section("e", it.e)}${section("r", it.r)}</div>
+      ${section("x", it.x)}
+      <section class="fx-d-sec fx-src"><h3>${esc(tx("source"))}</h3>${srcLine(it.b, it.ch, it.pg, it.cards, true)}${(it.also || []).length ? `<div class="lbl" style="margin-top:8px">${esc(tx("also"))}</div>${it.also.map((a) => srcLine(a.b, a.ch, a.pg, a.cards)).join("")}` : ""}</section>
+      ${FX.guides[it.a + "." + it.p] ? guideBox(it.a + "." + it.p, tx("guide") + ": " + lo(FX.assets[it.a]) + " · " + lo(FX.purposes[it.p])) : ""}
+      ${rel.length ? `<section class="fx-d-sec"><h3>${esc(tx("related"))}</h3><div class="fx-rel">${rel.map((x) => `<button class="chip" data-fx-open="${x.id}">${esc(lo(x.n))} ${x.k === "dirty" ? "≈" : ""}</button>`).join("")}</div></section>` : ""}
+      <div class="fx-ai">${H.AI() ? H.AI().block(aiCard(it.id)) : ""}</div>`;
+    const cb = col.querySelector("[data-fx-calc]");
+    if (cb) {
+      paintCalc(cb, it);
+      cb.addEventListener("input", () => { const v = {}; cb.querySelectorAll("[data-in]").forEach((x) => (v[x.dataset.in] = x.value)); s.calcVals = s.calcVals || {}; s.calcVals[it.id] = v; H.saveUI(); paintCalc(cb, it); });
+      cb.querySelector("[data-fx-calc-reset]").onclick = () => { if (s.calcVals) delete s.calcVals[it.id]; H.saveUI(); const sp = Calc.parseSpec(it.calc); sp.inputs.forEach((i) => { const el = cb.querySelector(`[data-in="${i.id}"]`); if (el) el.value = i.def; }); paintCalc(cb, it); };
+    }
+    col.querySelector("[data-fx-copy]").onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(it.f + (it.fx ? "\n" + it.fx : "")) : Promise.reject()).then(() => H.toast(tx("copied")), () => {}); };
+    if (H.AI()) H.AI().mount(col);
+  }
+
+  // ---------- book index (every formula in the cards) ----------
+  const IDX = {};
+  function strip(html) { return String(html || "").replace(/<[^>]+>/g, " ").replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim(); }
+  function buildIndex(code, lang) {
+    const key = code + ":" + lang; if (IDX[key]) return IDX[key];
+    const b = bookOf(code); const out = [];
+    b.data.chapters.forEach((ch) => {
+      const rows = [];
+      ch.cards.forEach((c) => {
+        const d = c.d && (c.d[lang] || c.d.en);
+        const html = ((c.a && (c.a[lang] || c.a.en)) || "") + " " + (d ? [d.simple, d.use].concat(d.steps || []).filter(Boolean).join(" ") : "");
+        const segs = []; const re = /\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)/g; let m;
+        while ((m = re.exec(html))) { const s = (m[1] || m[2]).replace(/\s+/g, " ").trim(); if (/[=≈]|\\approx|\\simeq|\\le|\\ge/.test(s) && s.length > 9 && !segs.includes(s)) segs.push(s); }
+        if (segs.length) rows.push({ id: c.id, src: lo(c.src), q: strip(c.q && (c.q[lang] || c.q.en)), segs });
+      });
+      if (rows.length) out.push({ no: ch.no, title: lo(ch.title), rows });
+    });
+    return (IDX[key] = out);
+  }
+  function bookIndex(body) {
+    const s = st(); const code = s.idxBook || H.BOOK().code;
+    const data = buildIndex(code, L());
+    const q = fold(s.idxQ).trim();
+    const total = data.reduce((n, ch) => n + ch.rows.length, 0);
+    body.innerHTML = `<p class="muted small">${esc(tx("idx_h"))}</p><div class="fx-row">
+      ${select("fxIdxBook", tx("book"), code, H.BOOKS().map((b) => [b.code, bookShort(b.code) + " — " + bookTitle(b.code)]))}
+      <label class="fx-f" style="flex:1"><span class="lbl">${esc(tx("idx_ph"))}</span><input id="fxIdxQ" type="search" value="${esc(s.idxQ)}" autocomplete="off"></label></div>
+      <div class="muted small fx-count">${esc(tx("idx_n", { n: total }))}</div><div class="fx-idx"></div>`;
+    const box = body.querySelector(".fx-idx");
+    box.innerHTML = data.map((ch) => {
+      const rows = q ? ch.rows.filter((r) => fold(r.q + " " + r.segs.join(" ") + " " + r.id).includes(q)) : ch.rows;
+      if (!rows.length) return "";
+      const open = q || (s.openCh && s.openCh[code + ":" + ch.no]);
+      return `<details class="fx-ich" data-ch="${ch.no}" ${open ? "open" : ""}><summary><b>${esc(tx("ch"))} ${ch.no}</b> ${esc(ch.title)} <span class="muted small">· ${rows.length}</span></summary><div class="fx-ich-b" data-lazy="1">${rows.map((r) => `<div class="fx-irow"><div class="fx-iq"><span class="muted small">${esc(r.src)}</span> ${esc(r.q.length > 220 ? r.q.slice(0, 220) + "…" : r.q)}</div><div class="fx-isegs">${r.segs.slice(0, 3).map((x) => `<div class="fx-iseg">\\(${esc(x)}\\)</div>`).join("")}${r.segs.length > 3 ? `<span class="muted small">${esc(tx("idx_more", { n: r.segs.length - 3 }))}</span>` : ""}</div><button class="btn small ghost" data-fx-card="${code}|${r.id}">${esc(tx("open_card"))}</button></div>`).join("")}</div></details>`;
+    }).join("");
+    box.querySelectorAll("details[open] .fx-ich-b").forEach((n) => { H.math(n); n.dataset.lazy = ""; });
+    box.addEventListener("toggle", (e) => {
+      const d = e.target; if (!d.matches || !d.matches("details.fx-ich")) return;
+      s.openCh = s.openCh || {}; s.openCh[code + ":" + d.dataset.ch] = d.open; H.saveUI();
+      const b = d.querySelector(".fx-ich-b"); if (d.open && b.dataset.lazy) { H.math(b); b.dataset.lazy = ""; }
+    }, true);
+    body.querySelector("#fxIdxBook").onchange = (e) => { s.idxBook = e.target.value; H.saveUI(); H.rerender(); };
+    const qi = body.querySelector("#fxIdxQ"); let tmr;
+    qi.oninput = () => { clearTimeout(tmr); tmr = setTimeout(() => { s.idxQ = qi.value; H.saveUI(); const pos = qi.selectionStart; H.rerender(); const n = document.getElementById("fxIdxQ"); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (er) {} } }, 250); };
+  }
+
+  // ---------- events (delegated) ----------
+  document.addEventListener("click", (e) => {
+    if (!H || H.route() !== "formulas") return;
+    const o = e.target.closest("[data-fx-open]");
+    if (o) { e.preventDefault(); open(o.dataset.fxOpen); return; }
+    if (e.target.closest("[data-fx-back]")) { e.preventDefault(); const s = st(); s.open = null; H.saveUI(); H.rerender({ keepScroll: false }); return; }
+    const c = e.target.closest("[data-fx-card]");
+    if (c) { e.preventDefault(); const [code, id] = c.dataset.fxCard.split("|"); H.openCard(code, id); }
+  });
+  document.addEventListener("toggle", (e) => {
+    const d = e.target; if (!H || !d.matches || !d.matches("details.fx-guide")) return;
+    const s = st(); s.openGuide = s.openGuide || {}; s.openGuide[d.dataset.fxGuide] = d.open; H.saveUI();
+  }, true);
+  function open(id) {
+    if (!BY[id]) return;
+    const s = st(); s.open = id; s.tab = "catalog"; H.saveUI();
+    if (H.route() !== "formulas") H.go("formulas"); else H.rerender();
+    const m = document.getElementById("main"); if (m) m.scrollTop = 0;
+  }
+  function back() { const s = st(); if (s.open) { s.open = null; H.saveUI(); H.rerender(); return true; } return false; }
+
+  // ---------- AI adapter: a formula as an AI "card" ----------
+  function aiCard(id) {
+    const fid = String(id).replace(/^fx:/, ""); const it = BY[fid]; if (!it) return null;
+    return { id: "fx:" + fid, fx: it, t: "formul", ch: it.ch, q: it.n, a: { en: it.f, tr: it.f }, src: { en: "p. " + it.pg, tr: "s. " + it.pg } };
+  }
+  function aiContext(c, scope) {
+    const it = c.fx; const lang = L();
+    const one = (x, n) => {
+      const parts = [`${n ? `[formula ${n}] ` : ""}${lo(x.n)} (${x.k === "dirty" ? "dirty approximation" : "calculation formula"}; ${bookTitle(x.b)}, ch. ${x.ch}, p. ${x.pg})`, "Formula: " + x.f];
+      if (x.fx) parts.push("Exact form: " + x.fx);
+      if (x.v.length) parts.push("Symbols: " + x.v.map((v) => `${v[0]} = ${lang === "tr" ? v[2] : v[1]}`).join("; "));
+      ["w", "u", "i", "h", "e", "r", "x"].forEach((k) => x[k] && parts.push(`${S.en[k]}: ${lo(x[k]).replace(/^\[book\]\s*/, "[from the book] ")}`));
+      return parts.join("\n");
+    };
+    const lines = [];
+    let nCh = 0; let total = 0;
+    if (scope === "chapter") {
+      const grp = FX.items.filter((x) => x.a === it.a && x.p === it.p); total = grp.length;
+      const g = FX.guides[it.a + "." + it.p];
+      lines.push(`<purpose_group asset="${FX.assets[it.a].en}" purpose="${FX.purposes[it.p].en}">`);
+      if (g) lines.push("Guide: " + g.en.replace(/\[\[([a-z0-9-]+)\]\]/g, (m, id) => (BY[id] ? BY[id].n.en : id)));
+      grp.forEach((x, i) => { lines.push(one(x, i + 1)); nCh++; });
+      lines.push("</purpose_group>");
+      lines.push(`The learner is currently on formula ${grp.indexOf(it) + 1} of this group.`);
+    }
+    lines.push(`<formula asset="${FX.assets[it.a].en}" purpose="${FX.purposes[it.p].en}">`);
+    lines.push(one(it));
+    (it.also || []).forEach((a) => lines.push(`Also in: ${bookTitle(a.b)}, ch. ${a.ch}, p. ${a.pg}`));
+    lines.push("</formula>");
+    return { text: lines.join("\n"), truncated: false, nCh, total };
+  }
+  function localHTML(c) {
+    const it = c.fx; let html = "";
+    ["i", "h", "e", "r", "x"].forEach((k) => { if (it[k]) html += `<h4>${esc(tx(k))}</h4>` + (k === "h" ? `<ol>${lo(it[k]).split(/\s\|\s/).map((x) => `<li>${txt(x)}</li>`).join("")}</ol>` : `<p>${txt(lo(it[k]).replace(/^\[book\]\s*/, ""))}</p>`); });
+    html += `<p class="muted small">${esc(tx("source"))}: ${esc(bookTitle(it.b))}, ${esc(tx("ch"))} ${it.ch}, ${esc(tx("p"))} ${esc(it.pg)}</p>`;
+    return html;
+  }
+  function groupItem(c, n) { const it = c.fx; const grp = FX.items.filter((x) => x.a === it.a && x.p === it.p); return grp[n - 1] || null; }
+
+  function init(h) { H = h; }
+  window.DDFormulas = { init, view, open, back, aiCard, aiContext, localHTML, groupItem, byId: (id) => BY[String(id).replace(/^fx:/, "")] || null, bookTitle, count: FX.items.length };
+})();

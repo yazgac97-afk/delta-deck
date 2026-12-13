@@ -1,9 +1,10 @@
-/* Delta Deck 1.1 — application shell and workspaces.
-   Depends on: SRS (srs.js), DDCore (core.js), DDStore (storage.js), DDPlatform (platform.js), NeftciAI (ai.js), DD_META. */
+/* Delta Deck 1.2 — application shell and workspaces.
+   Depends on: SRS (srs.js), DDCore (core.js), DDStore (storage.js), DDPlatform (platform.js), NeftciAI (ai.js), DDFormulas (fx.js), DD_META. */
 (async function () {
   "use strict";
   const SRS = window.SRS, C = window.DDCore, Store = window.DDStore, P = window.DDPlatform, META = window.DD_META || {};
   const AI = window.NeftciAI;
+  const FXM = window.DDFormulas && window.DDFormulas.count ? window.DDFormulas : null;
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
   const now = () => (window.__ddNow ? window.__ddNow() : Date.now()); // injectable clock for tests
@@ -42,7 +43,7 @@
   // ---------- i18n ----------
   const T = {
     en: {
-      today: "Today", study: "Study", read: "Read", search: "Search", stats: "Statistics", method: "Method", settings: "Settings", more: "More", library: "Library",
+      today: "Today", study: "Study", read: "Read", search: "Search", formulas: "Dirty Formulas", back_formulas: "Back to the formula", stats: "Statistics", method: "Method", settings: "Settings", more: "More", library: "Library",
       collapse: "Collapse sidebar", expand: "Expand sidebar", skip: "Skip to content", lang: "Language", theme: "Theme",
       th_system: "System", th_dark: "Dark", th_light: "Light", th_contrast: "High contrast",
       books_h: "Books", book_sets: "sets", due: "due", cards: "cards", switch_q: "Switch book?", switch_p: "Your place in this session ({b}) is saved. You can resume it when you come back.", switch_ok: "Switch", cancel: "Cancel", close: "Close",
@@ -90,7 +91,7 @@
       ai_open: "AI", offline: "Offline",
     },
     tr: {
-      today: "Bugün", study: "Çalış", read: "Oku", search: "Ara", stats: "İstatistik", method: "Yöntem", settings: "Ayarlar", more: "Diğer", library: "Kitaplık",
+      today: "Bugün", study: "Çalış", read: "Oku", search: "Ara", formulas: "Dirty Formulas", back_formulas: "Formüle dön", stats: "İstatistik", method: "Yöntem", settings: "Ayarlar", more: "Diğer", library: "Kitaplık",
       collapse: "Kenar çubuğunu daralt", expand: "Kenar çubuğunu genişlet", skip: "İçeriğe geç", lang: "Dil", theme: "Tema",
       th_system: "Sistem", th_dark: "Koyu", th_light: "Açık", th_contrast: "Yüksek kontrast",
       books_h: "Kitaplar", book_sets: "set", due: "zamanı gelen", cards: "kart", switch_q: "Kitap değiştirilsin mi?", switch_p: "Bu oturumdaki yerin ({b}) kaydedildi. Geri dönünce kaldığın yerden devam edebilirsin.", switch_ok: "Değiştir", cancel: "Vazgeç", close: "Kapat",
@@ -160,6 +161,7 @@
     stats: '<svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
     method: '<svg viewBox="0 0 24 24"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></svg>',
     settings: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1.2l2-1.6-2-3.4-2.4 1a7 7 0 0 0-2-1.2L14 3h-4l-.5 2.6a7 7 0 0 0-2 1.2l-2.4-1-2 3.4 2 1.6A7 7 0 0 0 5 12c0 .4 0 .8.1 1.2l-2 1.6 2 3.4 2.4-1a7 7 0 0 0 2 1.2L10 21h4l.5-2.6a7 7 0 0 0 2-1.2l2.4 1 2-3.4-2-1.6c.1-.4.1-.8.1-1.2z"/></svg>',
+    formulas: '<svg viewBox="0 0 24 24"><path d="M5 9c2-2 4-2 6 0s4 2 6 0M5 15c2-2 4-2 6 0s4 2 6 0"/><path d="M19 5v.01M19 19v.01"/></svg>',
     more: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>',
     rail: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
     book: '<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>',
@@ -169,7 +171,7 @@
     expand: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   };
   const ico = (k) => `<span class="ico nav-ico" aria-hidden="true">${ICONS[k] || ""}</span>`;
-  const ROUTES = ["today", "study", "read", "search", "stats", "method", "settings"];
+  const ROUTES = ["today", "study", "read", "search", "formulas", "stats", "method", "settings"];
 
   // ---------- toast ----------
   let toastTimer;
@@ -246,27 +248,27 @@
   // ---------- navigation ----------
   let route = ROUTES.includes(UI.route) ? UI.route : "today";
   if (route === "study") route = "today"; // a reopened app lands on Today; "Resume Study" continues the saved card
-  let fromSearch = false;
+  let fromSearch = false; let fromFormulas = false;
   const history = [];
   function go(r, opts) {
     if (!ROUTES.includes(r)) r = "today";
     if (r !== route) history.push(route);
     if (history.length > 30) history.shift();
     route = r; UI.route = r; saveUI();
-    fromSearch = !!(opts && opts.fromSearch);
+    fromSearch = !!(opts && opts.fromSearch); fromFormulas = !!(opts && opts.fromFormulas);
     render({ focusMain: !(opts && opts.keepFocus) });
   }
 
   // ---------- shell rendering ----------
   function renderShell() {
-    const NAV = [["today"], ["study"], ["read"], ["search"], ["sep"], ["stats"], ["method"], ["settings"]];
+    const NAV = [["today"], ["study"], ["read"], ["search"]].concat(FXM ? [["formulas"]] : []).concat([["sep"], ["stats"], ["method"], ["settings"]]);
     $("#nav").innerHTML = NAV.map(([r]) => r === "sep" ? '<div class="nav-sep" role="separator"></div>'
       : `<button class="nav-btn" data-go="${r}" ${route === r ? 'aria-current="page"' : ""} aria-label="${esc(t(r))}" title="${esc(t(r))}">${ico(r)}<span class="nav-l">${esc(t(r))}</span></button>`).join("");
     const rb = $("#railBtn"); rb.innerHTML = `<span class="ico" aria-hidden="true">${ICONS.rail}</span>`; rb.setAttribute("aria-label", G.rail ? t("expand") : t("collapse")); rb.title = rb.getAttribute("aria-label"); rb.setAttribute("aria-pressed", G.rail ? "true" : "false");
     $("#skip").textContent = t("skip");
     $("#sideFoot").innerHTML = `<div class="muted small lbl" style="padding:0 8px">v${esc(P.appVersion())}${navigator.onLine === false ? " · " + esc(t("offline")) : ""}</div>`;
     const BN = ["today", "study", "read", "search", "more"];
-    const moreActive = ["stats", "method", "settings"].includes(route);
+    const moreActive = ["formulas", "stats", "method", "settings"].includes(route);
     $("#bottomnav").innerHTML = BN.map((r) => `<button data-go="${r}" ${route === r || (r === "more" && moreActive) ? 'aria-current="page"' : ""} aria-label="${esc(t(r))}">${ico(r)}<span>${esc(t(r))}</span></button>`).join("");
     const sum = C.summary(DECK, S, now());
     const crumbs = [`<b>${esc(t(route))}</b>`];
@@ -299,7 +301,7 @@
     renderShell();
     main.innerHTML = "";
     main.setAttribute("aria-label", t(route));
-    ({ today: viewToday, study: viewStudy, read: viewRead, search: viewSearch, stats: viewStats, method: viewMethod, settings: viewSettings })[route](main);
+    ({ today: viewToday, study: viewStudy, read: viewRead, search: viewSearch, formulas: viewFormulas, stats: viewStats, method: viewMethod, settings: viewSettings })[route](main);
     if (o.keepScroll) main.scrollTop = keepScroll; else if (!o.noScroll) main.scrollTop = 0;
     if (o.keepFocus && active && document.getElementById(active)) document.getElementById(active).focus();
     else if (o.focusMain && !firstRender) main.focus({ preventScroll: true });
@@ -637,6 +639,7 @@
       <span class="top-sp"></span><button class="btn small" id="studyCh">${esc(t("study_ch"))}</button>`;
     col.appendChild(bar);
     if (fromSearch) { const b = document.createElement("button"); b.className = "btn small"; b.style.marginBottom = "8px"; b.textContent = "← " + t("back_search"); b.onclick = () => go("search", { keepFocus: true }); col.appendChild(b); }
+    if (fromFormulas) { const b = document.createElement("button"); b.className = "btn small"; b.style.marginBottom = "8px"; b.textContent = "← " + t("back_formulas"); b.onclick = () => go("formulas"); col.appendChild(b); }
     const hidden = S.learnPos.test && !S.learnPos.revealed;
     if (S.learnPos.test) { const bn = document.createElement("div"); bn.className = "banner"; bn.style.setProperty("--c", "var(--note)"); bn.textContent = t("selftest_on"); col.appendChild(bn); }
     const art = document.createElement("article"); art.className = "card" + (S.learnPos.test ? " selftest" : "");
@@ -764,6 +767,19 @@
     const ch = chOf(DECK, c.ch);
     S.learnPos.test = false; setReadPos(ch, c.idx);
     go("read", { fromSearch: true });
+  }
+
+  // ---------- DIRTY FORMULAS (fx.js) ----------
+  function viewFormulas(main) { if (FXM) FXM.view(main); }
+  // open a source card from a formula: switch book if needed, show it in Read, keep a way back
+  async function openCardFromFormula(code, id) {
+    if (!KNOWN[code] || !KNOWN[code].has(id)) return;
+    if (code !== BOOK.code) await switchBook(code);
+    if (BOOK.code !== code) return;
+    const c = DECK.byId[id]; if (!c) return;
+    const ch = chOf(DECK, c.ch);
+    S.learnPos.test = false; setReadPos(ch, c.idx);
+    go("read", { fromFormulas: true });
   }
 
   // ---------- STATS ----------
@@ -1014,7 +1030,7 @@
   });
   document.addEventListener("change", (e) => { if (e.target && e.target.id === "themeSel") { G.theme = e.target.value; saveG(); render({ keepScroll: true, keepFocus: true, noScroll: true }); } });
   function openMore() {
-    const items = ["stats", "method", "settings"].map((r) => `<button class="lib-item" data-go="${r}" style="grid-template-columns:auto 1fr">${ico(r)}<span class="lt">${esc(t(r))}</span></button>`).join("") +
+    const items = (FXM ? ["formulas"] : []).concat(["stats", "method", "settings"]).map((r) => `<button class="lib-item" data-go="${r}" style="grid-template-columns:auto 1fr">${ico(r)}<span class="lt">${esc(t(r))}</span></button>`).join("") +
       `<button class="lib-item" id="moreLib" style="grid-template-columns:auto 1fr">${ico("book")}<span class="lt">${esc(t("library"))}</span></button>`;
     openLayer({ title: t("more"), cls: "bottom", body: `<div class="lib">${items}</div>`, init: (ov, layer) => { $$("[data-go]", ov).forEach((b) => b.addEventListener("click", () => layer.close())); $("#moreLib", ov).onclick = () => { layer.close(); openLibrary(); }; } });
   }
@@ -1041,6 +1057,8 @@
   P.onBack(() => {
     if (closeTop()) return true;
     if (route === "read" && fromSearch) { go("search"); return true; }
+    if (route === "read" && fromFormulas) { go("formulas"); return true; }
+    if (route === "formulas" && FXM && FXM.back()) return true;
     if (route !== "today") { go("today"); return true; }
     return false;
   });
@@ -1055,8 +1073,9 @@
   // test hooks (no effect in normal use)
   window.__dd = { state: () => S, book: () => BOOK.code, route: () => route, go, switchBook, undoDepth: () => undoStack.length, persist: () => persist(BOOK.code) };
 
-  const aiReady = AI ? AI.init({ L, t, loc, DATA: BOOK.data, get BOOK() { return BOOK; }, get DECK() { return DECK; }, BY_ID: () => DECK.byId, chTitle, chLabel, math, toast, esc, goSettings: () => { setTab = "ai"; go("settings"); }, typeOf: (c) => c.t, storeGet: Store.get, storePut: Store.put, META, bookOf: (id) => { const b = BOOKS.find((x) => KNOWN[x.code].has(id)); return b ? b.code : null; } }) : null;
+  if (FXM) FXM.init({ L, UI: () => UI, saveUI, route: () => route, go, rerender: (o) => render(Object.assign({ keepScroll: true, keepFocus: true, noScroll: true }, o || {})), math, toast, BOOKS: () => BOOKS, BOOK: () => BOOK, AI: () => AI, openCard: openCardFromFormula });
+  const aiReady = AI ? AI.init({ L, t, loc, DATA: BOOK.data, bookByCode: (code) => BOOKS.find((b) => b.code === code), get BOOK() { return BOOK; }, get DECK() { return DECK; }, BY_ID: () => DECK.byId, chTitle, chLabel, math, toast, esc, goSettings: () => { setTab = "ai"; go("settings"); }, typeOf: (c) => c.t, storeGet: Store.get, storePut: Store.put, META, bookOf: (id) => { const b = BOOKS.find((x) => KNOWN[x.code].has(id)); return b ? b.code : null; } }) : null;
   if (AI && AI.setOpenCard) AI.setOpenCard((id) => openResult(BOOK.code, id));
   render();
-  if (aiReady) aiReady.then(() => { if (route === "study" || route === "read" || route === "settings") render({ keepScroll: true, keepFocus: true, noScroll: true }); });
+  if (aiReady) aiReady.then(() => { if (route === "study" || route === "read" || route === "settings" || route === "formulas") render({ keepScroll: true, keepFocus: true, noScroll: true }); });
 })();

@@ -23,6 +23,7 @@ jobs:
       - working-directory: app
         run: npm ci --ignore-scripts --no-audit --no-fund
       - run: node tools/validate_manifest.js --strict
+      - run: node tools/build_fx.js && git diff --exit-code app/data/fx.js && node tools/check_fx.js
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"

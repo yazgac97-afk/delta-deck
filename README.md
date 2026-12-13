@@ -24,17 +24,28 @@ Choose a book → **Start Study** from Today → recall before revealing (Space)
 - Backup v2: export/import with a preview (added, updated, unchanged, kept-local, unavailable, invalid, duplicate events); merging never deletes, re-imports never duplicate, 1.0.0 exports are accepted. API keys are never included.
 - AI (optional, your own Anthropic key): twelve actions, This Card / Selected Text / Entire Chapter, an exact preview of what is sent, Short/Medium/Long, Combine, follow-ups. Keys live in OS-backed storage (Windows DPAPI via Electron `safeStorage`; Android Keystore) and are used only by the native side. Without a key or offline, a labeled local explanation is shown.
 
+## Dirty Formulas (1.2)
+
+A separate module next to the cards: **163 formulas** from the eight books (32 marked **≈ dirty approximation**, the rest **= calculation formula**), grouped by asset class (equity, volatility & options, rates, FX, credit, commodities, multi-asset/exotics, quant toolkit) and by purpose (pricing, Greeks, hedging, P/L, vol estimation, forwards & carry, conversions, no-arbitrage, relative value, risk & sizing, models).
+
+- Each entry: the formula (and, for a dirty one, the exact form it approximates), symbols, what it shows, what it is for, intuition, how to use it (steps), a worked example (marked *book's own numbers* or *illustrative*), a real-life example, when it breaks, the source (book, chapter, pages) with buttons that open the source cards, and the same formula in other books.
+- 152 entries have a live calculator; 50 deep-dive guides explain each asset class and each asset × purpose group.
+- *Book index* lists every formula that appears in a book's cards, chapter by chapter.
+- The AI panel works on a formula (this formula / its purpose group / selected text), with two formula-only actions (*Where it comes from*, *How good is the shortcut?*). Every finished AI answer — on formulas and on cards — can be edited; the AI original is kept and can be restored.
+- Sources live in `tools/fx_src/*.fx` (one entry per formula, EN + TR) and `_guides.fx`; `node tools/build_fx.js` generates `app/data/fx.js`, and `node tools/check_fx.js` renders every formula with KaTeX, checks every card link and runs every calculator. CI runs both.
+
 ## Repository layout
 
 ```
 app/        shared web core + Electron shell (main.js, preload.js)
   srs.js      scheduler        core.js   queue, counts, backup merge
   storage.js  IndexedDB store  app.js    workspaces   ai.js  AI layer
-  data/       generated deck (cards.js, <book>.js), meta.js, manifest.json
+  fx.js       Dirty Formulas   fxcalc.js safe expression engine for the calculators
+  data/       generated deck (cards.js, <book>.js), formula catalog (fx.js), meta.js, manifest.json
 mobile/     Capacitor Android project (native AI plugin in android/app/src/main/java)
 content/    card sources and exporters
 tests/      node unit tests + Playwright acceptance flows (tests/e2e)
-tools/      validate_manifest.js
+tools/      validate_manifest.js, build_fx.js + check_fx.js (formula catalog, sources in fx_src/), make_icons.py
 docs/       validation report, baseline screenshots, release notes
 ```
 
@@ -43,6 +54,7 @@ docs/       validation report, baseline screenshots, release notes
 ```bash
 for tz in Europe/Istanbul America/New_York UTC; do TZ=$tz node --test tests/*.test.js; done
 node tools/validate_manifest.js --strict
+node tools/build_fx.js && node tools/check_fx.js
 python3 tests/e2e/acceptance.py            # Playwright, Chromium
 
 cd app && npm ci && npm start              # desktop dev run

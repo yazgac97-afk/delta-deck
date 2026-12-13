@@ -4,6 +4,8 @@
 // Calls go through window.neftciAI (Electron: preload → main process; Android: native plugin) with the
 // user's own key, which never enters this page's state, storage or backups.
 // AI never rates cards, changes due dates or edits the published answer.
+// 1.2: the same panel works on Dirty Formulas entries (subject id "fx:<id>"), and every finished AI answer can be
+// edited by the learner; the AI original is kept so the edit can be reverted.
 (function () {
   "use strict";
   const STORE = "ai"; // DDStore key (1.0.0 localStorage "neftci_ai_v1" is migrated by storage.js)
@@ -24,10 +26,15 @@
     ["brief", { en: "Brief Summary", tr: "Kısaca" }, "Give a TL;DR in at most 3 sentences."],
     ["mistakes", { en: "Common Mistakes", tr: "Sık hatalar" }, "List the common mistakes and traps (conceptual errors, sign/direction mix-ups, day-count and quoting conventions, misuse in practice), each with how to avoid it."],
     ["quiz", { en: "Test Me", tr: "Beni test et" }, "Quiz me: write 4 questions of increasing difficulty (at least one numerical, one 'what happens if…'). List all questions first; then put the answers with short explanations under a final heading named 'Answers' (or 'Cevaplar' in Turkish)."],
+    ["derive", { en: "Where It Comes From", tr: "Nereden geliyor?" }, "Derive the formula step by step from first principles (state the assumptions, show each algebraic step in LaTeX, and point out where an approximation enters). Name the book section it comes from when it is in the context."],
+    ["accuracy", { en: "How Good Is the Shortcut?", tr: "Kısayol ne kadar iyi?" }, "If this is a dirty approximation, compare it numerically with the exact formula across a realistic grid of inputs in a small Markdown table (state the inputs, show the error in absolute and relative terms) and say where it breaks down. If it is already exact, give the best quick mental shortcut for it and test that the same way. Label numbers as illustrative and check the arithmetic."],
     ["hook", { en: "Memory Hook", tr: "Akılda kalsın" }, "Give a short memorable story, image or mnemonic that makes this stick, then a one-line recap of the key formula or idea. State the conditions under which the idea holds so the mnemonic does not overgeneralize."],
   ];
   const ACT = Object.fromEntries(ACTIONS.map((a) => [a[0], a]));
   const NO_LEN = new Set(["brief"]);
+  const FX_ONLY = new Set(["derive", "accuracy"]); // formula-specific actions; cards keep their 1.1 action list
+  const isFx = (cid) => String(cid).startsWith("fx:");
+  const FXM = () => window.DDFormulas || null;
   const LEN = {
     short: { en: "Short", tr: "Kısa", rule: "Keep it short: roughly 80–150 words.", tok: 1500 },
     medium: { en: "Medium", tr: "Orta", rule: "Medium length: roughly 250–450 words.", tok: 3000 },
@@ -44,7 +51,8 @@
       you: "You", gen: "AI-generated — not checked against the book. Verify numbers before relying on them.", draft: "Draft answers (AI) — reveal after trying",
       preview: "What will be sent", preview_n: "{c} characters (≈{k} tokens) · model {m}", ch_scope: "Chapter scope: {n} cards (questions and answers only).", trunc: "Truncated at {n} characters; later cards are omitted.", payload_note: "Only this book's card text below is sent — no other cards, notes, backups, files or your key.",
       local: "Local explanation", local_btn: "Show local explanation", local_note: "From this card's Deep Dive, source and check note — no AI involved.", offline: "You're offline: the AI actions are paused. Study, Read, Search and Statistics keep working.", unavailable: "AI isn't available in this build.",
-      open_card: "Open card",
+      open_card: "Open card", s_fx: "This formula", s_grp: "Purpose group", ph_fx: "Ask anything about this formula… (Enter = send, Shift+Enter = new line)", grp_scope: "Group scope: {n} formulas with the same asset class and purpose.", payload_fx: "Only this formula's catalog entry (and, for group scope, the other entries of its group) is sent — no cards, notes, backups, files or your key.", local_note_fx: "From this formula's catalog entry — no AI involved.", open_fx: "Open formula",
+      edit: "Edit", save: "Save", edited: "Edited by you", revert: "Revert to AI original", edit_hint: "Markdown and LaTeX (\\( … \\), \\[ … \\]) are kept. Ctrl+Enter saves, Esc cancels.", edited_note: "You edited this answer; follow-up questions use your version. The AI original is kept.",
       set_h: "✦ AI assistant", set_p: "The AI actions call Claude with your own Anthropic API key. The key is stored by the operating system's secure storage on this device, used only by the native side, and never put into backups.",
       key: "Claude API key", key_ph: "sk-ant-…", key_save: "Save key", key_del: "Remove key", key_ok: "Key saved", key_has: "Key saved (ending …", key_none: "No key yet. Create one at console.anthropic.com › API keys.",
       model: "Model", model_custom: "Custom model ID", model_load: "Load available models", model_loaded: "{n} models available to your key", model_hint: "Model IDs change over time. Load the list from your account or type one, then test the connection.",
@@ -60,7 +68,8 @@
       you: "Sen", gen: "AI tarafından üretildi — kitapla karşılaştırılmadı. Sayılara güvenmeden önce kontrol et.", draft: "Taslak cevaplar (AI) — önce kendin dene",
       preview: "Gönderilecek içerik", preview_n: "{c} karakter (≈{k} token) · model {m}", ch_scope: "Bölüm kapsamı: {n} kart (yalnız soru ve cevaplar).", trunc: "{n} karakterde kesildi; sonraki kartlar gönderilmez.", payload_note: "Yalnızca bu kitabın aşağıdaki kart metni gönderilir — başka kart, not, yedek, dosya ya da anahtarın gitmez.",
       local: "Yerel açıklama", local_btn: "Yerel açıklamayı göster", local_note: "Bu kartın Derinlemesine, kaynak ve kontrol notundan — AI kullanılmadı.", offline: "Çevrimdışısın: AI işlemleri duraklatıldı. Çalış, Oku, Ara ve İstatistik çalışmaya devam eder.", unavailable: "Bu sürümde AI yok.",
-      open_card: "Kartı aç",
+      open_card: "Kartı aç", s_fx: "Bu formül", s_grp: "Amaç grubu", ph_fx: "Bu formül hakkında ne istersen sor… (Enter = gönder, Shift+Enter = yeni satır)", grp_scope: "Grup kapsamı: aynı varlık sınıfı ve amaçtaki {n} formül.", payload_fx: "Yalnızca bu formülün katalog kaydı (grup kapsamında grubun diğer kayıtları da) gönderilir — kart, not, yedek, dosya ya da anahtarın gitmez.", local_note_fx: "Bu formülün katalog kaydından — AI kullanılmadı.", open_fx: "Formülü aç",
+      edit: "Düzenle", save: "Kaydet", edited: "Senin düzenlemen", revert: "AI orijinaline dön", edit_hint: "Markdown ve LaTeX (\\( … \\), \\[ … \\]) korunur. Ctrl+Enter kaydeder, Esc iptal eder.", edited_note: "Bu cevabı düzenledin; devam soruları senin sürümünü kullanır. AI orijinali saklanıyor.",
       set_h: "✦ Yapay zekâ asistanı", set_p: "AI işlemleri Claude'u senin Anthropic API anahtarınla çağırır. Anahtar bu cihazda işletim sisteminin güvenli deposunda tutulur, sadece yerel taraf kullanır ve yedeklere hiç girmez.",
       key: "Claude API anahtarı", key_ph: "sk-ant-…", key_save: "Anahtarı kaydet", key_del: "Anahtarı sil", key_ok: "Anahtar kaydedildi", key_has: "Anahtar kayıtlı (sonu …", key_none: "Henüz anahtar yok. console.anthropic.com › API keys bölümünden oluştur.",
       model: "Model", model_custom: "Özel model kimliği", model_load: "Mevcut modelleri yükle", model_loaded: "Anahtarına açık {n} model", model_hint: "Model kimlikleri zamanla değişir. Listeyi hesabından yükle ya da birini yaz, sonra bağlantıyı test et.",
@@ -83,13 +92,17 @@
     ST = { cfg: Object.assign({}, DEF_CFG, s.cfg || {}), threads: {} };
     // 1.0.0 keyed threads by bare card id; 1.1 keys them by book + card id
     Object.entries(s.threads || {}).forEach(([k, v]) => { if (k.includes(":")) ST.threads[k] = v; else { const b = H.bookOf && H.bookOf(k); if (b) ST.threads[b + ":" + k] = v; } });
+    restoreItems();
   }
+  // saved answers are finished answers: give them an id and status so their buttons (edit, copy, delete…) work after a restart or an import
+  let restored = 0;
+  function restoreItems() { Object.values(ST.threads).forEach((th) => (th.items || []).forEach((it) => { if (!it.id) it.id = "s" + (restored++).toString(36); if (!it.status) it.status = "done"; })); }
   function snapshot() {
     const out = { cfg: ST.cfg, threads: {} };
     let n = 0;
     const ids = Object.keys(ST.threads).sort((a, b) => (ST.threads[b].ts || 0) - (ST.threads[a].ts || 0));
     for (const id of ids) {
-      const items = ST.threads[id].items.filter((x) => x.status === "done").map((x) => ({ k: x.k, act: x.act, acts: x.acts, len: x.len, scope: x.scope, sel: x.sel, q: x.q, md: x.md, src: x.src }));
+      const items = ST.threads[id].items.filter((x) => x.status === "done").map((x) => { const o = { k: x.k, act: x.act, acts: x.acts, len: x.len, scope: x.scope, sel: x.sel, q: x.q, md: x.md, src: x.src }; if (x.edited) { o.edited = true; o.orig = x.orig; } return o; });
       if (!items.length) continue;
       out.threads[id] = { ts: ST.threads[id].ts, items };
       if ((n += items.length) > 400) break;
@@ -98,7 +111,7 @@
   }
   function saveState() { if (H.storePut) H.storePut(STORE, snapshot()).catch(() => {}); }
   // Threads are keyed by book + card id, so a card never shows another card's (or book's) conversation.
-  const tkey = (cid) => H.BOOK.code + ":" + cid;
+  const tkey = (cid) => (isFx(cid) ? cid : H.BOOK.code + ":" + cid); // formulas are not tied to the open book
   const thread = (cid) => (ST.threads[tkey(cid)] = ST.threads[tkey(cid)] || { ts: Date.now(), items: [] });
   const UIS = {}; // transient per-card UI: scope, sel, combo
   const ui = (cid) => (UIS[tkey(cid)] = UIS[tkey(cid)] || { scope: "card", sel: "", combo: null });
@@ -166,21 +179,23 @@
   }
 
   // ---------- prompts ----------
-  function systemPrompt() {
+  function systemPrompt(c) {
     const tr = L() === "tr";
-    const B = H.BOOK;
+    const fx = c && c.fx;
+    const B = fx ? (H.bookByCode && H.bookByCode(fx.b)) || H.BOOK : H.BOOK;
     return [
-      "You are a tutor inside a study app for " + (B.prompt || B.short) + ". The learner is a capital-markets practitioner in Istanbul (VİOP derivatives, BİST equities, fixed income, structured products), so explain at practitioner level without dumbing down.",
+      (fx ? "You are a tutor inside the \"Dirty Formulas\" module of a derivatives study app: a catalog of calculation formulas and dirty (rule-of-thumb) approximations taken from eight derivatives books, grouped by asset class and purpose. The formula in context comes from " + (B.prompt || B.short) + ". For a dirty approximation always say when it holds and how far it is from the exact form." : "You are a tutor inside a study app for " + (B.prompt || B.short) + ".") + " The learner is a capital-markets practitioner in Istanbul (VİOP derivatives, BİST equities, fixed income, structured products), so explain at practitioner level without dumbing down.",
       tr ? "Answer in natural, fluent Turkish. Keep standard market terms in English where Turkish practitioners use them (swap, forward, delta, carry…)." : "Answer in English.",
       "Write every formula and symbol in LaTeX using \\( … \\) inline and \\[ … \\] for display. Never use $ as a math delimiter.",
       "Use Markdown: short paragraphs, bullet or numbered lists, **bold** for key ideas, ### headings only when the answer has several parts, tables when comparing.",
       "Stay grounded in the card and the book; say explicitly when you go beyond the book. Market facts in the book date from around " + (B.year || 2008) + ": label them as book-era. Keep signs, currencies, compounding, day count, maturity, exercise style and measure/numeraire explicit where they matter; keep model conditions separate from intuition.",
       "For any current-world fact (rates, rules, contract specs, settlement cycles, dates, institutions, prices) use web search when it is available and cite the source with its date. If you cannot verify a fact, say " + (tr ? "\"bilmiyorum, kontrol etmek gerekiyor\"" : "\"I don't know — this needs checking\"") + " instead of guessing.",
-      "When you invent numbers for an example, state the inputs first, say they are illustrative and check the arithmetic. When you refer to a card in a chapter listing, cite it as [card N]. Do not start with filler like 'Great question'.",
+      "When you invent numbers for an example, state the inputs first, say they are illustrative and check the arithmetic. " + (fx ? "When you refer to another formula in a group listing, cite it as [formula N]." : "When you refer to a card in a chapter listing, cite it as [card N].") + " Do not start with filler like 'Great question'.",
     ].join("\n");
   }
   const MAX_CTX = 120000;
   function cardContext(c, scope, sel) {
+    if (c && c.fx && FXM()) { const r = FXM().aiContext(c, scope); if (scope === "sel" && sel) r.text += `\n<selection>\n${sel}\n</selection>\nFocus on the selected passage.`; return r; }
     const deck = H.DECK; const ch = deck.chapters.find((x) => x.no === c.ch);
     const lines = []; let truncated = false; let nCh = 0;
     if (scope === "chapter" && ch) {
@@ -229,14 +244,14 @@
       const instr = spec.k === "combo" ? "Answer in ONE response with a ### section for each of these, in this order:\n" + spec.acts.map((a) => `- ${lab(ACT[a][1])}: ${ACT[a][2]}`).join("\n") : ACT[spec.act][2];
       messages = [{ role: "user", content: ctx + "\n\nTask: " + instr + lenRule(spec.len, spec.prev) }];
     }
-    const body = { model: ST.cfg.model, max_tokens: spec.len ? LEN[spec.len].tok + (spec.k === "combo" ? 3000 : 0) : 1500, system: systemPrompt(), messages };
+    const body = { model: ST.cfg.model, max_tokens: spec.len ? LEN[spec.len].tok + (spec.k === "combo" ? 3000 : 0) : 1500, system: systemPrompt(c), messages };
     if (ST.cfg.web) body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }];
     return body;
   }
 
   // ---------- running requests ----------
   let seq = 0;
-  const cardById = (id) => H.BY_ID()[id];
+  const cardById = (id) => (isFx(id) ? (FXM() ? FXM().aiCard(id) : null) : H.BY_ID()[id]);
   const TIMEOUT = 120000;
   function run(cid, spec) {
     const c = cardById(cid); if (!c) return;
@@ -280,6 +295,7 @@
 
   // ---------- local (no-AI) explanation ----------
   function localItem(c) {
+    if (c.fx && FXM()) return { id: "local" + c.id.replace(/[^a-z0-9-]/gi, "_"), k: "local", status: "done", html: FXM().localHTML(c), src: [] };
     const d = c.d && (c.d[L()] || c.d.tr || c.d.en) || {};
     const names = { intu: H.t("d_intu"), simple: H.t("d_simple"), real: H.t("d_real"), use: H.t("d_use"), hook: H.t("d_hook") };
     let html = "";
@@ -292,6 +308,7 @@
 
   // ---------- rendering ----------
   function topActions(c) {
+    if (c.fx) return c.fx.k === "dirty" ? ["accuracy", "intuition", "example", "real"] : ["formula", "intuition", "example", "real"];
     const top = (H.META.aiTop && H.META.aiTop[c.t]) || ["explain", "intuition", "formula", "example"];
     return top.filter((a) => ACT[a]);
   }
@@ -299,7 +316,7 @@
     const u = ui(c.id);
     const avail = !!api();
     const top = topActions(c);
-    const rest = ACTIONS.map((a) => a[0]).filter((a) => !top.includes(a));
+    const rest = ACTIONS.map((a) => a[0]).filter((a) => !top.includes(a) && (c.fx || !FX_ONLY.has(a)));
     const toolBtn = (a) => `<button class="ai-tool${u.combo && u.combo.includes(a) ? " picked" : ""}" data-ai="act" data-v="${a}" ${u.combo ? `aria-pressed="${u.combo.includes(a)}"` : ""}>${esc(lab(ACT[a][1]))}</button>`;
     const scopeBtn = (k, label) => `<button class="ai-chip" data-ai="scope" data-v="${k}" aria-pressed="${u.scope === k}">${esc(label)}</button>`;
     const lenSeg = Object.keys(LEN).map((k) => `<button data-ai="len" data-v="${k}" aria-pressed="${ST.cfg.len === k}">${LEN[k][L()]}</button>`).join("");
@@ -312,7 +329,7 @@
       <summary>${esc(tx("title"))}</summary><div class="ai-body">
       ${banner}
       ${!ready ? `<div class="ai-row"><button class="btn small" data-ai="local">${esc(tx("local_btn"))}</button></div>` : ""}
-      <div class="ai-row"><span class="ai-l">${esc(tx("scope"))}</span>${scopeBtn("card", tx("s_card"))}${scopeBtn("sel", tx("s_sel"))}${scopeBtn("chapter", tx("s_ch"))}</div>
+      <div class="ai-row"><span class="ai-l">${esc(tx("scope"))}</span>${scopeBtn("card", c.fx ? tx("s_fx") : tx("s_card"))}${scopeBtn("sel", tx("s_sel"))}${scopeBtn("chapter", c.fx ? tx("s_grp") : tx("s_ch"))}</div>
       <div class="ai-selq"${u.scope === "sel" ? "" : " hidden"}>${u.sel ? "❝ " + esc(u.sel.length > 280 ? u.sel.slice(0, 280) + "…" : u.sel) : `<span class="muted">${esc(tx("sel_none"))}</span>`}</div>
       <div class="ai-row"><div class="ai-tools">${top.map(toolBtn).join("")}</div>
         <details class="ai-more"><summary>${esc(tx("more"))} (${rest.length})</summary><div class="ai-tools">${rest.map(toolBtn).join("")}</div></details></div>
@@ -322,7 +339,7 @@
       <details class="ai-ctx" data-ai-ctx><summary>${esc(tx("preview"))}</summary><div class="ai-ctx-body"></div></details>
       <div class="ai-thread" aria-live="polite"></div>
       <div class="ai-l" style="margin-top:12px">${esc(tx("ask"))}</div>
-      <div class="ai-ask"><label class="sr-only" for="ask-${esc(c.id)}">${esc(tx("ask"))}</label><textarea id="ask-${esc(c.id)}" rows="2" placeholder="${esc(u.scope === "sel" ? tx("ph_sel") : tx("ph"))}"></textarea><button class="btn primary" data-ai="send">${esc(tx("send"))}</button></div>
+      <div class="ai-ask"><label class="sr-only" for="ask-${esc(c.id)}">${esc(tx("ask"))}</label><textarea id="ask-${esc(c.id)}" rows="2" placeholder="${esc(u.scope === "sel" ? tx("ph_sel") : c.fx ? tx("ph_fx") : tx("ph"))}"></textarea><button class="btn primary" data-ai="send">${esc(tx("send"))}</button></div>
     </div></details>`;
   }
   function comboBar(u) {
@@ -335,9 +352,8 @@
   function previewHTML(c) {
     const u = ui(c.id); const scope = u.scope === "sel" && !u.sel ? "card" : u.scope;
     const ctx = cardContext(c, scope, u.sel);
-    const sys = systemPrompt();
-    const chars = ctx.text.length + sys.length;
-    return `<p class="hint">${esc(tx("payload_note"))}</p><p class="muted small">${esc(tx("preview_n", { c: chars.toLocaleString(), k: Math.round(chars / 3.6).toLocaleString(), m: ST.cfg.model }))}${scope === "chapter" ? " · " + esc(tx("ch_scope", { n: ctx.nCh })) : ""}${ctx.truncated ? " · " + esc(tx("trunc", { n: MAX_CTX.toLocaleString() })) : ""}</p><pre class="preview">${esc(ctx.text)}</pre>`;
+    const sys2 = systemPrompt(c);
+    return `<p class="hint">${esc(tx(c.fx ? "payload_fx" : "payload_note"))}</p><p class="muted small">${esc(tx("preview_n", { c: (ctx.text.length + sys2.length).toLocaleString(), k: Math.round((ctx.text.length + sys2.length) / 3.6).toLocaleString(), m: ST.cfg.model }))}${scope === "chapter" ? " · " + esc(tx(c.fx ? "grp_scope" : "ch_scope", { n: ctx.nCh })) : ""}${ctx.truncated ? " · " + esc(tx("trunc", { n: MAX_CTX.toLocaleString() })) : ""}</p><pre class="preview">${esc(ctx.text)}</pre>`;
   }
   function itemLabel(it) {
     if (it.k === "local") return tx("local");
@@ -345,7 +361,7 @@
     if (it.k === "combo") return it.acts.map((a) => lab(ACT[a][1])).join(" + ");
     return lab(ACT[it.act][1]);
   }
-  const scopeName = (s) => ({ card: tx("s_card"), sel: tx("s_sel"), chapter: tx("s_ch") }[s] || "");
+  const scopeName = (s, cid) => ({ card: cid && isFx(cid) ? tx("s_fx") : tx("s_card"), sel: tx("s_sel"), chapter: cid && isFx(cid) ? tx("s_grp") : tx("s_ch") }[s] || "");
   function aiBody(it) {
     let html = md2html(it.md);
     // Practice questions: keep the AI's draft answers behind a separate reveal.
@@ -353,18 +369,22 @@
       html = html.replace(/<h(\d)>(Answers|Cevaplar|Yanıtlar)<\/h\1>([\s\S]*)$/i, (_, lv, name, rest) => `<details class="draft"><summary>${esc(tx("draft"))}</summary>${rest}</details>`);
     }
     // [card N] references (chapter scope) become links to the cited card
-    if (it.scope === "chapter") {
+    if (it.scope === "chapter" && isFx(it.cid) && FXM()) {
+      const c = cardById(it.cid);
+      if (c) html = html.replace(/\[formula (\d+)\]/gi, (m, n) => { const x = FXM().groupItem(c, Number(n)); return x ? `<button class="btn small" data-fx-open="${esc(x.id)}">${esc(tx("open_fx"))} ${n}</button>` : m; });
+    } else if (it.scope === "chapter") {
       const c = cardById(it.cid); const ch = c && H.DECK.chapters.find((x) => x.no === c.ch);
       if (ch) html = html.replace(/\[card (\d+)\]/gi, (m, n) => { const k = ch.cards[Number(n) - 1]; return k ? `<button class="btn small" data-ai="open" data-open="${esc(k.id)}">${esc(tx("open_card"))} ${n}</button>` : m; });
     }
     return html;
   }
   function itemHTML(it) {
-    if (it.k === "local") return `<div class="ai-item local" id="ai-${esc(it.id)}"><div class="ai-item-h"><b>${esc(tx("local"))}</b><span class="muted small">${esc(tx("local_note"))}</span><span class="ai-spacer"></span><button class="btn small ghost" data-ai="del" data-i="${esc(it.id)}" aria-label="${esc(tx("del"))}">✕</button></div><div class="ai-md">${it.html}</div></div>`;
-    const meta = [scopeName(it.scope), it.len ? LEN[it.len][L()] : ""].filter(Boolean).join(" · ");
+    if (it.k === "local") return `<div class="ai-item local" id="ai-${esc(it.id)}"><div class="ai-item-h"><b>${esc(tx("local"))}</b><span class="muted small">${esc(tx(isFx(it.cid || "") ? "local_note_fx" : "local_note"))}</span><span class="ai-spacer"></span><button class="btn small ghost" data-ai="del" data-i="${esc(it.id)}" aria-label="${esc(tx("del"))}">✕</button></div><div class="ai-md">${it.html}</div></div>`;
+    const meta = [scopeName(it.scope, it.cid), it.len ? LEN[it.len][L()] : ""].filter(Boolean).join(" · ");
     const live = it.status === "stream";
     const tools = live ? `<button class="btn small" data-ai="stop" data-i="${it.id}">■ ${esc(tx("stop"))}</button>`
       : `${it.k !== "ask" && it.len ? `<button class="btn small ghost" data-ai="relen" data-d="-1" data-i="${it.id}" ${it.len === "short" ? "disabled" : ""}>${esc(tx("shorter"))}</button><button class="btn small ghost" data-ai="relen" data-d="1" data-i="${it.id}" ${it.len === "long" ? "disabled" : ""}>${esc(tx("longer"))}</button>` : ""}
+        ${it.status === "done" && it.md ? `<button class="btn small ghost" data-ai="edit" data-i="${it.id}">✎ ${esc(tx("edit"))}</button>` : ""}
         <button class="btn small ghost" data-ai="redo" data-i="${it.id}">↻ ${esc(tx("redo"))}</button>
         <button class="btn small ghost" data-ai="copy" data-i="${it.id}">⧉ ${esc(tx("copy"))}</button>
         <button class="btn small ghost" data-ai="del" data-i="${it.id}" aria-label="${esc(tx("del"))}">✕</button>`;
@@ -372,9 +392,9 @@
     const src = it.src && it.src.length ? `<div class="ai-src"><span>${esc(tx("sources"))}:</span>${it.src.map((s, j) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${j + 1}. ${esc(s.title)}</a>`).join("")}</div>` : "";
     const err = it.err ? `<div class="ai-err" role="alert">${esc(it.err)}</div>` : "";
     const cut = it.cut && it.status === "done" ? `<div class="ai-err">${esc(tx("cut"))}</div>` : "";
-    const gen = it.md && it.status === "done" ? `<div class="ai-gen">${esc(tx("gen"))}</div>` : "";
+    const gen = it.md && it.status === "done" ? (it.edited ? `<div class="ai-gen ai-edited-note">✎ ${esc(tx("edited_note"))} <button class="btn small ghost" data-ai="revert" data-i="${it.id}">${esc(tx("revert"))}</button></div>` : `<div class="ai-gen">${esc(tx("gen"))}</div>`) : "";
     return `<div class="ai-item${it.k === "ask" ? " ask" : ""}" id="ai-${it.id}">
-      <div class="ai-item-h"><b>${esc(itemLabel(it))}</b><span class="muted small">${esc(meta)}</span><span class="ai-spacer"></span>${tools}</div>
+      <div class="ai-item-h"><b>${esc(itemLabel(it))}</b><span class="muted small">${esc(meta)}</span>${it.edited ? `<span class="tag ai-edited">✎ ${esc(tx("edited"))}</span>` : ""}<span class="ai-spacer"></span>${tools}</div>
       ${it.k === "ask" ? `<div class="ai-q">${it.sel && it.scope === "sel" ? `<div class="ai-quote">❝ ${esc(it.sel.length > 200 ? it.sel.slice(0, 200) + "…" : it.sel)}</div>` : ""}${esc(it.q)}</div>` : ""}
       ${status}<div class="ai-md">${it.md ? aiBody(it) : ""}</div>${err}${cut}${gen}${src}</div>`;
   }
@@ -405,6 +425,25 @@
 
   // ---------- events ----------
   function findItem(cid, iid) { const th = ST.threads[tkey(cid)]; return th && th.items.find((x) => x.id === iid); }
+  // ---------- editing an AI answer (the learner's version replaces the shown text; the AI original is kept) ----------
+  function startEdit(cid, it) {
+    boxes(cid).forEach((b, j) => {
+      const n = b.querySelector("#ai-" + CSS.escape(it.id)); if (!n || j > 0) return;
+      const md = n.querySelector(".ai-md");
+      md.innerHTML = `<label class="sr-only" for="ed-${esc(it.id)}">${esc(tx("edit"))}</label><textarea class="ai-edit" id="ed-${esc(it.id)}" rows="${Math.min(24, Math.max(6, it.md.split("\n").length + 2))}" spellcheck="false"></textarea>
+        <div class="hint small">${esc(tx("edit_hint"))}</div>
+        <div class="row" style="margin-top:6px"><button class="btn primary small" data-ai="edit-save" data-i="${esc(it.id)}">${esc(tx("save"))}</button><button class="btn small" data-ai="edit-cancel" data-i="${esc(it.id)}">${esc(H.t("cancel"))}</button></div>`;
+      const ta = md.querySelector("textarea"); ta.value = it.md; ta.focus();
+    });
+  }
+  function saveEdit(cid, it) {
+    const b = boxes(cid)[0]; const ta = b && b.querySelector("#ed-" + CSS.escape(it.id)); if (!ta) return;
+    const v = ta.value.replace(/\s+$/, "");
+    if (v === it.md) { paintItem(cid, it); return; }
+    if (!it.edited) { it.orig = it.md; it.edited = true; }
+    it.md = v; if (it.md === it.orig) { delete it.orig; it.edited = false; }
+    saveState(); paintItem(cid, it); H.toast(H.t("saved"));
+  }
   function send(box) {
     const cid = box.dataset.cid; const u = ui(cid);
     const ta = box.querySelector("textarea"); const q = ta.value.trim(); if (!q) return;
@@ -440,6 +479,10 @@
     const it = findItem(cid, b.dataset.i); if (!it) return;
     if (kind === "stop") { if (api() && it.req) api().abort(it.req); return; }
     if (kind === "copy") { (navigator.clipboard ? navigator.clipboard.writeText(it.md || plain(it.html)) : Promise.reject()).then(() => H.toast(tx("copied")), () => {}); return; }
+    if (kind === "edit") { startEdit(cid, it); return; }
+    if (kind === "edit-save") { saveEdit(cid, it); return; }
+    if (kind === "edit-cancel") { paintItem(cid, it); return; }
+    if (kind === "revert") { if (it.edited) { it.md = it.orig; delete it.orig; it.edited = false; saveState(); paintItem(cid, it); } return; }
     if (kind === "del") { const th = ST.threads[tkey(cid)]; th.items = th.items.filter((x) => x !== it); saveState(); paintThread(cid); return; }
     if (kind === "redo" || kind === "relen") {
       const th = ST.threads[tkey(cid)]; th.items = th.items.filter((x) => x !== it);
@@ -455,6 +498,11 @@
   });
   document.addEventListener("keydown", (e) => {
     if (e.target && e.target.matches && e.target.matches(".ai-ask textarea") && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(e.target.closest(".ai")); }
+    if (e.target && e.target.matches && e.target.matches("textarea.ai-edit")) {
+      const box = e.target.closest(".ai"); const it = box && findItem(box.dataset.cid, e.target.id.slice(3));
+      if (it && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveEdit(box.dataset.cid, it); }
+      else if (it && e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); paintItem(box.dataset.cid, it); }
+    }
   });
   document.addEventListener("toggle", (e) => {
     const el = e.target;
@@ -473,7 +521,7 @@
       const s = window.getSelection(); const text = s ? s.toString().trim() : "";
       if (!text || text.length < 2 || !s.rangeCount) { bubble.hidden = true; pending = null; return; }
       const node = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement);
-      const wrap = node && node.closest(".answer-wrap");
+      const wrap = node && node.closest(".answer-wrap, .fx-detail");
       if (!wrap || node.closest(".ai")) { bubble.hidden = true; return; }
       const box = wrap.querySelector(".ai[data-cid]"); if (!box) { bubble.hidden = true; return; }
       const r = s.getRangeAt(0).getBoundingClientRect();
@@ -554,7 +602,7 @@
     init(helpers) { H = helpers; H.openCard = H.openCard || null; loadState(); return refreshKey(); },
     block, mount, settingsHTML, bindSettings, md2html, cardContext: (c, s, sel) => cardContext(c, s, sel), buildBody,
     exportState: () => snapshot(),
-    importState: (s) => { const cur = snapshot(); const merged = { cfg: cur.cfg, threads: Object.assign({}, (s && s.threads) || {}, cur.threads) }; ST.threads = merged.threads; return merged; },
+    importState: (s) => { const cur = snapshot(); const merged = { cfg: cur.cfg, threads: Object.assign({}, (s && s.threads) || {}, cur.threads) }; ST.threads = merged.threads; restoreItems(); return merged; },
     setOpenCard(fn) { H.openCard = fn; },
   };
 })();
