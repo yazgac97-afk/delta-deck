@@ -78,7 +78,7 @@
   }
   // inline text: escape, keep \( \) math for KaTeX, turn [[id]] into formula links
   function txt(s) {
-    return esc(s).replace(/\[\[([a-z0-9-]+)\]\]/g, (m, id) => (BY[id] ? `<button class="fx-link" data-fx-open="${id}">${esc(lo(BY[id].n))}</button>` : m));
+    return esc(s).replace(/\[\[([a-z0-9-]+)\]\]/g, (m, id) => (BY[id] ? `<a href="#" role="button" class="fx-link" data-fx-open="${id}">${esc(lo(BY[id].n))}</a>` : m));
   }
   const kindTag = (k) => `<span class="fx-kind ${k}" title="${esc(tx(k + "_l"))}">${esc(tx(k))}</span>`;
 
@@ -155,7 +155,7 @@
   function guideBox(key, label) {
     const g = FX.guides[key]; if (!g) return "";
     const s = st(); const open = s.openGuide && s.openGuide[key];
-    return `<details class="fx-guide" data-fx-guide="${key}" ${open ? "open" : ""}><summary><span class="fx-guide-ic" aria-hidden="true">◆</span>${esc(label)}</summary><div class="fx-guide-b">${lo(g).split("\n").map((p) => `<p>${txt(p)}</p>`).join("")}</div></details>`;
+    return `<details class="fx-guide" data-fx-guide="${key}" ${open ? "open" : ""}><summary><span class="fx-guide-ic" aria-hidden="true">◆</span>${esc(label)}</summary><div class="fx-guide-b">${lo(g).split("\n").map((p) => `<p>${txt(p).replace(/\*\*(.+?)\*\*/g, "<b>$1</b>")}</p>`).join("")}</div></details>`;
   }
   function groups(items) {
     const s = st(); let html = "";

@@ -68,7 +68,8 @@ function main() {
   const files = fs.readdirSync(SRC).filter((f) => f.endsWith(".fx") && !f.startsWith("_")).sort();
   const items = [];
   files.forEach((f) => items.push(...parseItems(path.join(SRC, f))));
-  const guides = parseGuides(path.join(SRC, "_guides.fx"));
+  const guides = {};
+  fs.readdirSync(SRC).filter((f) => /^_guides.*\.fx$/.test(f)).sort().forEach((f) => { const g = parseGuides(path.join(SRC, f)); Object.keys(g).forEach((k) => { if (guides[k]) throw new Error(`${f}: duplicate guide ${k}`); guides[k] = g[k]; }); });
   const errs = [];
   // overlays: tools/fx_src/deep/*.fx with "@@ id" blocks; each field given replaces the entry's field (deeper text)
   const DEEP = path.join(SRC, "deep");
