@@ -1,0 +1,190 @@
+/* Delta Deck — Dirty Formulas quiz.
+   A separate practice mode built from the formula catalog. It never touches card progress or due dates:
+   its own per-formula statistics live in the UI state (UI.fx.quiz). Depends on DDFormulas (passes API to view). */
+(function () {
+  "use strict";
+  const S = {
+    en: {
+      tab: "Quiz", h: "Formula quiz", sub: "Questions are generated from the catalog. Formulas you miss come back more often. Your card progress is not touched.",
+      types: "Question types", t_use: "What is it for?", t_which: "Which formula?", t_break: "When does it break?", t_kind: "Dirty or exact?", t_num: "Compute it",
+      count: "Questions", scope: "Scope", start: "Start", again: "New round", retry: "Retry the ones I missed", next: "Next", finish: "See results",
+      q_use: "What is this formula for?", q_which: "Which formula does this?", q_break: "When does this formula mislead you?", q_kind: "Is this a dirty approximation or an exact calculation formula?", q_num: "Compute: {out}",
+      inputs: "Inputs", correct: "Correct", wrong: "Not quite — the answer is highlighted.", open: "Open formula", score: "{ok} / {n} correct", missed: "Missed", none_missed: "Clean round — nothing missed.",
+      stats: "Your record", seen: "{n} formulas practised · {acc}% correct overall", weak: "Weakest", reset: "Reset quiz stats", reset_q: "Reset quiz statistics? Card progress is not affected.", empty: "No formulas match this scope for the chosen question types.",
+      key_hint: "Keys: 1–4 answer · Enter next", progress: "Question {i} of {n}", dirty: "≈ Dirty approximation", exact: "= Exact calculation formula", all: "All",
+    },
+    tr: {
+      tab: "Quiz", h: "Formül quizi", sub: "Sorular katalogdan üretilir. Kaçırdığın formüller daha sık gelir. Kart ilerlemene dokunulmaz.",
+      types: "Soru tipleri", t_use: "Ne işe yarar?", t_which: "Hangi formül?", t_break: "Ne zaman bozulur?", t_kind: "Kirli mi tam mı?", t_num: "Hesapla",
+      count: "Soru sayısı", scope: "Kapsam", start: "Başla", again: "Yeni tur", retry: "Kaçırdıklarımı tekrar sor", next: "Sonraki", finish: "Sonuçları gör",
+      q_use: "Bu formül ne işe yarar?", q_which: "Bunu hangi formül yapar?", q_break: "Bu formül seni ne zaman yanıltır?", q_kind: "Bu bir kirli yaklaşım mı, tam hesaplama formülü mü?", q_num: "Hesapla: {out}",
+      inputs: "Girdiler", correct: "Doğru", wrong: "Olmadı — doğru cevap işaretli.", open: "Formülü aç", score: "{n} sorudan {ok} doğru", missed: "Kaçırılanlar", none_missed: "Temiz tur — hiçbirini kaçırmadın.",
+      stats: "Kaydın", seen: "{n} formül çalışıldı · genel %{acc} doğru", weak: "En zayıflar", reset: "Quiz istatistiklerini sıfırla", reset_q: "Quiz istatistikleri sıfırlansın mı? Kart ilerlemen etkilenmez.", empty: "Seçilen soru tipleri için bu kapsamda formül yok.",
+      key_hint: "Tuşlar: 1–4 cevap · Enter sonraki", progress: "Soru {i} / {n}", dirty: "≈ Kirli yaklaşım", exact: "= Tam hesaplama formülü", all: "Tümü",
+    },
+  };
+  let A = null; // API from fx.js
+  let RUN = null; // current round {qs, i, answers}
+  const L = () => A.H().L();
+  const tx = (k, v) => { let s = (S[L()] && S[L()][k]) || S.en[k] || k; if (v) Object.keys(v).forEach((x) => (s = s.split("{" + x + "}").join(v[x]))); return s; };
+  const TYPES = ["use", "which", "break", "kind", "num"];
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  const qs = () => { const s = A.st(); s.quiz = s.quiz || {}; s.quiz.stats = s.quiz.stats || {}; s.quiz.cfg = Object.assign({ n: 10, types: ["use", "which", "break", "kind", "num"], asset: "", book: "" }, s.quiz.cfg || {}); return s.quiz; };
+  const inBook = (it, b) => !b || it.b === b || (it.also || []).some((a) => a.b === b);
+
+  function pool(cfg) { return A.FX.items.filter((it) => (!cfg.asset || it.a === cfg.asset) && inBook(it, cfg.book)); }
+  function canAsk(it, t) {
+    if (t === "break") return !!(it.x && A.lo(it.x));
+    if (t === "num") return !!numQ(it, true);
+    return true;
+  }
+  function pickDistractors(it, field, n) {
+    const same = A.FX.items.filter((x) => x.id !== it.id && x.a === it.a && x[field] && (field !== "f" || x.f !== it.f));
+    const other = A.FX.items.filter((x) => x.id !== it.id && x.a !== it.a && x[field]);
+    const seen = new Set([field === "f" ? it.f : A.lo(it[field])]); const out = [];
+    shuffle(same).concat(shuffle(other)).forEach((x) => { const k = field === "f" ? x.f : A.lo(x[field]); if (out.length < n && !seen.has(k)) { seen.add(k); out.push(x); } });
+    return out;
+  }
+  // numeric question: perturb the inputs a little, ask for the main (last) output
+  function numQ(it, probe) {
+    const C = window.FXCalc; if (!it.calc || !C) return null;
+    let sp; try { sp = C.parseSpec(it.calc); } catch (e) { return null; }
+    const round = (v) => { if (v === 0) return 0; const m = Math.pow(10, Math.floor(Math.log10(Math.abs(v))) - 1); return Math.round(v / m) * m; };
+    for (let tries = 0; tries < (probe ? 1 : 6); tries++) {
+      const vals = {};
+      sp.inputs.forEach((i) => { vals[i.id] = probe || Number.isInteger(i.def) && Math.abs(i.def) < 4 ? i.def : round(i.def * (0.75 + Math.random() * 0.5)); });
+      let outs; try { outs = C.run(sp, vals); } catch (e) { continue; }
+      const k = outs.length - 1; const v = outs[k] && outs[k].value;
+      if (!isFinite(v) || Math.abs(v) < 1e-12) continue;
+      const opts = [v, v * 1.25, v * 0.8, v * 2, v * 0.5, -v].filter((x, j, a) => a.findIndex((y) => Math.abs(y - x) < 1e-9 * Math.max(1, Math.abs(x))) === j);
+      const pick = [opts[0]].concat(shuffle(opts.slice(1)).slice(0, 3));
+      return { sp, vals, out: outs[k], v, opts: shuffle(pick) };
+    }
+    return null;
+  }
+  function weightOf(id) { const st = qs().stats[id]; if (!st || !st.n) return 3; const acc = st.ok / st.n; return 1 + 4 * (1 - acc); }
+  function build(cfg, only) {
+    const types = cfg.types.length ? cfg.types : TYPES;
+    let cand = only ? A.FX.items.filter((it) => only.includes(it.id)) : pool(cfg);
+    const qsOut = [];
+    const n = only ? only.length : cfg.n;
+    const bag = cand.slice();
+    for (let guard = 0; qsOut.length < n && guard < n * 20 && bag.length; guard++) {
+      // weighted draw without replacement
+      const tot = bag.reduce((a, it) => a + weightOf(it.id), 0); let r = Math.random() * tot; let idx = 0;
+      for (; idx < bag.length - 1; idx++) { r -= weightOf(bag[idx].id); if (r <= 0) break; }
+      const it = bag[idx];
+      const ts = shuffle(types.filter((t) => canAsk(it, t)));
+      bag.splice(idx, 1);
+      if (!ts.length) continue;
+      const q = makeQ(it, ts[0]); if (q) qsOut.push(q);
+    }
+    return qsOut;
+  }
+  function makeQ(it, t) {
+    if (t === "kind") return { it, t, opts: [{ k: "dirty", label: tx("dirty") }, { k: "exact", label: tx("exact") }], ans: it.k === "dirty" ? 0 : 1 };
+    if (t === "num") { const nq = numQ(it); if (!nq) return null; return { it, t, nq, opts: nq.opts.map((v) => ({ v })), ans: nq.opts.indexOf(nq.v) }; }
+    const field = t === "use" ? "u" : t === "break" ? "x" : "f";
+    const ds = pickDistractors(it, field, 3); if (ds.length < 2) return null;
+    const all = shuffle([it].concat(ds));
+    return { it, t, opts: all.map((x) => ({ id: x.id })), ans: all.indexOf(it) };
+  }
+
+  // ---------- rendering ----------
+  function view(body, api) {
+    A = api;
+    if (RUN && RUN.i < RUN.qs.length) return question(body);
+    if (RUN && RUN.done) return results(body);
+    setup(body);
+  }
+  function setup(body) {
+    const q = qs(), cfg = q.cfg, H = A.H();
+    const ids = Object.keys(q.stats).filter((id) => A.BY[id]);
+    const tot = ids.reduce((a, id) => a + q.stats[id].n, 0), ok = ids.reduce((a, id) => a + q.stats[id].ok, 0);
+    const weak = ids.filter((id) => q.stats[id].n >= 2).sort((a, b) => q.stats[a].ok / q.stats[a].n - q.stats[b].ok / q.stats[b].n).slice(0, 6);
+    body.innerHTML = `<div class="fx-quiz"><h2>${A.esc(tx("h"))}</h2><p class="muted small">${A.esc(tx("sub"))}</p>
+      <div class="fx-row">
+        <label class="fx-f"><span class="lbl">${A.esc(tx("scope"))}</span><select id="qzAsset"><option value="">${A.esc(tx("all"))}</option>${A.ASSETS.map((a) => `<option value="${a}" ${cfg.asset === a ? "selected" : ""}>${A.esc(A.lo(A.FX.assets[a]))}</option>`).join("")}</select></label>
+        <label class="fx-f"><span class="lbl">&nbsp;</span><select id="qzBook"><option value="">${A.esc(tx("all"))}</option>${H.BOOKS().map((b) => `<option value="${b.code}" ${cfg.book === b.code ? "selected" : ""}>${A.esc(A.bookShort(b.code))}</option>`).join("")}</select></label>
+        <label class="fx-f fx-f-n"><span class="lbl">${A.esc(tx("count"))}</span><select id="qzN">${[5, 10, 20, 30].map((n) => `<option ${cfg.n === n ? "selected" : ""}>${n}</option>`).join("")}</select></label>
+      </div>
+      <div class="lbl" style="margin-top:12px">${A.esc(tx("types"))}</div>
+      <div class="fx-chips">${TYPES.map((t) => `<button class="chip" data-qt="${t}" aria-pressed="${cfg.types.includes(t)}">${A.esc(tx("t_" + t))}</button>`).join("")}</div>
+      <p style="margin-top:16px"><button class="btn primary" id="qzStart">${A.esc(tx("start"))}</button></p>
+      ${tot ? `<section class="fx-d-sec"><h3>${A.esc(tx("stats"))}</h3><p>${A.esc(tx("seen", { n: ids.length, acc: Math.round(100 * ok / tot) }))}</p>
+        ${weak.length ? `<div class="lbl">${A.esc(tx("weak"))}</div><div class="fx-rel">${weak.map((id) => `<button class="chip" data-fx-open="${id}">${A.esc(A.lo(A.BY[id].n))} <span class="muted">${q.stats[id].ok}/${q.stats[id].n}</span></button>`).join("")}</div>` : ""}
+        <p><button class="btn small ghost" id="qzReset">${A.esc(tx("reset"))}</button></p></section>` : ""}</div>`;
+    const save = () => H.saveUI();
+    body.querySelector("#qzAsset").onchange = (e) => { cfg.asset = e.target.value; save(); };
+    body.querySelector("#qzBook").onchange = (e) => { cfg.book = e.target.value; save(); };
+    body.querySelector("#qzN").onchange = (e) => { cfg.n = Number(e.target.value); save(); };
+    body.querySelectorAll("[data-qt]").forEach((b) => (b.onclick = () => { const t = b.dataset.qt; cfg.types = cfg.types.includes(t) ? cfg.types.filter((x) => x !== t) : cfg.types.concat(t); if (!cfg.types.length) cfg.types = [t]; b.setAttribute("aria-pressed", cfg.types.includes(t)); save(); body.querySelectorAll("[data-qt]").forEach((x) => x.setAttribute("aria-pressed", cfg.types.includes(x.dataset.qt))); }));
+    body.querySelector("#qzStart").onclick = () => start(body);
+    const rs = body.querySelector("#qzReset"); if (rs) rs.onclick = () => { if (window.confirm(tx("reset_q"))) { q.stats = {}; save(); setup(body); } };
+  }
+  function start(body, only) {
+    const list = build(qs().cfg, only);
+    if (!list.length) { body.querySelector("#qzStart") && A.H().toast(tx("empty"), true); return; }
+    RUN = { qs: list, i: 0, answers: [] };
+    question(body);
+  }
+  function optHTML(q, o, k) {
+    const key = `<span class="qz-k">${k + 1}</span>`;
+    if (q.t === "kind") return key + A.esc(o.label);
+    if (q.t === "num") return key + `<b>${A.esc(window.FXCalc.fmt(o.v, L()))}</b>`;
+    const x = A.BY[o.id];
+    if (q.t === "which") return key + `<span class="qz-f">\\(\\displaystyle ${A.esc(x.f)}\\)</span>`;
+    return key + A.txt(A.lo(q.t === "use" ? x.u : x.x));
+  }
+  function question(body) {
+    const q = RUN.qs[RUN.i]; const it = q.it; const answered = RUN.answers[RUN.i];
+    let stem = "";
+    if (q.t === "which") stem = `<p class="qz-stem">${A.txt(A.lo(it.u))}</p><p class="muted small">${A.esc(A.lo(A.FX.assets[it.a]))} · ${A.esc(A.lo(A.FX.purposes[it.p]))}</p>`;
+    else if (q.t === "num") stem = `<p class="qz-stem"><b>${A.esc(A.lo(it.n))}</b></p><div class="fx-formula sm">\\[${A.esc(it.f)}\\]</div><div class="lbl" style="margin-top:8px">${A.esc(tx("inputs"))}</div><div class="qz-inputs">${q.nq.sp.inputs.map((i) => `<span><span class="muted">${A.esc(i[L()] || i.en)}</span> <b>${A.esc(window.FXCalc.fmt(q.nq.vals[i.id], L()))}</b></span>`).join("")}</div>`;
+    else stem = `<p class="qz-stem"><b>${A.esc(A.lo(it.n))}</b></p><div class="fx-formula sm">\\[${A.esc(it.f)}\\]</div>`;
+    const qtext = q.t === "num" ? tx("q_num", { out: q.nq.out[L()] || q.nq.out.en }) : tx("q_" + q.t);
+    body.innerHTML = `<div class="fx-quiz"><div class="qz-top"><span class="muted small">${A.esc(tx("progress", { i: RUN.i + 1, n: RUN.qs.length }))} · ${A.esc(tx("t_" + q.t))}</span><span class="muted small">${A.esc(tx("key_hint"))}</span></div>
+      <div class="qz-bar"><i style="width:${(100 * RUN.i) / RUN.qs.length}%"></i></div>
+      <h3 class="qz-q">${A.esc(qtext)}</h3>${stem}
+      <div class="qz-opts ${q.t === "which" ? "wide" : ""}">${q.opts.map((o, k) => `<button class="qz-opt${answered !== undefined ? (k === q.ans ? " ok" : k === answered ? " bad" : " dim") : ""}" data-qa="${k}" ${answered !== undefined ? "disabled" : ""}>${optHTML(q, o, k)}</button>`).join("")}</div>
+      <div class="qz-fb"></div></div>`;
+    A.H().math(body);
+    if (answered !== undefined) feedback(body, q, answered);
+    body.querySelectorAll("[data-qa]").forEach((b) => (b.onclick = () => answer(body, Number(b.dataset.qa))));
+  }
+  function answer(body, k) {
+    if (RUN.answers[RUN.i] !== undefined) return;
+    const q = RUN.qs[RUN.i]; RUN.answers[RUN.i] = k;
+    const st = qs().stats; const r = (st[q.it.id] = st[q.it.id] || { n: 0, ok: 0 }); r.n++; if (k === q.ans) r.ok++; r.at = Date.now();
+    A.H().saveUI();
+    question(body);
+  }
+  function feedback(body, q, k) {
+    const it = q.it; const ok = k === q.ans;
+    const extra = q.t === "break" || q.t === "kind" ? (it.x ? A.lo(it.x) : A.lo(it.i)) : A.lo(it.i);
+    body.querySelector(".qz-fb").innerHTML = `<div class="banner qz-res ${ok ? "ok" : "bad"}"><b>${A.esc(ok ? tx("correct") : tx("wrong"))}</b></div>
+      <div class="fx-d-sec"><p><b>${A.esc(A.lo(it.n))}</b> — ${A.txt(A.lo(it.u))}</p>${q.t !== "num" ? `<div class="fx-formula sm">\\[${A.esc(it.f)}\\]</div>` : ""}<p>${A.txt(extra)}</p>
+      <div class="row"><button class="btn small ghost" data-fx-open="${it.id}">${A.esc(tx("open"))}</button></div></div>
+      <p><button class="btn primary" id="qzNext">${A.esc(RUN.i + 1 < RUN.qs.length ? tx("next") : tx("finish"))}</button></p>`;
+    A.H().math(body.querySelector(".qz-fb"));
+    const nx = body.querySelector("#qzNext"); nx.onclick = () => { RUN.i++; if (RUN.i >= RUN.qs.length) { RUN.done = true; results(body); } else question(body); }; nx.focus({ preventScroll: true });
+  }
+  function results(body) {
+    const n = RUN.qs.length, okN = RUN.qs.filter((q, i) => RUN.answers[i] === q.ans).length;
+    const miss = RUN.qs.filter((q, i) => RUN.answers[i] !== q.ans).map((q) => q.it.id).filter((v, i, a) => a.indexOf(v) === i);
+    body.innerHTML = `<div class="fx-quiz"><h2>${A.esc(tx("score", { ok: okN, n }))}</h2><div class="qz-bar big"><i style="width:${(100 * okN) / n}%"></i></div>
+      <h3>${A.esc(tx("missed"))}</h3>${miss.length ? `<div class="fx-rel">${miss.map((id) => `<button class="chip" data-fx-open="${id}">${A.esc(A.lo(A.BY[id].n))}</button>`).join("")}</div>` : `<p class="muted">${A.esc(tx("none_missed"))}</p>`}
+      <p class="row" style="margin-top:16px">${miss.length ? `<button class="btn primary" id="qzRetry">${A.esc(tx("retry"))}</button>` : ""}<button class="btn" id="qzAgain">${A.esc(tx("again"))}</button></p></div>`;
+    const rt = body.querySelector("#qzRetry"); if (rt) rt.onclick = () => start(body, miss);
+    body.querySelector("#qzAgain").onclick = () => { RUN = null; setup(body); };
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!A || !RUN || RUN.done || A.H().route() !== "formulas" || A.st().tab !== "quiz" || A.st().open) return;
+    const t = e.target; if (t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.tagName === "SELECT" || t.isContentEditable)) return;
+    const body = document.querySelector(".fx-body"); if (!body) return;
+    const q = RUN.qs[RUN.i]; if (!q) return;
+    if (/^[1-4]$/.test(e.key) && RUN.answers[RUN.i] === undefined && Number(e.key) <= q.opts.length) { e.preventDefault(); answer(body, Number(e.key) - 1); }
+    else if (e.key === "Enter" && RUN.answers[RUN.i] !== undefined) { const nx = body.querySelector("#qzNext"); if (nx && document.activeElement !== nx) { e.preventDefault(); nx.click(); } }
+  });
+  window.DDFxQuiz = { label: (lang) => (S[lang] || S.en).tab, view, _build: (cfg, only) => build(Object.assign({ n: 10, types: TYPES, asset: "", book: "" }, cfg), only) };
+})();

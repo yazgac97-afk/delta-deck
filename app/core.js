@@ -178,6 +178,7 @@
       out.books[code] = { cards: S.cards, log: S.log, days: S.days, settings: S.settings, learnPos: S.learnPos, readPos: S.readPos || {}, orphans: S.orphans || undefined };
     });
     if (extra && extra.ai) out.ai = { cfg: extra.ai.cfg, threads: extra.ai.threads }; // never the API key
+    if (extra && extra.fx && (Object.keys(extra.fx.fav || {}).length || Object.keys(extra.fx.notes || {}).length)) out.fx = { fav: extra.fx.fav || {}, notes: extra.fx.notes || {} }; // Dirty Formulas: favourites and personal notes
     return out;
   }
   // known: {code: Set(cardIds)}. Returns {books:{code:{...}}, legacy, note} or throws Error.
@@ -186,7 +187,7 @@
     if (obj.format === BACKUP_FORMAT) {
       if (typeof obj.version !== "number" || obj.version > BACKUP_VERSION) throw new Error("unsupported backup version " + obj.version);
       if (!obj.books || typeof obj.books !== "object") throw new Error("no books in backup");
-      return { books: obj.books, global: obj.global || {}, ai: obj.ai || null, legacy: false };
+      return { books: obj.books, global: obj.global || {}, ai: obj.ai || null, fx: obj.fx && typeof obj.fx === "object" ? obj.fx : null, legacy: false };
     }
     // 1.0.0 export = one book's raw state {settings, cards, log, days, learnPos}
     if (obj.cards && obj.settings && typeof obj.cards === "object") {
@@ -194,7 +195,7 @@
       let best = currentBook, bestN = -1;
       Object.keys(known).forEach((code) => { const n = ids.filter((i) => known[code].has(i)).length; if (n > bestN) { best = code; bestN = n; } });
       if (!ids.length) best = currentBook;
-      return { books: { [best]: obj }, global: {}, ai: null, legacy: true };
+      return { books: { [best]: obj }, global: {}, ai: null, fx: null, legacy: true };
     }
     throw new Error("unrecognized file (not a Delta Deck backup)");
   }
@@ -235,5 +236,13 @@
     return { report, result };
   }
 
-  return { indexDeck, defaultBookState, normalizeBookState, summary, streak, nextCard, applyGrade, applyUndo, cardStatus, inScopeFn, makeBackup, parseBackup, planImport, validState, eventKey, BACKUP_FORMAT, BACKUP_VERSION };
+  // Dirty Formulas user data: favourites are a union; for a note on the same formula the more recent edit wins
+  function mergeFxUser(cur, inc, validId) {
+    const ok = (id) => !validId || validId(id);
+    const out = { fav: Object.assign({}, (cur && cur.fav) || {}), notes: Object.assign({}, (cur && cur.notes) || {}) };
+    Object.entries((inc && inc.fav) || {}).forEach(([id, ts]) => { if (ok(id) && !out.fav[id]) out.fav[id] = Number(ts) || 1; });
+    Object.entries((inc && inc.notes) || {}).forEach(([id, n]) => { if (!ok(id) || !n || typeof n.md !== "string") return; const c = out.notes[id]; if (!c || (Number(n.at) || 0) > (Number(c.at) || 0)) out.notes[id] = { md: n.md, at: Number(n.at) || 0 }; });
+    return out;
+  }
+  return { mergeFxUser, indexDeck, defaultBookState, normalizeBookState, summary, streak, nextCard, applyGrade, applyUndo, cardStatus, inScopeFn, makeBackup, parseBackup, planImport, validState, eventKey, BACKUP_FORMAT, BACKUP_VERSION };
 });

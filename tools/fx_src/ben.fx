@@ -23,6 +23,7 @@ r.tr: Örnek (temsili): bir endeks günde yaklaşık %1,5 oynuyor. \(16 \times \
 x: Assumes independent returns. With autocorrelation daily and weekly vol differ: in the book's 100% autocorrelation example 1% a day gives 15.9% daily-based vol but 36% weekly-based vol. Holidays and trading-hour gaps also distort it.
 x.tr: Getirilerin bağımsız olduğunu varsayar. Otokorelasyon varsa günlük ve haftalık vol ayrışır: kitabın %100 otokorelasyon örneğinde günde %1, günlük veriden %15,9 ama haftalık veriden %36 vol verir. Tatiller ve seans boşlukları da bozar.
 calc: d=1 "Typical daily move %|Tipik günlük hareket %" => "Annual vol, rule of 16 (%)|Yıllık vol, 16 kuralı (%)" = 16*d ; "Annual vol, exact √252 (%)|Yıllık vol, tam √252 (%)" = d*sqrt(252)
+cmp: d ;; 0.2 ;; 5 ;; 1 ;; 2 ;; √252 = 15.87, so the rule of 16 overstates vol by a constant 0.8% | √252 = 15,87; 16 kuralı vol'ü sabit %0,8 fazla gösterir
 
 @ ben-atm04 | ben | 2 | 41–44 | ben-02-004 | vol | price | dirty
 n: ATM option ≈ 0.4 × σ × √T
@@ -47,6 +48,7 @@ r.tr: Örnek (temsili): bir endekste 1 aylık ATM straddle'ı spotun %4,6'sına 
 x: Assumes rates and dividends near zero (true ATM-forward). Breaks for long maturities or high vol where \(\sigma\sqrt{T}\) is large (the normal curve is no longer flat over the range), and the 50%-delta OTM shortcut only works for strikes close to spot.
 x.tr: Faiz ve temettünün sıfıra yakın olduğunu (gerçek ATM-forward) varsayar. Uzun vade veya yüksek vol'de \(\sigma\sqrt{T}\) büyür, normal eğri o aralıkta düz kalmaz ve yaklaşım bozulur; %50 delta OTM kısayolu yalnızca spota yakın strike'larda çalışır.
 calc: S=3000 "Spot|Spot"; v=20 "Implied vol %|Implied vol %"; T=1 "Years to expiry|Vadeye yıl" => "ATM ≈ (% of spot)|ATM ≈ (spotun %'si)" = 0.4*v*sqrt(T) ; "ATM ≈ (points)|ATM ≈ (puan)" = 0.4*v/100*sqrt(T)*S ; "Exact BS, r=q=0 (points)|Tam BS, r=q=0 (puan)" = S*(N(v/100*sqrt(T)/2)-N(-v/100*sqrt(T)/2)) ; "Straddle ≈ (points)|Straddle ≈ (puan)" = 0.8*v/100*sqrt(T)*S
+cmp: v ;; 5 ;; 150 ;; 2 ;; 3 ;; Exact = Black-Scholes ATM call with r = q = 0 | Tam = r = q = 0 ile Black-Scholes ATM call
 also: sot | 5 | 66–67 | sot-05-004
 
 @ ben-hedgedpnl | ben | 2 | 45–48 | ben-02-006,ben-02-007 | vol | pnl | exact
@@ -347,7 +349,8 @@ r: Illustrative: index 3M vol 22%, weighted member variance average equivalent t
 r.tr: Örnek (temsili): endeks 3A vol %22, ağırlıklı bileşen varyans ortalaması %30'a denk → \(\rho \approx \%54\). Gerçekleşen korelasyon %40 ise formülün işaret ettiği işlem endeks vol'ü satıp tek hisse vol'ü almaktır (dispersiyon).
 x: The book's conditions: correlation above ~15%, about 20+ members, sensible weights and vols. Assumes all pairwise correlations are equal.
 x.tr: Kitabın koşulları: korelasyon ~%15'in üzerinde, yaklaşık 20+ bileşen, makul ağırlık ve vol'ler. Tüm ikili korelasyonların eşit olduğunu varsayar.
-calc: I=20 "Index vol %|Endeks vol %"; A=25 "Avg member vol % (variance-weighted)|Ortalama bileşen vol % (varyans ağırlıklı)" => "Implied correlation ≈ %|Implied korelasyon ≈ %" = 100*I^2/A^2
+calc: I=20 "Index vol %|Endeks vol %"; A=25 "Avg member vol % (variance-weighted)|Ortalama bileşen vol % (varyans ağırlıklı)"; n=50 "Number of members (equal weight, equal vol)|Bileşen sayısı (eşit ağırlık, eşit vol)" => "Implied correlation ≈ %|Implied korelasyon ≈ %" = 100*I^2/A^2 ; "Exact, n equal members %|Tam, n eşit bileşen %" = 100*(I^2-A^2/n)/(A^2*(1-1/n))
+cmp: I ;; 5 ;; 25 ;; 1 ;; 2 ;; Exact for n equally weighted members with the same vol; the shortcut ignores the diagonal terms | n eşit ağırlıklı ve aynı vol'lü bileşen için tam; kısayol köşegen terimleri ihmal eder
 also: sot | 8 | 141–142 | sot-08-007
 
 @ ben-corrswap | ben | 6 | 168–171 | ben-06-011,ben-06-012 | multi | rv | dirty
@@ -478,7 +481,8 @@ r: Illustrative: a client says "it moves about 1% a day". Your answer: that is r
 r.tr: Örnek (temsili): müşteri "günde %1 kadar oynuyor" diyor. Cevabın: bu kabaca %20 vol, %16 değil — 16 kuralı ortalama harekete değil standart sapmaya uygulanır.
 x: Exact only for normal returns; fat tails make the ratio lower than 0.8.
 x.tr: Yalnızca normal getirilerde tam; kalın kuyruklar oranı 0,8'in altına çeker.
-calc: m=1 "Average absolute daily move %|Ortalama mutlak günlük hareket %" => "Daily vol %|Günlük vol %" d = m*sqrt(pi/2) ; "Annual vol %|Yıllık vol %" = d*sqrt(252)
+calc: m=1 "Average absolute daily move %|Ortalama mutlak günlük hareket %" => "Daily vol %|Günlük vol %" d = m*sqrt(pi/2) ; "Annual vol %|Yıllık vol %" = d*sqrt(252) ; "Annual vol, 1.25 shortcut %|Yıllık vol, 1,25 kısayolu %" = 1.25*m*sqrt(252)
+cmp: m ;; 0.2 ;; 5 ;; 3 ;; 2 ;; Exact = √(π/2) ≈ 1.2533 for normally distributed returns | Tam = normal dağılan getiriler için √(π/2) ≈ 1,2533
 
 @ ben-ccvol | ben | 8 | 232–244 | ben-08-002,ben-08-009 | vol | volest | exact
 n: Close-to-close historical volatility

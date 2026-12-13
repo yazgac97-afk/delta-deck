@@ -960,7 +960,8 @@
   async function exportBackup(codes) {
     const books = {}; codes.forEach((c) => (books[c] = bookState(c)));
     const aiState = AI && AI.exportState ? AI.exportState() : null;
-    const obj = C.makeBackup(books, G, aiState ? { ai: aiState } : null, P.appVersion(), now());
+    const fxUser = FXM && FXM.exportUser ? FXM.exportUser() : null;
+    const obj = C.makeBackup(books, G, aiState || fxUser ? { ai: aiState, fx: fxUser } : null, P.appVersion(), now());
     const name = `delta-deck-backup-${codes.length === 1 ? codes[0] + "-" : ""}${SRS.dayKey(now())}.json`;
     try { const r = await P.saveFile(name, JSON.stringify(obj, null, 1)); if (r && r.ok !== false) toast(t("exp_done") + (r.where ? ": " + r.where : "")); }
     catch (e) { toast(t("save_err") + " " + e.message, true); }
@@ -982,6 +983,7 @@
           e.target.classList.add("pending"); e.target.disabled = true;
           const put = {}; Object.entries(plan.result).forEach(([code, st]) => (put["book:" + code] = st));
           if (parsed.ai && AI && AI.importState) put.ai = AI.importState(parsed.ai);
+          if (parsed.fx && FXM && FXM.importUser) put.fxuser = FXM.importUser(parsed.fx);
           try {
             await Store.putMany(put); // one transaction: all books or none
             Object.entries(plan.result).forEach(([code, st]) => (STATES[code] = st));
@@ -1073,7 +1075,7 @@
   // test hooks (no effect in normal use)
   window.__dd = { state: () => S, book: () => BOOK.code, route: () => route, go, switchBook, undoDepth: () => undoStack.length, persist: () => persist(BOOK.code) };
 
-  if (FXM) FXM.init({ L, UI: () => UI, saveUI, route: () => route, go, rerender: (o) => render(Object.assign({ keepScroll: true, keepFocus: true, noScroll: true }, o || {})), math, toast, BOOKS: () => BOOKS, BOOK: () => BOOK, AI: () => AI, openCard: openCardFromFormula });
+  if (FXM) FXM.init({ L, UI: () => UI, saveUI, route: () => route, go, rerender: (o) => render(Object.assign({ keepScroll: true, keepFocus: true, noScroll: true }, o || {})), math, toast, BOOKS: () => BOOKS, BOOK: () => BOOK, AI: () => AI, openCard: openCardFromFormula, storeGet: Store.get, storePut: Store.put, platform: P.kind, saveFile: P.saveFile, esc });
   const aiReady = AI ? AI.init({ L, t, loc, DATA: BOOK.data, bookByCode: (code) => BOOKS.find((b) => b.code === code), get BOOK() { return BOOK; }, get DECK() { return DECK; }, BY_ID: () => DECK.byId, chTitle, chLabel, math, toast, esc, goSettings: () => { setTab = "ai"; go("settings"); }, typeOf: (c) => c.t, storeGet: Store.get, storePut: Store.put, META, bookOf: (id) => { const b = BOOKS.find((x) => KNOWN[x.code].has(id)); return b ? b.code : null; } }) : null;
   if (AI && AI.setOpenCard) AI.setOpenCard((id) => openResult(BOOK.code, id));
   render();

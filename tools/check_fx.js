@@ -30,6 +30,14 @@ FX.items.forEach((it) => {
       const out = FXCalc.run(sp, {});
       out.forEach((o) => { if (!isFinite(o.value)) errs.push(`${it.id}: calc output "${o.en}" not finite`); });
       if (showCalc) console.log(`${it.id}: ` + sp.inputs.map((i) => `${i.id}=${i.def}`).join(", ") + " → " + out.map((o) => `${o.en} = ${+o.value.toPrecision(6)}`).join(" | "));
+      if (it.cmp) {
+        const c = it.cmp; const inp = sp.inputs.find((i) => i.id === c.x);
+        if (!inp) errs.push(`${it.id}: cmp input ${c.x} not in calc`);
+        else if (!(c.lo < c.hi)) errs.push(`${it.id}: cmp range`);
+        else if (!out[c.d - 1] || !out[c.e - 1] || c.d === c.e) errs.push(`${it.id}: cmp output index`);
+        else for (let k = 0; k <= 40; k++) { const v = {}; v[c.x] = c.lo + (c.hi - c.lo) * k / 40; const o = FXCalc.run(sp, v); if (!isFinite(o[c.d - 1].value) || !isFinite(o[c.e - 1].value)) { errs.push(`${it.id}: cmp not finite at ${c.x}=${v[c.x]}`); break; } }
+        if (showCalc && inp) { const o1 = FXCalc.run(sp, { [c.x]: c.lo }), o2 = FXCalc.run(sp, { [c.x]: c.hi }); console.log(`  cmp ${it.id}: ${c.x}=${c.lo}: ${o1[c.d - 1].value.toFixed(4)} vs ${o1[c.e - 1].value.toFixed(4)} | ${c.x}=${c.hi}: ${o2[c.d - 1].value.toFixed(4)} vs ${o2[c.e - 1].value.toFixed(4)}`); }
+      }
     } catch (e) { errs.push(`${it.id}: calc ${e.message}`); }
   }
 });

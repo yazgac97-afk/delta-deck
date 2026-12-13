@@ -24,6 +24,11 @@
       from_book: "Book's own numbers", illus: "Illustrative", calc: "Try it", calc_reset: "Reset", source: "Source", also: "Also in", open_card: "Open card", related: "Same purpose", copy_tex: "Copy LaTeX", copied: "Copied",
       idx_h: "Every formula in the book's cards, chapter by chapter", idx_ph: "Filter the book index…", idx_n: "{n} cards with formulas", idx_more: "+{n} more",
       ch: "Ch.", p: "p.", fx_of: "{n} formulas", in_book: "in this book", also_tag: "also",
+      cmp_h: "Dirty vs exact", cmp_err: "Error of the shortcut (% of exact)", cmp_none: "This shortcut has no closed-form exact counterpart (it needs a model or data), so there is no dirty-vs-exact chart; use the sensitivity chart instead.",
+      fav: "Favourites", fav_add: "Add to favourites", fav_rm: "Remove from favourites", fav_only: "★ Favourites only", fav_none: "No favourites yet. Open a formula and tap ☆ to add it — your cheat sheet is built from them.",
+      cheat_h: "Your cheat sheet", cheat_sub: "{n} favourite formulas, grouped by asset class and purpose, with your notes.", print: "Print / save as PDF", save_md: "Save as Markdown", saved_to: "Saved",
+      note_h: "My note", note_add: "Add a note", note_edit: "Edit note", note_del: "Delete note", note_ph: "Your own words: how you remember it, a desk example, a pitfall… Markdown and LaTeX (\\( … \\)) work.", note_saved: "Note saved", note_deleted: "Note deleted", has_note: "has your note", save: "Save", cancel: "Cancel",
+      sens_h: "Sensitivity chart", sens_x: "Vary", sens_y: "Show", sens_from: "from", sens_to: "to", now: "current input", dirty_line: "Dirty", exact_line: "Exact",
     },
     tr: {
       title: "Dirty Formulas", sub: "{n} formül · {d} kirli yaklaşım · {c} hesaplayıcı · 8 kitaptan",
@@ -37,12 +42,24 @@
       from_book: "Kitabın kendi rakamları", illus: "Temsili", calc: "Dene", calc_reset: "Sıfırla", source: "Kaynak", also: "Ayrıca", open_card: "Kartı aç", related: "Aynı amaç", copy_tex: "LaTeX kopyala", copied: "Kopyalandı",
       idx_h: "Kitabın kartlarındaki tüm formüller, bölüm bölüm", idx_ph: "Kitap dizininde ara…", idx_n: "Formül içeren {n} kart", idx_more: "+{n} daha",
       ch: "Bl.", p: "s.", fx_of: "{n} formül", in_book: "bu kitapta", also_tag: "ayrıca",
+      cmp_h: "Kirli ↔ tam", cmp_err: "Kısayolun hatası (tamın %'si)", cmp_none: "Bu kısayolun kapalı formda tam karşılığı yok (model ya da veri gerektiriyor), o yüzden kirli ↔ tam grafiği yok; duyarlılık grafiğini kullan.",
+      fav: "Favoriler", fav_add: "Favorilere ekle", fav_rm: "Favorilerden çıkar", fav_only: "★ Sadece favoriler", fav_none: "Henüz favori yok. Bir formülü açıp ☆'a dokun — kopya kâğıdın onlardan oluşur.",
+      cheat_h: "Kopya kâğıdın", cheat_sub: "{n} favori formül; varlık sınıfı ve amaca göre, notlarınla birlikte.", print: "Yazdır / PDF kaydet", save_md: "Markdown olarak kaydet", saved_to: "Kaydedildi",
+      note_h: "Notum", note_add: "Not ekle", note_edit: "Notu düzenle", note_del: "Notu sil", note_ph: "Kendi cümlelerinle: nasıl hatırlıyorsun, masadan bir örnek, bir tuzak… Markdown ve LaTeX (\\( … \\)) çalışır.", note_saved: "Not kaydedildi", note_deleted: "Not silindi", has_note: "notun var", save: "Kaydet", cancel: "Vazgeç",
+      sens_h: "Duyarlılık grafiği", sens_x: "Değiştir", sens_y: "Göster", sens_from: "başlangıç", sens_to: "bitiş", now: "mevcut girdi", dirty_line: "Kirli", exact_line: "Tam",
     },
   };
   const L = () => (H ? H.L() : "tr");
   const tx = (k, v) => { let s = (S[L()] && S[L()][k]) || S.en[k] || k; if (v) Object.keys(v).forEach((x) => (s = s.split("{" + x + "}").join(v[x]))); return s; };
   const lo = (o) => (o ? o[L()] || o.en || "" : "");
   const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  // ---------- personal data: favourites + notes (own store key "fxuser"; never touches study data) ----------
+  let USER = null;
+  const user = () => { if (!USER) { const u = (H.storeGet && H.storeGet("fxuser")) || {}; USER = { fav: u.fav || {}, notes: u.notes || {} }; } return USER; };
+  const saveUser = () => { if (H.storePut) H.storePut("fxuser", user()); };
+  const isFav = (id) => !!user().fav[id];
+  const noteOf = (id) => user().notes[id] || null;
+  function toggleFav(id) { const u = user(); if (u.fav[id]) delete u.fav[id]; else u.fav[id] = Date.now(); saveUser(); }
   const DEF = { tab: "catalog", q: "", asset: "", purpose: "", kind: "", book: "", group: "asset", open: null, scroll: 0, idxBook: "", idxQ: "" };
   const st = () => { const u = H.UI(); if (!u.fx || typeof u.fx !== "object") u.fx = {}; Object.keys(DEF).forEach((k) => { if (u.fx[k] === undefined) u.fx[k] = DEF[k]; }); return u.fx; };
   const bookOf = (code) => H.BOOKS().find((b) => b.code === code);
@@ -67,21 +84,21 @@
 
   function filtered() {
     const s = st(); const q = fold(s.q).trim(); const words = q ? q.split(/\s+/) : [];
-    return FX.items.filter((it) => (!s.asset || it.a === s.asset) && (!s.purpose || it.p === s.purpose) && (!s.kind || it.k === s.kind) && (!s.book || inBook(it, s.book)) && (!words.length || words.every((w) => hay(it).includes(w))));
+    return FX.items.filter((it) => (!s.favOnly || isFav(it.id)) && (!s.asset || it.a === s.asset) && (!s.purpose || it.p === s.purpose) && (!s.kind || it.k === s.kind) && (!s.book || inBook(it, s.book)) && (!words.length || words.every((w) => hay(it).includes(w))));
   }
 
   // ---------- views ----------
   function view(main) {
     const s = st();
     const col = document.createElement("div"); col.className = "col wide fx"; main.appendChild(col);
-    if (s.open && BY[s.open] && s.tab === "catalog") { detail(col, BY[s.open]); H.math(col); return; }
+    if (s.open && BY[s.open]) { detail(col, BY[s.open]); H.math(col); return; }
     const nd = FX.items.filter((i) => i.k === "dirty").length, nc = FX.items.filter((i) => i.calc).length;
     col.innerHTML = `<div class="fx-head"><h1 class="fx-title"><span class="fx-logo" aria-hidden="true">≈</span>${esc(tx("title"))}</h1>
       <p class="muted small">${esc(tx("sub", { n: FX.items.length, d: nd, c: nc }))}</p>
-      <div class="seg fx-tabs" role="tablist"><button role="tab" data-fx-tab="catalog" aria-pressed="${s.tab === "catalog"}">${esc(tx("catalog"))}</button><button role="tab" data-fx-tab="index" aria-pressed="${s.tab === "index"}">${esc(tx("index"))}</button></div></div>
+      <div class="seg fx-tabs" role="tablist"><button role="tab" data-fx-tab="catalog" aria-pressed="${s.tab === "catalog"}">${esc(tx("catalog"))}</button><button role="tab" data-fx-tab="fav" aria-pressed="${s.tab === "fav"}">★ ${esc(tx("fav"))} <span class="muted">${Object.keys(user().fav).filter((id) => BY[id]).length}</span></button>${window.DDFxQuiz ? `<button role="tab" data-fx-tab="quiz" aria-pressed="${s.tab === "quiz"}">${esc(window.DDFxQuiz.label(L()))}</button>` : ""}<button role="tab" data-fx-tab="index" aria-pressed="${s.tab === "index"}">${esc(tx("index"))}</button></div></div>
       <div class="fx-body"></div>`;
     const body = col.querySelector(".fx-body");
-    if (s.tab === "index") bookIndex(body); else catalog(body);
+    if (s.tab === "index") bookIndex(body); else if (s.tab === "fav") cheatSheet(body); else if (s.tab === "quiz" && window.DDFxQuiz) window.DDFxQuiz.view(body, API); else catalog(body);
     col.querySelectorAll("[data-fx-tab]").forEach((b) => (b.onclick = () => { s.tab = b.dataset.fxTab; s.scroll = 0; H.saveUI(); H.rerender(); }));
     requestAnimationFrame(() => { main.scrollTop = s.scroll || 0; });
     main.onscroll = () => { if (H.route() === "formulas" && !st().open) st().scroll = main.scrollTop; };
@@ -107,8 +124,9 @@
           ${select("fxGroup", tx("group"), s.group, [["asset", tx("g_asset")], ["purpose", tx("g_purpose")], ["book", tx("g_book")]])}
           <div class="fx-f"><span class="lbl">${esc(tx("kind"))}</span><div class="seg" role="group" aria-label="${esc(tx("kind"))}">
             <button data-fx-kind="" aria-pressed="${!s.kind}">${esc(tx("all"))}</button><button data-fx-kind="dirty" aria-pressed="${s.kind === "dirty"}">${esc(tx("dirty"))}</button><button data-fx-kind="exact" aria-pressed="${s.kind === "exact"}">${esc(tx("exact"))}</button></div></div>
+          <button class="chip fx-favchip" id="fxFavOnly" aria-pressed="${!!s.favOnly}">${esc(tx("fav_only"))}</button>
         </div>
-        <div class="muted small fx-count" aria-live="polite">${esc(tx("results", { n: items.length }))}${s.q || s.asset || s.purpose || s.kind || s.book ? ` · <button class="fx-link" id="fxClear">${esc(tx("clear"))}</button>` : ""}</div>
+        <div class="muted small fx-count" aria-live="polite">${esc(tx("results", { n: items.length }))}${s.q || s.asset || s.purpose || s.kind || s.book || s.favOnly ? ` · <button class="fx-link" id="fxClear">${esc(tx("clear"))}</button>` : ""}</div>
       </div><div class="fx-list"></div>`;
     const list = body.querySelector(".fx-list");
     if (!items.length) list.innerHTML = `<p class="empty-p">${esc(tx("none"))}</p>`;
@@ -121,14 +139,15 @@
     body.querySelector("#fxPurpose").onchange = (e) => { s.purpose = e.target.value; H.saveUI(); H.rerender(); };
     body.querySelector("#fxBook").onchange = (e) => { s.book = e.target.value; H.saveUI(); H.rerender(); };
     body.querySelector("#fxGroup").onchange = (e) => { s.group = e.target.value; H.saveUI(); H.rerender(); };
-    const cl = body.querySelector("#fxClear"); if (cl) cl.onclick = () => { Object.assign(s, { q: "", asset: "", purpose: "", kind: "", book: "" }); H.saveUI(); H.rerender(); };
+    const cl = body.querySelector("#fxClear"); if (cl) cl.onclick = () => { Object.assign(s, { q: "", asset: "", purpose: "", kind: "", book: "", favOnly: false }); H.saveUI(); H.rerender(); };
+    body.querySelector("#fxFavOnly").onclick = () => { s.favOnly = !s.favOnly; H.saveUI(); H.rerender(); };
   }
 
   function itemCard(it, bookCtx) {
     const also = bookCtx && it.b !== bookCtx ? ` <span class="tag">${esc(tx("also_tag"))}</span>` : "";
     const src = bookCtx && it.b !== bookCtx ? (it.also || []).find((a) => a.b === bookCtx) : it;
     return `<button class="fx-card" data-fx-open="${it.id}">
-      <span class="fx-card-h"><span class="fx-name">${esc(lo(it.n))}</span>${kindTag(it.k)}${it.calc ? `<span class="fx-calc-ic" title="${esc(tx("calc"))}">⌗</span>` : ""}</span>
+      <span class="fx-card-h"><span class="fx-name">${isFav(it.id) ? `<span class="fx-star on" title="${esc(tx("fav"))}">★</span> ` : ""}${esc(lo(it.n))}${noteOf(it.id) ? ` <span class="fx-noteic" title="${esc(tx("has_note"))}">✎</span>` : ""}</span>${kindTag(it.k)}${it.calc ? `<span class="fx-calc-ic" title="${esc(tx("calc"))}">⌗</span>` : ""}</span>
       <span class="fx-mini">\\(\\displaystyle ${esc(it.f)}\\)</span>
       <span class="fx-meta muted small">${esc(bookShort(src.b || it.b))} · ${esc(tx("ch"))} ${src.ch} · ${esc(tx("p"))} ${esc(src.pg)}${also}</span>
     </button>`;
@@ -210,10 +229,12 @@
       <h1 class="fx-d-title">${esc(lo(it.n))} ${kindTag(it.k)}</h1>
       <div class="fx-formula" tabindex="0">\\[${esc(it.f)}\\]</div>
       ${it.fx ? `<div class="fx-exact"><span class="lbl">${esc(tx("exact_form"))}</span><div class="fx-formula sm">\\[${esc(it.fx)}\\]</div></div>` : ""}
-      <div class="fx-tools"><button class="btn small ghost" data-fx-copy>⧉ ${esc(tx("copy_tex"))}</button></div>
+      <div class="fx-tools"><button class="btn small ${isFav(it.id) ? "fx-fav-on" : "ghost"}" data-fx-fav aria-pressed="${isFav(it.id)}">${isFav(it.id) ? "★ " + esc(tx("fav_rm")) : "☆ " + esc(tx("fav_add"))}</button><button class="btn small ghost" data-fx-copy>⧉ ${esc(tx("copy_tex"))}</button></div>
+      <section class="fx-d-sec fx-note" data-fx-note></section>
       ${vars}
       <div class="fx-d-grid">${section("w", it.w)}${section("u", it.u)}${section("i", it.i)}${section("h", it.h)}</div>
       ${calcBox(it)}
+      ${chartBox(it)}
       <div class="fx-d-grid">${section("e", it.e)}${section("r", it.r)}</div>
       ${section("x", it.x)}
       <section class="fx-d-sec fx-src"><h3>${esc(tx("source"))}</h3>${srcLine(it.b, it.ch, it.pg, it.cards, true)}${(it.also || []).length ? `<div class="lbl" style="margin-top:8px">${esc(tx("also"))}</div>${it.also.map((a) => srcLine(a.b, a.ch, a.pg, a.cards)).join("")}` : ""}</section>
@@ -223,11 +244,150 @@
     const cb = col.querySelector("[data-fx-calc]");
     if (cb) {
       paintCalc(cb, it);
-      cb.addEventListener("input", () => { const v = {}; cb.querySelectorAll("[data-in]").forEach((x) => (v[x.dataset.in] = x.value)); s.calcVals = s.calcVals || {}; s.calcVals[it.id] = v; H.saveUI(); paintCalc(cb, it); });
-      cb.querySelector("[data-fx-calc-reset]").onclick = () => { if (s.calcVals) delete s.calcVals[it.id]; H.saveUI(); const sp = Calc.parseSpec(it.calc); sp.inputs.forEach((i) => { const el = cb.querySelector(`[data-in="${i.id}"]`); if (el) el.value = i.def; }); paintCalc(cb, it); };
+      cb.addEventListener("input", () => { const v = {}; cb.querySelectorAll("[data-in]").forEach((x) => (v[x.dataset.in] = x.value)); s.calcVals = s.calcVals || {}; s.calcVals[it.id] = v; H.saveUI(); paintCalc(cb, it); paintChart(it); });
+      cb.querySelector("[data-fx-calc-reset]").onclick = () => { if (s.calcVals) delete s.calcVals[it.id]; H.saveUI(); const sp = Calc.parseSpec(it.calc); sp.inputs.forEach((i) => { const el = cb.querySelector(`[data-in="${i.id}"]`); if (el) el.value = i.def; }); paintCalc(cb, it); paintChart(it); };
+      bindChart(it);
     }
+    col.querySelector("[data-fx-fav]").onclick = () => { toggleFav(it.id); const b = col.querySelector("[data-fx-fav]"); const on = isFav(it.id); b.className = "btn small " + (on ? "fx-fav-on" : "ghost"); b.setAttribute("aria-pressed", on); b.textContent = on ? "★ " + tx("fav_rm") : "☆ " + tx("fav_add"); };
+    paintNote(col.querySelector("[data-fx-note]"), it, false);
     col.querySelector("[data-fx-copy]").onclick = () => { (navigator.clipboard ? navigator.clipboard.writeText(it.f + (it.fx ? "\n" + it.fx : "")) : Promise.reject()).then(() => H.toast(tx("copied")), () => {}); };
     if (H.AI()) H.AI().mount(col);
+  }
+
+  // ---------- my note ----------
+  const mdHTML = (t) => (H.AI() && H.AI().md2html ? H.AI().md2html(t) : t.split(/\n{2,}/).map((p) => `<p>${esc(p)}</p>`).join(""));
+  function paintNote(box, it, editing) {
+    const n = noteOf(it.id);
+    if (editing) {
+      box.innerHTML = `<h3>✎ ${esc(tx("note_h"))}</h3><label class="sr-only" for="fxNote">${esc(tx("note_h"))}</label><textarea id="fxNote" class="ai-edit" rows="6" placeholder="${esc(tx("note_ph"))}"></textarea>
+        <div class="row" style="margin-top:6px"><button class="btn primary small" data-n="save">${esc(tx("save"))}</button><button class="btn small" data-n="cancel">${esc(tx("cancel"))}</button>${n ? `<button class="btn small ghost" data-n="del">${esc(tx("note_del"))}</button>` : ""}</div>`;
+      const ta = box.querySelector("textarea"); ta.value = n ? n.md : ""; ta.focus();
+      ta.onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); box.querySelector('[data-n="save"]').click(); } else if (e.key === "Escape") { e.preventDefault(); e.stopImmediatePropagation(); paintNote(box, it, false); } };
+    } else if (n) {
+      box.innerHTML = `<h3>✎ ${esc(tx("note_h"))}</h3><div class="fx-note-b">${mdHTML(n.md)}</div><button class="btn small ghost" data-n="edit">${esc(tx("note_edit"))}</button>`;
+      H.math(box);
+    } else box.innerHTML = `<button class="btn small ghost" data-n="edit">✎ ${esc(tx("note_add"))}</button>`;
+    box.classList.toggle("empty", !n && !editing);
+    box.onclick = (e) => {
+      const b = e.target.closest("[data-n]"); if (!b) return;
+      const k = b.dataset.n, u = user();
+      if (k === "edit") paintNote(box, it, true);
+      else if (k === "cancel") paintNote(box, it, false);
+      else if (k === "del") { delete u.notes[it.id]; saveUser(); H.toast(tx("note_deleted")); paintNote(box, it, false); }
+      else if (k === "save") { const v = box.querySelector("textarea").value.replace(/\s+$/, ""); if (v) u.notes[it.id] = { md: v, at: Date.now() }; else delete u.notes[it.id]; saveUser(); H.toast(tx(v ? "note_saved" : "note_deleted")); paintNote(box, it, false); }
+    };
+  }
+
+  // ---------- favourites → cheat sheet ----------
+  function cheatSheet(body) {
+    const favs = FX.items.filter((it) => isFav(it.id));
+    if (!favs.length) { body.innerHTML = `<p class="empty-p">${esc(tx("fav_none"))}</p>`; return; }
+    const canPrint = H.platform !== "android";
+    let html = `<div class="fx-cheat-h"><div><h2>${esc(tx("cheat_h"))}</h2><p class="muted small">${esc(tx("cheat_sub", { n: favs.length }))}</p></div><div class="row">${canPrint ? `<button class="btn small" id="fxPrint">🖨 ${esc(tx("print"))}</button>` : ""}<button class="btn small ghost" id="fxSaveMd">⤓ ${esc(tx("save_md"))}</button></div></div><div class="fx-cheat">`;
+    ASSETS.forEach((a) => {
+      const ia = favs.filter((x) => x.a === a); if (!ia.length) return;
+      html += `<section class="fx-cs-sec"><h3>${esc(lo(FX.assets[a]))}</h3>`;
+      PURPOSES.forEach((p) => { const ip = ia.filter((x) => x.p === p); if (!ip.length) return;
+        html += `<h4>${esc(lo(FX.purposes[p]))}</h4>` + ip.map((it) => { const n = noteOf(it.id); return `<div class="fx-cs-item"><div class="fx-cs-t"><button class="fx-link" data-fx-open="${it.id}">${esc(lo(it.n))}</button> ${kindTag(it.k)}</div>
+          <div class="fx-cs-f">\\[${esc(it.f)}\\]</div>${it.fx ? `<div class="fx-cs-f sm"><span class="lbl">${esc(tx("exact_form"))}</span>\\[${esc(it.fx)}\\]</div>` : ""}
+          <div class="fx-cs-u small">${txt(lo(it.u))}</div>${n ? `<div class="fx-cs-n">${mdHTML(n.md)}</div>` : ""}<div class="muted small">${esc(bookShort(it.b))} · ${esc(tx("ch"))} ${it.ch} · ${esc(tx("p"))} ${esc(it.pg)}</div></div>`; }).join("");
+      });
+      html += `</section>`;
+    });
+    body.innerHTML = html + "</div>";
+    H.math(body);
+    const pr = body.querySelector("#fxPrint"); if (pr) pr.onclick = () => { document.body.classList.add("fx-printing"); const done = () => { document.body.classList.remove("fx-printing"); window.removeEventListener("afterprint", done); }; window.addEventListener("afterprint", done); window.print(); setTimeout(done, 60000); };
+    body.querySelector("#fxSaveMd").onclick = async () => {
+      let md = `# ${tx("cheat_h")} — Delta Deck\n`;
+      ASSETS.forEach((a) => { const ia = favs.filter((x) => x.a === a); if (!ia.length) return; md += `\n## ${lo(FX.assets[a])}\n`;
+        PURPOSES.forEach((p) => { const ip = ia.filter((x) => x.p === p); if (!ip.length) return; md += `\n### ${lo(FX.purposes[p])}\n`;
+          ip.forEach((it) => { const n = noteOf(it.id); md += `\n**${lo(it.n)}** (${it.k === "dirty" ? tx("dirty_l") : tx("exact_l")})\n\n$$${it.f}$$\n` + (it.fx ? `\n${tx("exact_form")}: $$${it.fx}$$\n` : "") + `\n${lo(it.u)}\n` + (n ? `\n> ${n.md.split("\n").join("\n> ")}\n` : "") + `\n_${bookTitle(it.b)}, ${tx("ch")} ${it.ch}, ${tx("p")} ${it.pg}_\n`; }); }); });
+      try { const r = await H.saveFile("delta-deck-cheat-sheet.md", md); if (r && r.ok !== false) H.toast(tx("saved_to") + (r.where ? ": " + r.where : "")); } catch (e) { H.toast(e.message, true); }
+    };
+  }
+
+  // ---------- charts (inline SVG, no library) ----------
+  function niceTicks(lo, hi, n) {
+    if (!(hi > lo)) { hi = lo + 1; }
+    const raw = (hi - lo) / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+    const step = (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
+    const out = []; for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+    return out;
+  }
+  const tick = (v) => { const a = Math.abs(v); return (a >= 1e6 ? (v / 1e6).toLocaleString(L(), { maximumFractionDigits: 1 }) + "M" : a >= 1e4 ? (v / 1e3).toLocaleString(L(), { maximumFractionDigits: 1 }) + "k" : v.toLocaleString(L(), { maximumSignificantDigits: 4 })); };
+  function svgChart(o) {
+    // o: {xs, series:[{ys, cls, name}], xLabel, marker, h}
+    const W = 560, Hh = o.h || 220, ml = 58, mr = 12, mt = 12, mb = 34;
+    const all = []; o.series.forEach((s) => s.ys.forEach((y) => isFinite(y) && all.push(y)));
+    if (!all.length) return "";
+    let lo = Math.min.apply(null, all), hi = Math.max.apply(null, all);
+    if (o.zero && lo > 0) lo = 0; if (o.zero && hi < 0) hi = 0;
+    if (hi - lo < 1e-12 * Math.max(1, Math.abs(hi))) { lo -= 1; hi += 1; }
+    const pad = (hi - lo) * 0.06; lo -= pad; hi += pad;
+    const x0 = o.xs[0], x1 = o.xs[o.xs.length - 1];
+    const X = (x) => ml + (x - x0) / (x1 - x0 || 1) * (W - ml - mr), Y = (y) => mt + (hi - y) / (hi - lo) * (Hh - mt - mb);
+    let g = `<svg class="fx-svg" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="${esc(o.aria || "")}">`;
+    niceTicks(lo, hi, 4).forEach((v) => { g += `<line class="grid" x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end">${esc(tick(v))}</text>`; });
+    niceTicks(x0, x1, 6).forEach((v) => { g += `<text class="tk" x="${X(v)}" y="${Hh - mb + 16}" text-anchor="middle">${esc(tick(v))}</text>`; });
+    if (lo < 0 && hi > 0) g += `<line class="zero" x1="${ml}" x2="${W - mr}" y1="${Y(0)}" y2="${Y(0)}"/>`;
+    g += `<line class="axis" x1="${ml}" x2="${ml}" y1="${mt}" y2="${Hh - mb}"/><line class="axis" x1="${ml}" x2="${W - mr}" y1="${Hh - mb}" y2="${Hh - mb}"/>`;
+    if (o.marker !== undefined && o.marker >= x0 && o.marker <= x1) g += `<line class="mark" x1="${X(o.marker)}" x2="${X(o.marker)}" y1="${mt}" y2="${Hh - mb}"><title>${esc(tx("now"))}</title></line>`;
+    o.series.forEach((s) => { let d = "", pen = false; s.ys.forEach((y, k) => { if (!isFinite(y)) { pen = false; return; } d += (pen ? "L" : "M") + X(o.xs[k]).toFixed(1) + " " + Y(y).toFixed(1); pen = true; }); g += `<path class="ln ${s.cls}" d="${d}"><title>${esc(s.name)}</title></path>`; });
+    g += `<text class="lb" x="${(ml + W - mr) / 2}" y="${Hh - 4}" text-anchor="middle">${esc(o.xLabel)}</text></svg>`;
+    const leg = o.series.length > 1 ? `<div class="fx-leg">${o.series.map((s) => `<span><i class="${s.cls}"></i>${esc(s.name)}</span>`).join("")}</div>` : "";
+    return leg + g;
+  }
+  function curVals(box) { const v = {}; box.querySelectorAll("[data-in]").forEach((x) => { if (x.value !== "") v[x.dataset.in] = Number(String(x.value).replace(",", ".")); }); return v; }
+  function sweep(sp, vals, xid, lo, hi, n) {
+    const xs = [], outs = [];
+    for (let k = 0; k <= n; k++) { const x = lo + (hi - lo) * k / n; const v = Object.assign({}, vals); v[xid] = x; xs.push(x); let o; try { o = Calc.run(sp, v); } catch (e) { o = []; } outs.push(o); }
+    return { xs, col: (i) => outs.map((o) => (o[i] ? o[i].value : NaN)) };
+  }
+  function chartBox(it) {
+    if (!it.calc || !Calc) return "";
+    let sp; try { sp = Calc.parseSpec(it.calc); } catch (e) { return ""; }
+    const s = st(); const cs = (s.chart && s.chart[it.id]) || {};
+    const outs = Calc.run(sp, {});
+    // default: the last output (usually the main result) against the first input that moves it
+    let yi = cs.y !== undefined ? Math.min(cs.y, outs.length - 1) : outs.length - 1;
+    let xi = cs.x && sp.inputs.some((i) => i.id === cs.x) ? cs.x : null;
+    if (!xi) { const base = outs[yi].value; const hit = sp.inputs.find((i) => { const v = {}; v[i.id] = i.def === 0 ? 1 : i.def * 1.5; try { const o = Calc.run(sp, v)[yi].value; return isFinite(o) && Math.abs(o - base) > 1e-9 * Math.max(1, Math.abs(base)); } catch (e) { return false; } }); xi = (hit || sp.inputs[0]).id; }
+    const cmp = it.cmp ? `<div class="fx-cmp"><h4>${esc(tx("cmp_h"))}</h4><div class="fx-cmp-plot"></div><p class="muted small">${esc(lo(it.cmp.note))}</p></div>` : it.k === "dirty" ? `<p class="muted small">${esc(tx("cmp_none"))}</p>` : "";
+    return `<section class="fx-d-sec fx-chart" data-fx-chart="${it.id}"><h3>📈 ${esc(it.cmp ? tx("cmp_h") + " · " + tx("sens_h") : tx("sens_h"))}</h3>${cmp}
+      <div class="fx-sens">${it.cmp ? `<h4>${esc(tx("sens_h"))}</h4>` : ""}<div class="fx-row">
+        <label class="fx-f"><span class="lbl">${esc(tx("sens_x"))}</span><select data-sx>${sp.inputs.map((i) => `<option value="${esc(i.id)}" ${i.id === xi ? "selected" : ""}>${esc(i[L()] || i.en)}</option>`).join("")}</select></label>
+        <label class="fx-f"><span class="lbl">${esc(tx("sens_y"))}</span><select data-sy>${outs.map((o, k) => `<option value="${k}" ${k === yi ? "selected" : ""}>${esc(o[L()] || o.en)}</option>`).join("")}</select></label>
+        <label class="fx-f fx-f-n"><span class="lbl">${esc(tx("sens_from"))}</span><input type="number" step="any" data-slo value="${esc(cs.lo !== undefined && cs.x === xi ? cs.lo : "")}"></label>
+        <label class="fx-f fx-f-n"><span class="lbl">${esc(tx("sens_to"))}</span><input type="number" step="any" data-shi value="${esc(cs.hi !== undefined && cs.x === xi ? cs.hi : "")}"></label>
+      </div><div class="fx-sens-plot"></div></div></section>`;
+  }
+  function defRange(def) { def = Number(def); if (def > 0) return [def / 5, def * 3]; if (def < 0) return [def * 3, -def * 3]; return [-1, 1]; }
+  function paintChart(it) {
+    const box = document.querySelector(`[data-fx-chart="${CSS.escape(it.id)}"]`); const cbox = document.querySelector(`[data-fx-calc="${CSS.escape(it.id)}"]`);
+    if (!box) return;
+    const sp = Calc.parseSpec(it.calc); const vals = cbox ? curVals(cbox) : {};
+    if (it.cmp) {
+      const c = it.cmp; const r = sweep(sp, vals, c.x, c.lo, c.hi, 80);
+      const d = r.col(c.d - 1), e = r.col(c.e - 1);
+      const inp = sp.inputs.find((i) => i.id === c.x); const xl = inp ? inp[L()] || inp.en : c.x;
+      const err = d.map((v, k) => (Math.abs(e[k]) > 1e-12 ? 100 * (v - e[k]) / Math.abs(e[k]) : NaN));
+      box.querySelector(".fx-cmp-plot").innerHTML = svgChart({ xs: r.xs, series: [{ ys: d, cls: "dirty", name: tx("dirty_line") }, { ys: e, cls: "exact", name: tx("exact_line") }], xLabel: xl, marker: vals[c.x], aria: tx("cmp_h") }) +
+        `<div class="lbl" style="margin-top:6px">${esc(tx("cmp_err"))}</div>` + svgChart({ xs: r.xs, series: [{ ys: err, cls: "err", name: tx("cmp_err") }], xLabel: xl, marker: vals[c.x], h: 150, zero: true, aria: tx("cmp_err") });
+    }
+    const xi = box.querySelector("[data-sx]").value, yi = Number(box.querySelector("[data-sy]").value);
+    const inp = sp.inputs.find((i) => i.id === xi); const dr = defRange(vals[xi] !== undefined ? vals[xi] : inp.def);
+    let lo0 = parseFloat(box.querySelector("[data-slo]").value), hi0 = parseFloat(box.querySelector("[data-shi]").value);
+    if (!isFinite(lo0)) lo0 = dr[0]; if (!isFinite(hi0)) hi0 = dr[1]; if (hi0 <= lo0) hi0 = lo0 + Math.max(1, Math.abs(lo0));
+    const r = sweep(sp, vals, xi, lo0, hi0, 80); const outs = Calc.run(sp, vals);
+    box.querySelector(".fx-sens-plot").innerHTML = svgChart({ xs: r.xs, series: [{ ys: r.col(yi), cls: "sens", name: outs[yi] ? outs[yi][L()] || outs[yi].en : "" }], xLabel: inp[L()] || inp.en, marker: vals[xi], aria: tx("sens_h") });
+  }
+  function bindChart(it) {
+    const box = document.querySelector(`[data-fx-chart="${CSS.escape(it.id)}"]`); if (!box) return;
+    const save = () => { const s = st(); s.chart = s.chart || {}; s.chart[it.id] = { x: box.querySelector("[data-sx]").value, y: Number(box.querySelector("[data-sy]").value), lo: box.querySelector("[data-slo]").value, hi: box.querySelector("[data-shi]").value }; H.saveUI(); };
+    box.querySelector("[data-sx]").onchange = () => { box.querySelector("[data-slo]").value = ""; box.querySelector("[data-shi]").value = ""; save(); paintChart(it); };
+    box.querySelector("[data-sy]").onchange = () => { save(); paintChart(it); };
+    box.querySelectorAll("[data-slo],[data-shi]").forEach((x) => (x.oninput = () => { save(); paintChart(it); }));
+    paintChart(it);
   }
 
   // ---------- book index (every formula in the cards) ----------
@@ -291,7 +451,7 @@
   }, true);
   function open(id) {
     if (!BY[id]) return;
-    const s = st(); s.open = id; s.tab = "catalog"; H.saveUI();
+    const s = st(); s.open = id; if (s.tab === "index") s.tab = "catalog"; H.saveUI();
     if (H.route() !== "formulas") H.go("formulas"); else H.rerender();
     const m = document.getElementById("main"); if (m) m.scrollTop = 0;
   }
@@ -337,5 +497,8 @@
   function groupItem(c, n) { const it = c.fx; const grp = FX.items.filter((x) => x.a === it.a && x.p === it.p); return grp[n - 1] || null; }
 
   function init(h) { H = h; }
-  window.DDFormulas = { init, view, open, back, aiCard, aiContext, localHTML, groupItem, byId: (id) => BY[String(id).replace(/^fx:/, "")] || null, bookTitle, count: FX.items.length };
+  const API = { tx, lo, esc, txt, kindTag, BY, FX, ASSETS, PURPOSES, bookShort, st, H: () => H, open, mdHTML };
+  function exportUser() { const u = user(); return { fav: u.fav, notes: u.notes }; }
+  function importUser(inc) { const merged = window.DDCore && window.DDCore.mergeFxUser ? window.DDCore.mergeFxUser(user(), inc, (id) => !!BY[id]) : user(); USER = merged; return merged; }
+  window.DDFormulas = { exportUser, importUser, init, view, open, back, aiCard, aiContext, localHTML, groupItem, byId: (id) => BY[String(id).replace(/^fx:/, "")] || null, bookTitle, count: FX.items.length };
 })();

@@ -177,6 +177,7 @@ r.tr: Örnek (temsili): ATM 3 aylık call'dan 2.000 lot isteniyor; %40 vol'de pr
 x: Only near ATM, with modest \(\sigma\sqrt{t}\); ignores carry when \(b \ne r\) unless you keep the \(e^{(b-r)t}\) factor.
 x.tr: Yalnızca ATM civarında ve ılımlı \(\sigma\sqrt{t}\)'de geçerli; \(b \ne r\) iken \(e^{(b-r)t}\) çarpanını tutmazsan carry'yi yok sayar.
 calc: v=30 "Vol %|Vol %"; t=1 "Years|Yıl" => "Call delta ≈|Call delta ≈" = 0.5+0.2*v/100*sqrt(t) ; "Exact N(d1), r=b=0|Tam N(d1), r=b=0" = N(v/100*sqrt(t)/2) ; "Put delta ≈|Put delta ≈" = 0.2*v/100*sqrt(t)-0.5
+cmp: v ;; 5 ;; 150 ;; 1 ;; 2 ;; Exact = N(d1) with r = b = 0 | Tam = r = b = 0 ile N(d1)
 
 @ sot-peaks | sot | 5 | 72–80 | sot-05-009,sot-05-010,sot-05-013,sot-05-017 | vol | greeks | exact
 n: Where gamma, theta and vega peak
@@ -254,7 +255,8 @@ r: Illustrative: 20-day realised is 25% and implied is 28%. With N = 20 the stan
 r.tr: Örnek (temsili): 20 günlük gerçekleşen %25, implied %28. N = 20 ile standart hata yaklaşık 4 puan; "3 puan pahalı" sinyali gürültünün içinde.
 x: Assumes normal, independent returns and a true constant vol. Real markets change, so more data is not always better.
 x.tr: Normal, bağımsız getiriler ve gerçek sabit bir vol varsayar. Gerçek piyasalar değişir; bu yüzden daha fazla veri her zaman daha iyi değildir.
-calc: s=30 "Vol %|Vol %"; N=30 "Observations|Gözlem" => "Standard error (vol pts)|Standart hata (vol puanı)" e = s/sqrt(2*N) ; "95% half-width (vol pts)|%95 yarı genişlik (vol puanı)" = 2*e
+calc: s=30 "Vol %|Vol %"; N=30 "Observations|Gözlem" => "Standard error (vol pts)|Standart hata (vol puanı)" e = s/sqrt(2*N) ; "95% half-width (vol pts)|%95 yarı genişlik (vol puanı)" = 2*e ; "Exact SE of sample SD (normal)|Örnek SS'nin tam standart hatası (normal)" = s*sqrt(1-2/(N-1)*exp(2*(lgamma(N/2)-lgamma((N-1)/2))))
+cmp: N ;; 3 ;; 100 ;; 1 ;; 3 ;; Exact = σ√(1 − c₄²) for normal data, c₄ the usual bias factor | Tam = normal veride σ√(1 − c₄²), c₄ bilinen sapma çarpanı
 
 @ sot-rule20 | sot | 7 | 125–126 | sot-07-011 | vol | volest | dirty
 n: Rule of 20 — quick-and-dirty vol from average moves
@@ -276,7 +278,8 @@ r.tr: Örnek (temsili): 80'deki %40 vol'lü bir hisse ortalama bir günde yakla�
 x: Normal-distribution constant; fat tails or a single large day distort the average. Using one day's range, as in the MSFT example, is only a rough single observation.
 x.tr: Normal dağılım sabitidir; kalın kuyruklar ya da tek bir büyük gün ortalamayı bozar. MSFT örneğindeki gibi tek bir günün aralığını kullanmak yalnızca kaba, tek bir gözlemdir.
 also: ben | 8 | 232–233 | ben-08-002
-calc: m=2 "Average |daily return| %|Ortalama |günlük getiri| %"; S=80 "Spot (for reverse)|Spot (ters hesap için)"; v=40 "Vol % (for reverse)|Vol % (ters hesap için)" => "Annual vol ≈ %|Yıllık vol ≈ %" = sqrt(126*pi)*m ; "Average daily move (price)|Ortalama günlük hareket (fiyat)" = v/100*S/sqrt(126*pi)
+calc: m=2 "Average |daily return| %|Ortalama |günlük getiri| %"; S=80 "Spot (for reverse)|Spot (ters hesap için)"; v=40 "Vol % (for reverse)|Vol % (ters hesap için)" => "Annual vol ≈ %|Yıllık vol ≈ %" = sqrt(126*pi)*m ; "Average daily move (price)|Ortalama günlük hareket (fiyat)" = v/100*S/sqrt(126*pi) ; "Annual vol, rule of 20 %|Yıllık vol, 20 kuralı %" = 20*m
+cmp: m ;; 0.2 ;; 5 ;; 3 ;; 1 ;; Exact = √(126π) ≈ 19.90 for normally distributed returns | Tam = normal dağılan getiriler için √(126π) ≈ 19,90
 
 @ sot-hodges | sot | 7 | 133–134 | sot-07-020,sot-07-019 | vol | volest | exact
 n: Overlapping-data correction (Hodges–Tompkins)
@@ -453,7 +456,8 @@ r.tr: Örnek (temsili): haftalık ATM opsiyonlarda short olan bir piyasa yapıc�
 x: Driftless approximation for ATM; the theta figure is a derivative, not a forecast of tomorrow's change.
 x.tr: ATM için driftsiz yaklaşımdır; theta rakamı bir türevdir, yarınki değişimin tahmini değildir.
 also: ben | 2 | 41–44 | ben-02-004
-calc: S=100 "Spot|Spot"; v=50 "Vol %|Vol %"; d=0.25 "Days to expiry|Vadeye gün" => "ATM value ≈|ATM değer ≈" = 0.4*S*v/100*sqrt(d/365) ; "Daily theta ≈|Günlük theta ≈" = -S*v/100*0.3989/(2*sqrt(d/365))/365
+calc: S=100 "Spot|Spot"; v=50 "Vol %|Vol %"; d=0.25 "Days to expiry|Vadeye gün" => "ATM value ≈|ATM değer ≈" = 0.4*S*v/100*sqrt(d/365) ; "Daily theta ≈|Günlük theta ≈" = -S*v/100*0.3989/(2*sqrt(d/365))/365 ; "Exact 1-day decay (BS, r = 0)|Tam 1 günlük erime (BS, r = 0)" = -S*((N(v/100*sqrt(d/365)/2)-N(-v/100*sqrt(d/365)/2))-(N(v/100*sqrt(max(d-1,0)/365)/2)-N(-v/100*sqrt(max(d-1,0)/365)/2)))
+cmp: d ;; 0.25 ;; 30 ;; 2 ;; 3 ;; Exact = ATM value today minus ATM value one day later; below one day the formula overshoots the whole premium | Tam = bugünkü ATM değer eksi bir gün sonraki; bir günün altında formül primin tamamını aşar
 
 @ sot-indexdelta | sot | 13 | 240–241 | sot-13-020 | eq | hedge | exact
 n: Beta-weighted delta and gamma in index terms

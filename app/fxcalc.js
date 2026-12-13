@@ -26,10 +26,18 @@
     const q = p - 0.5, r = q * q;
     return (((((a[0] * r + a[1]) * r + a[2]) * r + a[3]) * r + a[4]) * r + a[5]) * q / (((((b[0] * r + b[1]) * r + b[2]) * r + b[3]) * r + b[4]) * r + 1);
   }
+  // log-gamma (Lanczos, g = 7) for exact small-sample formulas
+  function lgamma(x) {
+    const g = [0.99999999999980993, 676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059, 12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+    if (x < 0.5) return Math.log(Math.PI / Math.abs(Math.sin(Math.PI * x))) - lgamma(1 - x);
+    x -= 1; let a = g[0]; const t = x + 7.5;
+    for (let i = 1; i < 9; i++) a += g[i] / (x + i);
+    return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+  }
   const npdf = (x) => Math.exp(-x * x / 2) / Math.sqrt(2 * Math.PI);
   const FN = {
     sqrt: Math.sqrt, ln: Math.log, log: Math.log, exp: Math.exp, abs: Math.abs, min: Math.min, max: Math.max, pow: Math.pow,
-    N: ncdf, n: npdf, Ninv: ninv, floor: Math.floor, round: Math.round, asin: Math.asin, fact: (n) => { n = Math.round(n); if (n < 0 || n > 170) return NaN; let f = 1; for (let i = 2; i <= n; i++) f *= i; return f; }, acos: Math.acos, atan: Math.atan, sin: Math.sin, cos: Math.cos,
+    N: ncdf, n: npdf, Ninv: ninv, floor: Math.floor, round: Math.round, asin: Math.asin, fact: (n) => { n = Math.round(n); if (n < 0 || n > 170) return NaN; let f = 1; for (let i = 2; i <= n; i++) f *= i; return f; }, acos: Math.acos, atan: Math.atan, sin: Math.sin, cos: Math.cos, lgamma,
   };
   const CONST = { pi: Math.PI, e: Math.E };
 

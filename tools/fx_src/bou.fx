@@ -126,7 +126,8 @@ x: Zero rates and dividends, near ATM only; accuracy degrades quickly away from 
 x.tr: Sıfır faiz ve temettü, yalnızca ATM civarı; strike'tan uzaklaştıkça doğruluk hızla bozulur (%5 OTM strike için \(\ln(S/K)\) kısayolu −%4,88 yerine −%5 verir).
 also: ben | 2 | 41–44 | ben-02-004
 also: sot | 5 | 66–71 | sot-05-004,sot-05-008
-calc: v=32 "Vol %|Vol %"; T=1 "Years|Yıl" => "Price % of spot|Fiyat (spot %)" p = 0.4*v*sqrt(T) ; "Vega (% per vol pt)|Vega (vol puanı başına %)" = 0.4*sqrt(T) ; "Delta|Delta" = 0.5+0.2*v/100*sqrt(T) ; "Gamma (% delta per 1% move)|Gamma (%1 hareket başına % delta)" = 0.4/(v/100*sqrt(T)) ; "Rho (% per 1% rate)|Rho (%1 faiz başına %)" = 100*(0.5+0.2*v/100*sqrt(T))/100-p/100*T
+calc: v=32 "Vol %|Vol %"; T=1 "Years|Yıl" => "Price % of spot|Fiyat (spot %)" p = 0.4*v*sqrt(T) ; "Vega (% per vol pt)|Vega (vol puanı başına %)" = 0.4*sqrt(T) ; "Delta|Delta" = 0.5+0.2*v/100*sqrt(T) ; "Gamma (% delta per 1% move)|Gamma (%1 hareket başına % delta)" = 0.4/(v/100*sqrt(T)) ; "Rho (% per 1% rate)|Rho (%1 faiz başına %)" = 100*(0.5+0.2*v/100*sqrt(T))/100-p/100*T ; "Exact BS price, r = 0 (% of spot)|Tam BS fiyatı, r = 0 (spot %)" = 100*(N(v/100*sqrt(T)/2)-N(-v/100*sqrt(T)/2))
+cmp: T ;; 0.05 ;; 10 ;; 1 ;; 6 ;; Price as % of spot; exact = Black-Scholes ATM call with r = q = 0 | Spotun %'si olarak fiyat; tam = r = q = 0 ile Black-Scholes ATM call
 
 @ bou-surfacearb | bou | 6 | 102–103 | bou-06-009 | vol | arb | exact
 n: Arbitrage-free conditions for a call price grid
@@ -423,7 +424,8 @@ r: Illustrative: a DİBS portfolio with duration 3 and convexity 15 loses about 
 r.tr: Örnek (temsili): durasyonu 3, konveksitesi 15 olan bir DİBS portföyü 200 bp yükselişte yaklaşık \(3 \times \%2 - \tfrac12 \times 15 \times 0,02^2 = \%5,7\) kaybeder.
 x: A Taylor approximation; large moves and non-parallel curve shifts need full revaluation.
 x.tr: Taylor yaklaşımıdır; büyük hareketler ve paralel olmayan eğri kaymaları tam yeniden değerleme ister.
-calc: D=5 "Duration|Durasyon"; C=0 "Convexity|Konveksite"; dr=1 "Rate change %|Faiz değişimi %" => "Price change %|Fiyat değişimi %" = 100*(-D*dr/100+0.5*C*(dr/100)^2)
+calc: D=5 "Duration|Durasyon"; C=0 "Convexity|Konveksite"; dr=1 "Rate change %|Faiz değişimi %" => "Price change %|Fiyat değişimi %" = 100*(-D*dr/100+0.5*C*(dr/100)^2) ; "Exact, zero-coupon bond with maturity D (continuous yield) %|Tam, vadesi D olan sıfır kuponlu tahvil (sürekli getiri) %" = 100*(exp(-D*dr/100)-1)
+cmp: dr ;; -5 ;; 5 ;; 1 ;; 2 ;; Exact reference: a zero-coupon bond whose maturity equals D, continuous compounding; set convexity to 0 to see duration alone | Tam referans: vadesi D'ye eşit sıfır kuponlu tahvil, sürekli bileşik; yalnız durasyonu görmek için konveksiteyi 0 bırak
 also: tal | 10 | 183–187 | tal-10-012
 
 @ bou-zcforward | bou | 17 | 267–269 | bou-17-007,bou-17-009,bou-20-002 | rates | conv | exact
@@ -556,6 +558,7 @@ r.tr: Örnek (temsili): yüksek enflasyonda çıkarma yanıltır: nominal %50 ve
 x: The subtraction is only accurate for low rates and inflation.
 x.tr: Çıkarma yalnızca düşük faiz ve enflasyonda doğrudur.
 calc: i=50 "Nominal rate %|Nominal faiz %"; p=40 "Inflation %|Enflasyon %" => "Real rate ≈ (subtract) %|Reel faiz ≈ (çıkarma) %" = i-p ; "Real rate exact %|Reel faiz tam %" = 100*((1+i/100)/(1+p/100)-1)
+cmp: p ;; 0 ;; 80 ;; 1 ;; 2 ;; Exact = Fisher: (1 + i)/(1 + π) − 1 | Tam = Fisher: (1 + i)/(1 + π) − 1
 
 @ bou-copula | bou | 20 | 313–319 | bou-20-010,bou-20-011,bou-20-012,bou-20-013,bou-20-014,bou-19-007 | multi | price | exact
 n: Gaussian copula and the double-digital price

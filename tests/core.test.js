@@ -152,3 +152,23 @@ test("normalizeBookState keeps 1.0.0 data and default of 20 new cards", () => {
   assert.deepEqual(n.settings.scope, [0, 1], "new chapter joins scope automatically");
   assert.deepEqual(n.cards, old.cards); assert.equal(n.log[0].e, "1|x-0-0|3");
 });
+
+test("Dirty Formulas user data: backup round trip and merge", () => {
+  const books = {};
+  const b = C.makeBackup(books, { lang: "tr" }, { fx: { fav: { a: 5 }, notes: { a: { md: "mine", at: 10 } } } }, "1.3.0", Date.UTC(2026, 11, 13));
+  assert.deepEqual(b.fx, { fav: { a: 5 }, notes: { a: { md: "mine", at: 10 } } });
+  const empty = C.makeBackup(books, { lang: "tr" }, { fx: { fav: {}, notes: {} } }, "1.3.0", 0);
+  assert.equal(empty.fx, undefined);
+  const parsed = C.parseBackup(JSON.parse(JSON.stringify(Object.assign(b, { books: {} }))), {}, "pfe");
+  assert.ok(parsed.fx);
+  const cur = { fav: { b: 1 }, notes: { a: { md: "newer local", at: 20 }, c: { md: "keep", at: 1 } } };
+  const inc = { fav: { a: 5, zz: 1 }, notes: { a: { md: "older", at: 10 }, d: { md: "new", at: 3 }, zz: { md: "x", at: 9 } } };
+  const m = C.mergeFxUser(cur, inc, (id) => id !== "zz");
+  assert.deepEqual(Object.keys(m.fav).sort(), ["a", "b"]);
+  assert.equal(m.notes.a.md, "newer local");
+  assert.equal(m.notes.c.md, "keep");
+  assert.equal(m.notes.d.md, "new");
+  assert.equal(m.notes.zz, undefined);
+  const m2 = C.mergeFxUser(cur, { notes: { a: { md: "even newer", at: 30 } } });
+  assert.equal(m2.notes.a.md, "even newer");
+});

@@ -9,6 +9,7 @@
 //                          / worked example ("[book] " prefix = the book's own numbers) / real-life example / limits
 //   calc: inputs => outputs   (see app/fxcalc.js)
 //   also: book | chapter | pages | card ids   — the same formula in another book (repeatable)
+//   cmp: input ;; min ;; max ;; dirty output # ;; exact output # ;; note EN | note TR   — dirty vs exact chart (outputs 1-based)
 // Guides: tools/fx_src/_guides.fx with "## asset.purpose" headings followed by "en:" and "tr:" lines.
 "use strict";
 const fs = require("fs");
@@ -39,6 +40,7 @@ function parseItems(file) {
     const [, key, tr, val] = m;
     if (key === "v") { const s = val.split("::").map((x) => x.trim()); if (s.length !== 3) throw new Error(`${where}: v needs 3 parts`); cur.v.push(s); return; }
     if (key === "f" || key === "fx" || key === "calc") { cur[key] = val; return; }
+    if (key === "cmp") { const s = val.split(";;").map((x) => x.trim()); if (s.length !== 6) throw new Error(`${where}: cmp needs 6 parts`); const nt = s[5].split("|").map((x) => x.trim()); cur.cmp = { x: s[0], lo: Number(s[1]), hi: Number(s[2]), d: Number(s[3]), e: Number(s[4]), note: { en: nt[0], tr: nt[1] || nt[0] } }; return; }
     if (key === "also") { const s = val.split("|").map((x) => x.trim()); if (s.length !== 4) throw new Error(`${where}: also needs book|ch|pages|cards`); (cur.also = cur.also || []).push({ b: s[0], ch: Number(s[1]), pg: s[2], cards: s[3].split(",").map((x) => x.trim()).filter(Boolean) }); return; }
     if (!PAIR.includes(key)) throw new Error(`${where}: unknown key ${key}`);
     cur[key] = cur[key] || {};

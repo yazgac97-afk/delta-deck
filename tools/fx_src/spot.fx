@@ -232,3 +232,4 @@ r.tr: Örnek (temsili): bir hisse 250 işlem gününde hiç %10'dan fazla boşlu
 x: Assumes constant p and independent observations; it is an upper bound using no situation-specific information.
 x.tr: Sabit p ve bağımsız gözlemler varsayar; duruma özgü hiçbir bilgi kullanmayan bir üst sınırdır.
 calc: n=30 "Observations without the event|Olaysız gözlem sayısı" => "95% upper bound %|%95 üst sınır %" = 300/n ; "Exact bound %|Tam sınır %" = 100*(1-0.05^(1/n))
+cmp: n ;; 5 ;; 200 ;; 1 ;; 2 ;; Exact 95% bound: 1 − 0.05^(1/n) | Tam %95 sınır: 1 − 0,05^(1/n)
