@@ -327,6 +327,7 @@ r.tr: Örnek (temsili): TL bazlı bir yatırımcı USD cinsinden bir endeks üze
 x: Sign conventions for ρ depend on how FX is quoted (domestic per foreign vs. the reverse); check before plugging in. Correlation is unstable.
 x.tr: ρ'nun işaret konvansiyonu kurun nasıl kote edildiğine bağlıdır (yabancı başına yerli ya da tersi); yerleştirmeden önce kontrol et. Korelasyon kararsızdır.
 calc: s=25 "Security vol %|Menkul vol %"; f=12 "FX vol %|Kur vol %"; rho=0.3 "Correlation|Korelasyon" => "Composite vol %|Composite vol %" = sqrt(s^2+f^2+2*rho*s*f) ; "Quanto dividend add-on %|Quanto temettü eki %" = rho*s*f/100
+also: bou | 20 | 311 | bou-20-008
 
 @ ben-impcorr | ben | 6 | 161–164 | ben-06-006,ben-06-007,ben-07-005 | multi | rv | dirty
 n: Implied correlation ≈ index variance / average single-stock variance

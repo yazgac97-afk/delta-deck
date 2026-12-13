@@ -66,6 +66,7 @@ x: Real forwards use each currency's money-market convention (simple rates, ACT/
 x.tr: Gerçek forward'lar her para biriminin para piyasası konvansiyonunu (basit faiz, ACT/360 ya da ACT/365) kullanır ve baz içerir; sürekli faiz kitabın basitleştirmesidir.
 also: bou | 18 | 279–280 | bou-18-002
 calc: S=40 "Spot (dom per for)|Spot (yabancı başına yerli)"; rd=40 "Domestic rate %|Yerli faiz %"; rf=4 "Foreign rate %|Yabancı faiz %"; T=0.25 "Years|Yıl" => "Forward|Forward" F = S*exp((rd-rf)/100*T) ; "Forward points|Forward puanı" = F-S
+also: tal | 22 | 398–402 | tal-22-009
 
 @ bou-skewmeasure | bou | 4 | 53–57 | bou-04-004,bou-04-005 | vol | volest | exact
 n: Skew slope and skew convexity
@@ -534,6 +535,7 @@ x.tr: Kotasyon yönlerine dikkat: \(R_3 = R_1/R_2\) tutsun diye gerekirse bir ç
 calc: s1=8 "Vol R1 %|Vol R1 %"; s2=10 "Vol R2 %|Vol R2 %"; s3=11 "Vol of cross R3 %|Çapraz R3 vol %" => "Implied correlation|Implied korelasyon" = (s1^2+s2^2-s3^2)/(2*s1*s2)
 also: tal | 27 | 438–444 | tal-27-001,tal-27-002
 also: tal | 29 | 455–457 | tal-29-002
+also: tal | 29 | 457–458 | tal-29-003
 
 @ bou-inflation | bou | 18 | 288–291, 301–308 | bou-18-012,bou-18-014,bou-19-011,bou-20-004 | rates | conv | dirty
 n: Real rate ≈ nominal − inflation; inflation caplet; inverse floater
