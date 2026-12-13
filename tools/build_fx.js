@@ -70,6 +70,21 @@ function main() {
   files.forEach((f) => items.push(...parseItems(path.join(SRC, f))));
   const guides = parseGuides(path.join(SRC, "_guides.fx"));
   const errs = [];
+  // overlays: tools/fx_src/deep/*.fx with "@@ id" blocks; each field given replaces the entry's field (deeper text)
+  const DEEP = path.join(SRC, "deep");
+  if (fs.existsSync(DEEP)) fs.readdirSync(DEEP).filter((f) => f.endsWith(".fx")).sort().forEach((f) => {
+    let cur = null;
+    fs.readFileSync(path.join(DEEP, f), "utf8").split(/\r?\n/).forEach((raw, ln) => {
+      const line = raw.trim(); const where = `deep/${f}:${ln + 1}`;
+      if (!line || line.startsWith("#")) return;
+      if (line.startsWith("@@")) { const id = line.slice(2).trim(); cur = items.find((x) => x.id === id); if (!cur) errs.push(`${where}: unknown id ${id}`); if (cur) cur._deep = (cur._deep || 0) + 1; return; }
+      const m = line.match(/^([a-z]+)(\.tr)?:\s?(.*)$/);
+      if (!m || !cur) { errs.push(`${where}: cannot parse`); return; }
+      const [, key, tr, val] = m;
+      if (!PAIR.includes(key)) { errs.push(`${where}: overlay key ${key} not allowed`); return; }
+      cur[key] = Object.assign({}, cur[key] || {}); cur[key][tr ? "tr" : "en"] = val;
+    });
+  });
   const seen = new Set();
   items.forEach((it) => {
     if (seen.has(it.id)) errs.push(`${it._where}: duplicate id ${it.id}`); seen.add(it.id);
@@ -80,7 +95,7 @@ function main() {
     ["n", "w", "u", "i", "h"].forEach((k) => { if (!it[k] || !it[k].en || !it[k].tr) errs.push(`${it._where}: ${it.id} missing ${k} en/tr`); });
     ["e", "r", "x"].forEach((k) => { if (it[k] && (!it[k].en || !it[k].tr)) errs.push(`${it._where}: ${it.id} ${k} needs both en and tr`); });
     if (it.k === "dirty" && !it.x) errs.push(`${it._where}: ${it.id} dirty approximation needs limits (x)`);
-    delete it._where;
+    delete it._where; delete it._deep;
   });
   const ids = new Set(items.map((x) => x.id));
   Object.keys(guides).forEach((k) => { const [a, p] = k.split("."); if (!TAX.assets[a] || (p !== "_" && !TAX.purposes[p])) errs.push(`guide ${k}: unknown asset/purpose`);
