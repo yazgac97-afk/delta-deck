@@ -1,0 +1,75 @@
+# Delta Deck 1.4.0 — Kullanım kılavuzu / User guide
+
+## Türkçe
+
+**Her gün.** Bugün ekranını aç. Tahmini süreye bak. Vaktin azsa **5 / 10 / 15 dk** kısa oturumlarından birini seç, yoksa **Çalışmaya başla**.
+
+**Çalışma döngüsü.** Soruyu oku ve cevabı önce kendin hatırla (sesli ya da kâğıtta). Sonra **Boşluk** ile cevabı aç ve dürüstçe değerlendir:
+- **Tekrar:** hatırlamadın.
+- **Zor:** zorlandın.
+- **İyi:** hatırladın.
+- **Kolay:** hiç düşünmeden.
+
+Butonların altındaki süreler, kaydedilecek aralıkların aynısıdır. Bir değerlendirmeyi geri almak için **Ctrl + Z**.
+
+**Liste kartları.** "Liste maddesi 2 / 3" etiketli kartlarda tek bir madde boş bırakılır. Diğer maddelere bakarak eksik olanı hatırla. Ayarlar → Çalışma'dan kapatılabilir; daha önce çalıştığın kartlar etkilenmez.
+
+**Tüm kitaplar.** Bugün ekranının altındaki panelde her kitabın bekleyen kartları ve süresi görünür. Bir satıra dokununca o kitaba geçersin.
+
+**Dirty Formulas sekmeleri:**
+- **Katalog:** varlık sınıfı ve amaca göre formüller.
+- **Favoriler:** kopya kâğıdın.
+- **Quiz:** formül soruları. Sayısal soruları yazarak cevaplayabilirsin; %1 içinde doğru sayılır.
+- **Kitap dizini:** formüllerin kitaplara göre listesi.
+- **Semboller:** her sembolün farklı kitaplardaki anlamları.
+- **Atölye:** strateji laboratuvarı ve delta hedge simülatörü.
+
+**Formül sayfası.** Hesaplayıcı formülün hemen altındadır. Üstteki çubukla grafik, değişkenler, örnekler, kaynak ya da AI bölümüne atlarsın. Geçersiz bir girdide hesaplayıcı nedenini yazar. Her grafiğin altında **Veri tablosu** vardır.
+
+**AI.** Kendi Claude API anahtarınla çalışır (Ayarlar → AI). İlk istekte neyin gönderileceği sorulur. Her cevapta hangi modelin ne zaman yazdığı görünür; cevaplar kitapla karşılaştırılmamıştır.
+
+**Yedek.** Ayarlar → Veri → Dışa aktar. İçe aktarırken önce bir önizleme gösterilir. Son içe aktarma tek tuşla geri alınabilir.
+
+## English
+
+**Every day.** Open Today and check the time estimate. Pick a **5 / 10 / 15 min** short session if you are short of time; otherwise press **Start studying**.
+
+**The study loop.** Recall the answer first. Then press **Space** and rate honestly:
+- **Again:** you did not recall it.
+- **Hard:** you recalled it with effort.
+- **Good:** you recalled it.
+- **Easy:** you knew it without effort.
+
+The times under the buttons are exactly what will be saved. **Ctrl + Z** undoes a rating.
+
+**List cards.** Cards tagged "List item 2 / 3" blank one item of a numbered list; recall it from the others. You can switch this off in Settings → Study; cards you have already studied are not affected.
+
+**All books.** The panel at the bottom of Today shows due cards and time per book. Tap a row to switch to that book.
+
+**Dirty Formulas tabs:**
+- **Catalog:** formulas by asset class and purpose.
+- **Favourites:** your cheat sheet.
+- **Quiz:** formula questions. You can type numeric answers; they count as right within 1 %.
+- **Book index:** the formulas listed by book.
+- **Symbols:** each symbol's meanings across the books.
+- **Workbench:** the strategy lab and the delta-hedging simulator.
+
+**Formula page.** The calculator sits right under the formula. The bar above it jumps to the chart, variables, examples, source or AI. An invalid input is explained. Every chart has a **Data table**.
+
+**AI.** Runs with your own Claude API key (Settings → AI). The first request asks what will be sent. Every answer shows which model wrote it and when; answers are not checked against the book.
+
+**Backup.** Settings → Data → Export. An import shows a preview first, and the last import can be undone with one button.
+
+## Kısayollar / Shortcuts
+
+| Tuş / Key | Türkçe | English |
+|---|---|---|
+| Space | Cevabı göster | Reveal the answer |
+| 1 · 2 · 3 · 4 | Tekrar · Zor · İyi · Kolay | Again · Hard · Good · Easy |
+| Ctrl + Z | Son değerlendirmeyi geri al | Undo the last rating |
+| Ctrl + K | Komut paleti | Command palette |
+| ↑ ↓ · Enter | Palette gezin, aç | Move and open in the palette |
+| / | Kart araması | Card search |
+| ← / → | Önceki / sonraki kart (Oku) | Previous / next card (Read) |
+| 1–4 · Enter | Quiz: şık seç · sonraki | Quiz: pick an option · next |
+| Esc | Paneli ya da pencereyi kapat | Close a panel or dialog |

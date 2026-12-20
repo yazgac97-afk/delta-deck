@@ -74,3 +74,22 @@ test("real data: list children are unique and never collide with card ids", () =
   }
   assert.equal(parents, 78); assert.equal(kids, 272);
 });
+
+test("migration: a v1.3.0 backup with a studied list card imports unchanged into 1.4.0", () => {
+  const d = deckWithList(); const now = at(2026, 12, 20, 10);
+  // what 1.3.0 wrote: same backup format v2, list parent studied, no children ids anywhere
+  let old = C.normalizeBookState(null, d);
+  old = C.applyGrade(old, "L-1", 3, now - 3 * SRS.DAY).state;
+  old = C.applyGrade(old, "P-2", 4, now - 3 * SRS.DAY + 60000).state;
+  const bk = JSON.parse(JSON.stringify(C.makeBackup({ t: old }, { lang: "tr" }, {}, "1.3.0", now - SRS.DAY)));
+  const known = { t: new Set(d.pool.map((c) => c.id)) };
+  const plan = C.planImport({}, C.parseBackup(bk, known, "t"), known, { t: d });
+  const S = plan.result.t;
+  assert.equal(plan.report.t.added, 2); assert.equal(plan.report.t.unavailable, 0);
+  assert.deepEqual(S.cards["L-1"], old.cards["L-1"], "parent schedule identical");
+  assert.equal(S.log.length, 2);
+  // the studied parent keeps being reviewed; its children never appear
+  const act = C.activeFn(S);
+  assert.ok(act(d.byId["L-1"]) && !d.kids.some((k) => act(k)));
+  assert.ok(!Object.keys(S.cards).some((id) => id.includes("~")), "no progress invented for children");
+});

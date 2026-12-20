@@ -614,8 +614,8 @@ html:has(body.fx-printing) { background: #fff; } @media print { html { backgroun
 .palette .dialog { align-self: flex-start; margin-top: 10vh; }
 .pal-q { width: 100%; font-size: 16px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--outline); border-radius: var(--r-ctl); background: var(--inset); color: var(--text); }
 .pal-list { max-height: 52vh; overflow-y: auto; margin-top: var(--sp2); display: flex; flex-direction: column; }
-.pal-g { font-size: 11.5px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); padding: 10px 8px 4px; }
-.pal-i { text-align: left; padding: 8px 10px; min-height: 40px; border: 0; border-radius: var(--r-ctl); background: none; color: var(--text); font: inherit; cursor: pointer; }
+.pal-g { flex-shrink: 0; font-size: 12px; font-weight: 600; letter-spacing: .02em; color: var(--muted); padding: 10px 8px 4px; }
+.pal-i { flex-shrink: 0; line-height: 1.3; text-align: left; padding: 8px 10px; min-height: 40px; border: 0; border-radius: var(--r-ctl); background: none; color: var(--text); font: inherit; cursor: pointer; }
 .pal-i:hover { background: var(--hover); }
 .pal-i[aria-selected="true"] { background: var(--selected); box-shadow: inset 3px 0 0 var(--primary); }
 .pal-hint { margin: var(--sp2) 0 0; }
