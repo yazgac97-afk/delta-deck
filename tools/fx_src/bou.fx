@@ -108,7 +108,7 @@ calc: N=1000000 "Notional|Nominal"; d=0.5635 "Delta|Delta"; S=24.5 "Spot|Spot"; 
 @ bou-atmmental | bou | 5 | 82–86, 349–350 | bou-05-009,bou-22-010 | vol | greeks | dirty
 n: Mental ATM Greeks: vega, price, delta, gamma, rho
 n.tr: Kafadan ATM Greek'ler: vega, fiyat, delta, gamma, rho
-f: \mathcal V_{ATM} \approx 0.4\sqrt{T},\quad C_{ATM} \approx 0.4\,\sigma\sqrt{T},\quad \Delta \approx 0.5 + 0.2\,\sigma\sqrt{T},\quad \Gamma \approx \frac{0.4}{\sigma\sqrt{T}},\quad \rho \approx \Delta - C_{ATM}\cdot T
+f: \mathcal V_{ATM} \approx 0.4\sqrt{T},\quad C_{ATM} \approx 0.4\,\sigma\sqrt{T},\quad \Delta \approx 0.5 + 0.2\,\sigma\sqrt{T},\quad \Gamma \approx \frac{0.4}{\sigma\sqrt{T}},\quad \rho \approx T\,(\Delta - C_{ATM})
 fx: N(x) \approx \tfrac{1}{2} + \frac{x}{\sqrt{2\pi}},\qquad \phi(x) \approx \frac{1}{\sqrt{2\pi}}
 v: S = 100\% :: everything in % of spot, zero rates and dividends :: her şey spotun %'si, faiz ve temettü sıfır
 w: The whole Greek sheet of an ATM option from \(\sigma\) and \(\sqrt{T}\) alone (Table 5.1 of the book).
@@ -117,18 +117,18 @@ u: Checking a pricer, quoting on the phone, estimating OTM prices: OTM ≈ ATM +
 u.tr: Pricer'ı kontrol etmek, telefonda kotasyon vermek, OTM fiyat tahmin etmek: OTM ≈ ATM + Δ × δS, \(\ln(S/K) \approx (S-K)/K\) ile.
 i: Near ATM \(d_1 = \sigma\sqrt{T}/2\) is small, so the normal CDF is a straight line through 0.5 with slope 0.4 and the density is about 0.4. ATM price is linear in vol, so vega ≈ price/σ and volga ≈ 0.
 i.tr: ATM civarında \(d_1 = \sigma\sqrt{T}/2\) küçüktür; normal dağılım 0,5'ten geçen 0,4 eğimli bir doğru, yoğunluk da yaklaşık 0,4'tür. ATM fiyat vol'de doğrusaldır, bu yüzden vega ≈ fiyat/σ ve volga ≈ 0.
-h: Compute \(\sigma\sqrt{T}\) | Price = 0.4 × that; vega = 0.4√T (% per vol point); delta = 0.5 + 0.2σ√T; gamma = 0.4/(σ√T) per 100% move | Rho (per 1% rate): Δ − price × T
-h.tr: \(\sigma\sqrt{T}\)'yi hesapla | Fiyat = 0,4 × bu; vega = 0,4√T (vol puanı başına %); delta = 0,5 + 0,2σ√T; gamma = 0,4/(σ√T), %100 hareket başına | Rho (%1 faiz başına): Δ − fiyat × T
+h: Compute \(\sigma\sqrt{T}\) | Price = 0.4 × that; vega = 0.4√T (% per vol point); delta = 0.5 + 0.2σ√T; gamma = 0.4/(σ√T) per 100% move | Rho (per 1% rate): T × (Δ − price) — the book's example is one year, where this is Δ − price
+h.tr: \(\sigma\sqrt{T}\)'yi hesapla | Fiyat = 0,4 × bu; vega = 0,4√T (vol puanı başına %); delta = 0,5 + 0,2σ√T; gamma = 0,4/(σ√T), %100 hareket başına | Rho (%1 faiz başına): T × (Δ − fiyat) — kitabın örneği bir yıllık; orada bu Δ − fiyat olur
 e: [book] 1-year ATM at 32%: vega ≈ 0.40 (40 bp per vol point), price ≈ 12.8%, delta ≈ 0.564; rho ≈ 0.564 − 0.128 = 0.436% per 1% rates → at 4% rates C ≈ 12.8 + 4 × 0.436 = 14.54% (actual 14.51%); gamma ≈ 1.25% per 1% move.
 e.tr: [book] %32'de 1 yıllık ATM: vega ≈ 0,40 (vol puanı başına 40 bp), fiyat ≈ %12,8, delta ≈ 0,564; rho ≈ 0,564 − 0,128 = %1 faiz başına %0,436 → %4 faizde C ≈ 12,8 + 4 × 0,436 = %14,54 (gerçek %14,51); gamma ≈ %1 hareket başına %1,25.
 r: Illustrative: a salesperson asked for a 6-month ATM call at 28% vol answers "about 7.9%, delta 0.54" without a screen — and is right to a few basis points.
 r.tr: Örnek (temsili): %28 vol'de 6 aylık ATM call fiyatı sorulan bir satışçı ekran olmadan "yaklaşık %7,9, delta 0,54" der — ve birkaç baz puan hatayla haklıdır.
-x: Zero rates and dividends, near ATM only; accuracy degrades quickly away from the strike (the \(\ln(S/K)\) shortcut is −5% vs −4.88% for a 5% OTM strike).
-x.tr: Sıfır faiz ve temettü, yalnızca ATM civarı; strike'tan uzaklaştıkça doğruluk hızla bozulur (%5 OTM strike için \(\ln(S/K)\) kısayolu −%4,88 yerine −%5 verir).
+x: Zero rates and dividends, near ATM only; accuracy degrades quickly away from the strike (the \(\ln(S/K)\) shortcut is −5% vs −4.88% for a 5% OTM strike). Rho scales with maturity: the book's \(\Delta - C\) is its one-year example; for other maturities use \(T(\Delta - C)\) (exact at zero rates: \(T\,N(-d_1)\)).
+x.tr: Sıfır faiz ve temettü, yalnızca ATM civarı; strike'tan uzaklaştıkça doğruluk hızla bozulur (%5 OTM strike için \(\ln(S/K)\) kısayolu −%4,88 yerine −%5 verir). Rho vadeyle ölçeklenir: kitaptaki \(\Delta - C\) bir yıllık örnektir; başka vadeler için \(T(\Delta - C)\) kullan (sıfır faizde tam değer: \(T\,N(-d_1)\)).
 also: ben | 2 | 41–44 | ben-02-004
 also: sot | 5 | 66–71 | sot-05-004,sot-05-008
-calc: v=32 "Vol %|Vol %"; T=1 "Years|Yıl" => "Price % of spot|Fiyat (spot %)" p = 0.4*v*sqrt(T) ; "Vega (% per vol pt)|Vega (vol puanı başına %)" = 0.4*sqrt(T) ; "Delta|Delta" = 0.5+0.2*v/100*sqrt(T) ; "Gamma (% delta per 1% move)|Gamma (%1 hareket başına % delta)" = 0.4/(v/100*sqrt(T)) ; "Rho (% per 1% rate)|Rho (%1 faiz başına %)" = 100*(0.5+0.2*v/100*sqrt(T))/100-p/100*T ; "Exact BS price, r = 0 (% of spot)|Tam BS fiyatı, r = 0 (spot %)" = 100*(N(v/100*sqrt(T)/2)-N(-v/100*sqrt(T)/2))
-cmp: T ;; 0.05 ;; 10 ;; 1 ;; 6 ;; Price as % of spot; exact = Black-Scholes ATM call with r = q = 0 | Spotun %'si olarak fiyat; tam = r = q = 0 ile Black-Scholes ATM call
+calc: v=32 "Vol %|Vol %"; T=1 "Years|Yıl" => "Price % of spot|Fiyat (spot %)" p = 0.4*v*sqrt(T) ; "Vega (% per vol pt)|Vega (vol puanı başına %)" = 0.4*sqrt(T) ; "Delta|Delta" = 0.5+0.2*v/100*sqrt(T) ; "Gamma (% delta per 1% move)|Gamma (%1 hareket başına % delta)" = 0.4/(v/100*sqrt(T)) ; "Rho (% per 1% rate)|Rho (%1 faiz başına %)" = T*(0.5+0.2*v/100*sqrt(T)-p/100) ; "Exact BS rho, r = 0 (% per 1% rate)|Tam BS rho, r = 0 (%1 faiz başına %)" = T*N(-v/100*sqrt(T)/2) ; "Exact BS price, r = 0 (% of spot)|Tam BS fiyatı, r = 0 (spot %)" = 100*(N(v/100*sqrt(T)/2)-N(-v/100*sqrt(T)/2))
+cmp: T ;; 0.05 ;; 10 ;; 1 ;; 7 ;; Price as % of spot; exact = Black-Scholes ATM call with r = q = 0 | Spotun %'si olarak fiyat; tam = r = q = 0 ile Black-Scholes ATM call
 
 @ bou-surfacearb | bou | 6 | 102–103 | bou-06-009 | vol | arb | exact
 n: Arbitrage-free conditions for a call price grid

@@ -21,7 +21,7 @@
       guide: "Deep dive", guide_asset: "Overview", none: "No formula matches these filters.", clear: "Clear filters", results: "{n} formulas",
       back: "Back to the catalog", exact_form: "Exact form it approximates", vars: "Symbols",
       w: "What it shows", u: "What it is for", i: "Intuition", h: "How to use it", e: "Worked example", r: "Real-life example", x: "When it breaks / limits",
-      from_book: "Book's own numbers", illus: "Illustrative", calc: "Try it", calc_reset: "Reset", source: "Source", also: "Also in", open_card: "Open card", related: "Same purpose", copy_tex: "Copy LaTeX", copied: "Copied",
+      from_book: "Book's own numbers", illus: "Illustrative", calc: "Try it", calc_reset: "Reset", calc_nan: "not a number (use 1.5 or 1,5)", calc_undef: "Not defined under these inputs", calc_na: "not defined", calc_nodef: "Not defined under these inputs.", calc_overflow: "Too large to represent — the inputs are far outside realistic ranges.", source: "Source", also: "Also in", open_card: "Open card", related: "Same purpose", copy_tex: "Copy LaTeX", copied: "Copied",
       idx_h: "Every formula in the book's cards, chapter by chapter", idx_ph: "Filter the book index…", idx_n: "{n} cards with formulas", idx_more: "+{n} more",
       ch: "Ch.", p: "p.", fx_of: "{n} formulas", in_book: "in this book", also_tag: "also",
       cmp_h: "Dirty vs exact", cmp_err: "Error of the shortcut (% of exact)", cmp_none: "This shortcut has no closed-form exact counterpart (it needs a model or data), so there is no dirty-vs-exact chart; use the sensitivity chart instead.",
@@ -39,7 +39,7 @@
       guide: "Derin anlatım", guide_asset: "Genel bakış", none: "Bu filtrelere uyan formül yok.", clear: "Filtreleri temizle", results: "{n} formül",
       back: "Kataloğa dön", exact_form: "Yaklaştırdığı tam form", vars: "Semboller",
       w: "Ne gösterir", u: "Ne işe yarar", i: "Sezgi", h: "Nasıl kullanılır", e: "Çözümlü örnek", r: "Gerçek hayat örneği", x: "Ne zaman bozulur / sınırlar",
-      from_book: "Kitabın kendi rakamları", illus: "Temsili", calc: "Dene", calc_reset: "Sıfırla", source: "Kaynak", also: "Ayrıca", open_card: "Kartı aç", related: "Aynı amaç", copy_tex: "LaTeX kopyala", copied: "Kopyalandı",
+      from_book: "Kitabın kendi rakamları", illus: "Temsili", calc: "Dene", calc_reset: "Sıfırla", calc_nan: "sayı değil (1,5 ya da 1.5 yaz)", calc_undef: "Bu girdilerle tanımlı değil", calc_na: "tanımsız", calc_nodef: "Bu girdilerle tanımlı değil.", calc_overflow: "Gösterilemeyecek kadar büyük — girdiler gerçekçi aralığın çok dışında.", source: "Kaynak", also: "Ayrıca", open_card: "Kartı aç", related: "Aynı amaç", copy_tex: "LaTeX kopyala", copied: "Kopyalandı",
       idx_h: "Kitabın kartlarındaki tüm formüller, bölüm bölüm", idx_ph: "Kitap dizininde ara…", idx_n: "Formül içeren {n} kart", idx_more: "+{n} daha",
       ch: "Bl.", p: "s.", fx_of: "{n} formül", in_book: "bu kitapta", also_tag: "ayrıca",
       cmp_h: "Kirli ↔ tam", cmp_err: "Kısayolun hatası (tamın %'si)", cmp_none: "Bu kısayolun kapalı formda tam karşılığı yok (model ya da veri gerektiriyor), o yüzden kirli ↔ tam grafiği yok; duyarlılık grafiğini kullan.",
@@ -200,20 +200,53 @@
     else body = `<p>${txt(body)}</p>`;
     return `<section class="fx-d-sec fx-d-${key}"><h3>${esc(tx(key))}</h3>${body}${extra || ""}</section>`;
   }
+  // input domains from tools/fx_src/_domains.fx (audit A-06); JSON stores ±1e308 for ±∞
+  function domOf(it) {
+    if (!it.dom) return null; if (it._dom) return it._dom;
+    const d = { in: {}, req: it.dom.req || [], out: it.dom.out || {} };
+    Object.entries(it.dom.in || {}).forEach(([k, x]) => (d.in[k] = Object.assign({}, x, { lo: x.lo <= -1e308 ? -Infinity : x.lo, hi: x.hi >= 1e308 ? Infinity : x.hi })));
+    return (it._dom = d);
+  }
+  const fmtIn = (x) => (L() === "tr" ? String(x).replace(".", ",") : String(x));
   function calcBox(it) {
     if (!it.calc || !Calc) return "";
     let sp; try { sp = Calc.parseSpec(it.calc); } catch (e) { return ""; }
-    const s = st(); const saved = (s.calcVals && s.calcVals[it.id]) || {};
-    return `<section class="fx-d-sec fx-calc" data-fx-calc="${it.id}"><h3>⌗ ${esc(tx("calc"))}</h3>
-      <div class="fx-calc-in">${sp.inputs.map((i) => `<label><span>${esc(i[L()] || i.en)}</span><input type="number" step="any" inputmode="decimal" data-in="${i.id}" value="${esc(saved[i.id] !== undefined ? saved[i.id] : i.def)}"></label>`).join("")}</div>
+    const s = st(); const saved = (s.calcVals && s.calcVals[it.id]) || {}; const dom = domOf(it);
+    return `<section class="fx-d-sec fx-calc" id="fx-sec-calc" data-fx-calc="${it.id}"><h3>⌗ ${esc(tx("calc"))}</h3>
+      <div class="fx-calc-in">${sp.inputs.map((i) => { const d = dom && dom.in[i.id]; const rule = d ? Calc.fmtDomain(d, L()) : ""; const hid = `fxin-${it.id}-${i.id}`;
+        return `<label><span>${esc(i[L()] || i.en)}</span><input type="text" inputmode="decimal" autocomplete="off" spellcheck="false" data-in="${i.id}" placeholder="${esc(fmtIn(i.def))}" value="${esc(saved[i.id] !== undefined ? saved[i.id] : fmtIn(i.def))}" aria-describedby="${esc(hid)}"><small class="fx-in-rule" id="${esc(hid)}">${esc(rule)}</small></label>`; }).join("")}</div>
+      <div class="fx-calc-msg" role="status"></div>
       <div class="fx-calc-out" aria-live="polite"></div>
       <button class="btn small ghost" data-fx-calc-reset>${esc(tx("calc_reset"))}</button></section>`;
   }
+  // Reads the inputs (TR or EN decimals); blank = the default shown as placeholder. Returns {vals, bad:[ids]}.
+  function readInputs(box) {
+    const vals = {}, bad = [];
+    box.querySelectorAll("[data-in]").forEach((x) => { const v = Calc.parseNum(x.value); if (v === null) return; if (isNaN(v)) bad.push(x.dataset.in); else vals[x.dataset.in] = v; });
+    return { vals, bad };
+  }
   function paintCalc(box, it) {
-    const sp = Calc.parseSpec(it.calc); const vals = {};
-    box.querySelectorAll("[data-in]").forEach((x) => (vals[x.dataset.in] = x.value === "" ? undefined : Number(String(x.value).replace(",", "."))));
+    const sp = Calc.parseSpec(it.calc); const dom = domOf(it);
+    const { vals, bad } = readInputs(box);
+    const chk = Calc.validate(sp, dom, vals);
+    const badIds = new Set(bad.concat(chk.bad.map((b) => b.id)));
+    box.querySelectorAll("[data-in]").forEach((x) => { const isBad = badIds.has(x.dataset.in); x.setAttribute("aria-invalid", String(isBad)); x.closest("label").classList.toggle("bad", isBad); });
+    const msg = box.querySelector(".fx-calc-msg"); const outBox = box.querySelector(".fx-calc-out");
+    const lab = (id) => { const i = sp.inputs.find((x) => x.id === id); return i ? i[L()] || i.en : id; };
+    const problems = bad.map((id) => `${lab(id)}: ${tx("calc_nan")}`).concat(chk.bad.filter((b) => !bad.includes(b.id)).map((b) => `${lab(b.id)}: ${b.reason[L()] || b.reason.en}`)).concat(chk.req.map((r) => r[L()] || r.en));
+    if (problems.length) {
+      msg.innerHTML = `<b>${esc(tx("calc_undef"))}</b><ul>${problems.map((p) => `<li>${esc(p)}</li>`).join("")}</ul>`;
+      outBox.innerHTML = sp.outputs.map((o) => `<div class="fx-out na"><span>${esc(o[L()] || o.en)}</span><b>—</b></div>`).join("");
+      return;
+    }
+    msg.innerHTML = "";
     const out = Calc.run(sp, vals);
-    box.querySelector(".fx-calc-out").innerHTML = out.map((o) => `<div class="fx-out"><span>${esc(o[L()] || o.en)}</span><b>${esc(Calc.fmt(o.value, L()))}</b></div>`).join("");
+    outBox.innerHTML = out.map((o, k) => {
+      if (isFinite(o.value)) return `<div class="fx-out"><span>${esc(o[L()] || o.en)}</span><b>${esc(Calc.fmt(o.value, L()))}</b></div>`;
+      const note = dom && dom.out && dom.out[k + 1];
+      const why = note ? note[L()] || note.en : (o.value === Infinity || o.value === -Infinity ? tx("calc_overflow") : tx("calc_nodef"));
+      return `<div class="fx-out na"><span>${esc(o[L()] || o.en)}</span><b title="${esc(why)}">${esc(tx("calc_na"))}</b><small>${esc(why)}</small></div>`;
+    }).join("");
   }
   function srcLine(b, ch, pg, cards, primary) {
     const btns = (cards || []).map((id) => `<button class="btn small ghost" data-fx-card="${b}|${id}" title="${esc(id)}">${esc(tx("open_card"))} ${esc(id.replace(/^.*?-?(\d{2}-\d{3})$/, "$1").replace(/^c(\d{2}-\d{3})$/, "$1"))}</button>`).join("");
@@ -245,7 +278,7 @@
     if (cb) {
       paintCalc(cb, it);
       cb.addEventListener("input", () => { const v = {}; cb.querySelectorAll("[data-in]").forEach((x) => (v[x.dataset.in] = x.value)); s.calcVals = s.calcVals || {}; s.calcVals[it.id] = v; H.saveUI(); paintCalc(cb, it); paintChart(it); });
-      cb.querySelector("[data-fx-calc-reset]").onclick = () => { if (s.calcVals) delete s.calcVals[it.id]; H.saveUI(); const sp = Calc.parseSpec(it.calc); sp.inputs.forEach((i) => { const el = cb.querySelector(`[data-in="${i.id}"]`); if (el) el.value = i.def; }); paintCalc(cb, it); paintChart(it); };
+      cb.querySelector("[data-fx-calc-reset]").onclick = () => { if (s.calcVals) delete s.calcVals[it.id]; H.saveUI(); const sp = Calc.parseSpec(it.calc); sp.inputs.forEach((i) => { const el = cb.querySelector(`[data-in="${i.id}"]`); if (el) el.value = fmtIn(i.def); }); paintCalc(cb, it); paintChart(it); };
       bindChart(it);
     }
     col.querySelector("[data-fx-fav]").onclick = () => { toggleFav(it.id); const b = col.querySelector("[data-fx-fav]"); const on = isFav(it.id); b.className = "btn small " + (on ? "fx-fav-on" : "ghost"); b.setAttribute("aria-pressed", on); b.textContent = on ? "★ " + tx("fav_rm") : "☆ " + tx("fav_add"); };
@@ -337,10 +370,11 @@
     const leg = o.series.length > 1 ? `<div class="fx-leg">${o.series.map((s) => `<span><i class="${s.cls}"></i>${esc(s.name)}</span>`).join("")}</div>` : "";
     return leg + g;
   }
-  function curVals(box) { const v = {}; box.querySelectorAll("[data-in]").forEach((x) => { if (x.value !== "") v[x.dataset.in] = Number(String(x.value).replace(",", ".")); }); return v; }
-  function sweep(sp, vals, xid, lo, hi, n) {
+  function curVals(box) { return readInputs(box).vals; }
+  // points outside the input domain or the cross-input requirements are gaps, never interpolated
+  function sweep(sp, vals, xid, lo, hi, n, dom) {
     const xs = [], outs = [];
-    for (let k = 0; k <= n; k++) { const x = lo + (hi - lo) * k / n; const v = Object.assign({}, vals); v[xid] = x; xs.push(x); let o; try { o = Calc.run(sp, v); } catch (e) { o = []; } outs.push(o); }
+    for (let k = 0; k <= n; k++) { const x = lo + (hi - lo) * k / n; const v = Object.assign({}, vals); v[xid] = x; xs.push(x); let o; try { o = dom && !Calc.validate(sp, dom, v).ok ? [] : Calc.run(sp, v); } catch (e) { o = []; } outs.push(o); }
     return { xs, col: (i) => outs.map((o) => (o[i] ? o[i].value : NaN)) };
   }
   function chartBox(it) {
@@ -367,7 +401,7 @@
     if (!box) return;
     const sp = Calc.parseSpec(it.calc); const vals = cbox ? curVals(cbox) : {};
     if (it.cmp) {
-      const c = it.cmp; const r = sweep(sp, vals, c.x, c.lo, c.hi, 80);
+      const c = it.cmp; const r = sweep(sp, vals, c.x, c.lo, c.hi, 80, domOf(it));
       const d = r.col(c.d - 1), e = r.col(c.e - 1);
       const inp = sp.inputs.find((i) => i.id === c.x); const xl = inp ? inp[L()] || inp.en : c.x;
       const err = d.map((v, k) => (Math.abs(e[k]) > 1e-12 ? 100 * (v - e[k]) / Math.abs(e[k]) : NaN));
@@ -378,7 +412,7 @@
     const inp = sp.inputs.find((i) => i.id === xi); const dr = defRange(vals[xi] !== undefined ? vals[xi] : inp.def);
     let lo0 = parseFloat(box.querySelector("[data-slo]").value), hi0 = parseFloat(box.querySelector("[data-shi]").value);
     if (!isFinite(lo0)) lo0 = dr[0]; if (!isFinite(hi0)) hi0 = dr[1]; if (hi0 <= lo0) hi0 = lo0 + Math.max(1, Math.abs(lo0));
-    const r = sweep(sp, vals, xi, lo0, hi0, 80); const outs = Calc.run(sp, vals);
+    const r = sweep(sp, vals, xi, lo0, hi0, 80, domOf(it)); const outs = Calc.run(sp, vals);
     box.querySelector(".fx-sens-plot").innerHTML = svgChart({ xs: r.xs, series: [{ ys: r.col(yi), cls: "sens", name: outs[yi] ? outs[yi][L()] || outs[yi].en : "" }], xLabel: inp[L()] || inp.en, marker: vals[xi], aria: tx("sens_h") });
   }
   function bindChart(it) {

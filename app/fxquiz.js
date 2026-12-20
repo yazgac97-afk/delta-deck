@@ -28,7 +28,10 @@
   const L = () => A.H().L();
   const tx = (k, v) => { let s = (S[L()] && S[L()][k]) || S.en[k] || k; if (v) Object.keys(v).forEach((x) => (s = s.split("{" + x + "}").join(v[x]))); return s; };
   const TYPES = ["use", "which", "break", "kind", "num"];
-  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // seeded PRNG (mulberry32): a round is reproducible from RUN.seed (audit A-05)
+  let rng = Math.random;
+  function seedRng(seed) { let a = seed >>> 0; rng = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const qs = () => { const s = A.st(); s.quiz = s.quiz || {}; s.quiz.stats = s.quiz.stats || {}; s.quiz.cfg = Object.assign({ n: 10, types: ["use", "which", "break", "kind", "num"], asset: "", book: "" }, s.quiz.cfg || {}); return s.quiz; };
   const inBook = (it, b) => !b || it.b === b || (it.also || []).some((a) => a.b === b);
 
@@ -45,20 +48,47 @@
     shuffle(same).concat(shuffle(other)).forEach((x) => { const k = field === "f" ? x.f : A.lo(x[field]); if (out.length < n && !seen.has(k)) { seen.add(k); out.push(x); } });
     return out;
   }
-  // numeric question: perturb the inputs a little, ask for the main (last) output
+  // numeric question: inputs perturbed inside the calculator's domain; the main (last) output is asked.
+  // Distractors come from plausible mistakes (a %/decimal slip, misreading one input by 20–60 %, another output
+  // of the same calculator in the same range), topped up with irregular random factors, so the right answer
+  // cannot be found from fixed ratios between the options (audit A-04). Options must differ after rounding.
+  function domOf(it) { const d = it.dom; if (!d) return null; const o = { in: {}, req: d.req || [] }; Object.entries(d.in || {}).forEach(([k, x]) => (o.in[k] = Object.assign({}, x, { lo: x.lo <= -1e308 ? -Infinity : x.lo, hi: x.hi >= 1e308 ? Infinity : x.hi }))); return o; }
   function numQ(it, probe) {
     const C = window.FXCalc; if (!it.calc || !C) return null;
     let sp; try { sp = C.parseSpec(it.calc); } catch (e) { return null; }
+    const dom = domOf(it);
     const round = (v) => { if (v === 0) return 0; const m = Math.pow(10, Math.floor(Math.log10(Math.abs(v))) - 1); return Math.round(v / m) * m; };
-    for (let tries = 0; tries < (probe ? 1 : 6); tries++) {
+    const show = (x) => C.fmt(x, "en");
+    for (let tries = 0; tries < (probe ? 1 : 8); tries++) {
       const vals = {};
-      sp.inputs.forEach((i) => { vals[i.id] = probe || Number.isInteger(i.def) && Math.abs(i.def) < 4 ? i.def : round(i.def * (0.75 + Math.random() * 0.5)); });
+      sp.inputs.forEach((i) => { const d = dom && dom.in[i.id]; let x = i.def;
+        if (!probe && !(Number.isInteger(i.def) && Math.abs(i.def) < 4)) { const y = round(i.def * (0.75 + rng() * 0.5)); x = d && d.int ? Math.round(y) : y; }
+        vals[i.id] = x; });
+      if (dom && !C.validate(sp, dom, vals).ok) continue;
       let outs; try { outs = C.run(sp, vals); } catch (e) { continue; }
       const k = outs.length - 1; const v = outs[k] && outs[k].value;
       if (!isFinite(v) || Math.abs(v) < 1e-12) continue;
-      const opts = [v, v * 1.25, v * 0.8, v * 2, v * 0.5, -v].filter((x, j, a) => a.findIndex((y) => Math.abs(y - x) < 1e-9 * Math.max(1, Math.abs(x))) === j);
-      const pick = [opts[0]].concat(shuffle(opts.slice(1)).slice(0, 3));
-      return { sp, vals, out: outs[k], v, opts: shuffle(pick) };
+      if (probe) return { sp, vals, out: outs[k], v, opts: [v] };
+      const cand = [];
+      const tryVals = (mod) => { const w = Object.assign({}, vals, mod); if (dom && !C.validate(sp, dom, w).ok) return; try { const r = C.run(sp, w)[k].value; if (isFinite(r)) cand.push(r); } catch (e) {} };
+      sp.inputs.forEach((i) => {
+        const lab = (i.en || "").toLowerCase();
+        if (lab.includes("%")) { tryVals({ [i.id]: vals[i.id] * 100 }); tryVals({ [i.id]: vals[i.id] / 100 }); }
+        const f = 1 + (0.2 + rng() * 0.4) * (rng() < 0.5 ? -1 : 1); tryVals({ [i.id]: vals[i.id] * f });
+      });
+      outs.slice(0, k).forEach((o) => { if (isFinite(o.value) && o.value !== 0 && Math.abs(Math.log(Math.abs(o.value / v))) < Math.log(4)) cand.push(o.value); });
+      // the right answer's rank among the four options is drawn uniformly, so "pick the middle one" is no better than chance
+      const below = Math.floor(rng() * 4), need = { lo: below, hi: 3 - below };
+      const shown = new Set([show(v)]); const pick = [];
+      const ok = (x) => isFinite(x) && Math.abs(x - v) > 0.03 * Math.abs(v) && !shown.has(show(x));
+      const take = (x) => { const side = x < v ? "lo" : "hi"; if (need[side] > 0 && ok(x)) { pick.push(x); shown.add(show(x)); need[side]--; } };
+      shuffle(cand).forEach(take);
+      for (let g = 0; (need.lo > 0 || need.hi > 0) && g < 80; g++) {
+        const side = need.lo > 0 && (need.hi === 0 || rng() < 0.5) ? "lo" : "hi";
+        take(side === "lo" ? v - Math.abs(v) * (0.06 + rng() * 0.55) : v + Math.abs(v) * (0.06 + rng() * 1.2));
+      }
+      if (pick.length < 3) continue;
+      return { sp, vals, out: outs[k], v, opts: shuffle([v].concat(pick)) };
     }
     return null;
   }
@@ -71,7 +101,7 @@
     const bag = cand.slice();
     for (let guard = 0; qsOut.length < n && guard < n * 20 && bag.length; guard++) {
       // weighted draw without replacement
-      const tot = bag.reduce((a, it) => a + weightOf(it.id), 0); let r = Math.random() * tot; let idx = 0;
+      const tot = bag.reduce((a, it) => a + weightOf(it.id), 0); let r = rng() * tot; let idx = 0;
       for (; idx < bag.length - 1; idx++) { r -= weightOf(bag[idx].id); if (r <= 0) break; }
       const it = bag[idx];
       const ts = shuffle(types.filter((t) => canAsk(it, t)));
@@ -123,9 +153,10 @@
     const rs = body.querySelector("#qzReset"); if (rs) rs.onclick = () => { if (window.confirm(tx("reset_q"))) { q.stats = {}; save(); setup(body); } };
   }
   function start(body, only) {
+    const seed = (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0; seedRng(seed);
     const list = build(qs().cfg, only);
     if (!list.length) { body.querySelector("#qzStart") && A.H().toast(tx("empty"), true); return; }
-    RUN = { qs: list, i: 0, answers: [] };
+    RUN = { qs: list, i: 0, answers: [], seed };
     question(body);
   }
   function optHTML(q, o, k) {
@@ -186,5 +217,5 @@
     if (/^[1-4]$/.test(e.key) && RUN.answers[RUN.i] === undefined && Number(e.key) <= q.opts.length) { e.preventDefault(); answer(body, Number(e.key) - 1); }
     else if (e.key === "Enter" && RUN.answers[RUN.i] !== undefined) { const nx = body.querySelector("#qzNext"); if (nx && document.activeElement !== nx) { e.preventDefault(); nx.click(); } }
   });
-  window.DDFxQuiz = { label: (lang) => (S[lang] || S.en).tab, view, _build: (cfg, only) => build(Object.assign({ n: 10, types: TYPES, asset: "", book: "" }, cfg), only) };
+  window.DDFxQuiz = { label: (lang) => (S[lang] || S.en).tab, view, _build: (cfg, only, seed) => { if (seed !== undefined) seedRng(seed); return build(Object.assign({ n: 10, types: TYPES, asset: "", book: "" }, cfg), only); } };
 })();

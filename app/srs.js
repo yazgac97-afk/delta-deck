@@ -4,7 +4,9 @@
    interval fuzz is derived from the card id and its review count, so the interval shown on a
    grade button is exactly the interval that grading saves.
    Transitions are unchanged from 1.0.0; only the fuzz source changed (1.0.0 used Math.random,
-   which could make the preview differ from the saved date by a day on intervals ≥ 3 days). */
+   which could make the preview differ from the saved date by a day on intervals ≥ 3 days).
+   1.4.0: review intervals are fuzzed together so Hard < Good < Easy always holds, and Hard on a
+   single learning/relearning step waits 1.5× the step instead of repeating Again (audit A-01, A-02). */
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -88,7 +90,10 @@
       } else if (grade === 2) {
         const cur = steps[Math.min(s.step, steps.length - 1)];
         const nxt = steps[Math.min(s.step + 1, steps.length - 1)];
-        s.due = now + Math.round((cur + nxt) / 2) * MIN;
+        // on the last (or only) step the average equals the step itself, which made Hard = Again
+        // for relearning cards; there Hard waits 1.5× the step (still shorter than Good)
+        const mins = nxt > cur ? Math.round((cur + nxt) / 2) : Math.round(cur * 1.5);
+        s.due = now + mins * MIN;
       } else if (grade === 3) {
         if (s.step + 1 < steps.length) {
           s.step += 1;
@@ -119,20 +124,32 @@
       s.due = now + c.relearnSteps[0] * MIN;
       return s;
     }
-    const base = Math.max(s.ivl, Math.min(elapsed, s.ivl * 2));
-    let ivl;
-    if (grade === 2) {
-      ivl = Math.max(s.ivl + 1, Math.round(base * c.hardFactor));
-      s.ease = Math.max(c.minEase, s.ease - 0.15);
-    } else if (grade === 3) {
-      ivl = Math.max(s.ivl + 1, Math.round(base * s.ease));
-    } else {
-      ivl = Math.max(s.ivl + 2, Math.round(base * s.ease * c.easyBonus));
-      s.ease = s.ease + 0.15;
-    }
-    s.ivl = Math.min(c.maxIvl, fuzz(ivl, (seed || "") + "|" + s.reps + "|" + grade));
+    const iv = reviewIntervals(prev, now, c, seed, s.reps);
+    if (grade === 2) s.ease = Math.max(c.minEase, s.ease - 0.15);
+    else if (grade === 4) s.ease = s.ease + 0.15;
+    s.ivl = iv[grade];
     s.due = dueAfterDays(now, s.ivl);
     return s;
+  }
+  // Hard, Good and Easy intervals (days) for a review card, computed together so that, after the
+  // deterministic fuzz, Hard ≥ ivl+1 and Hard < Good < Easy always hold (1.3.0 fuzzed each grade on
+  // its own, so Good could equal Hard or Easy). Unchanged otherwise: same bases, factors and seeds.
+  function reviewIntervals(prev, now, c, seed, reps) {
+    const elapsed = Math.max(0, (now - (prev.last || now)) / DAY);
+    const ivl0 = prev.ivl || 0;
+    const base = Math.max(ivl0, Math.min(elapsed, ivl0 * 2));
+    const raw = {
+      2: Math.max(ivl0 + 1, Math.round(base * c.hardFactor)),
+      3: Math.max(ivl0 + 1, Math.round(base * prev.ease)),
+      4: Math.max(ivl0 + 2, Math.round(base * prev.ease * c.easyBonus)),
+    };
+    const f = {};
+    [2, 3, 4].forEach((g) => (f[g] = fuzz(raw[g], (seed || "") + "|" + reps + "|" + g)));
+    f[2] = Math.max(ivl0 + 1, f[2]);
+    f[3] = Math.max(f[2] + 1, f[3]);
+    f[4] = Math.max(f[3] + 1, f[4]);
+    [2, 3, 4].forEach((g) => (f[g] = Math.min(c.maxIvl, f[g])));
+    return f;
   }
 
   // Next due time for each grade — computed with the same function the grade action uses.
@@ -155,6 +172,18 @@
     return (d / 365).toFixed(1) + (tr ? " yıl" : " y");
   }
 
+  // Formats the four grade previews; if rounding would show two different intervals with the same
+  // text (e.g. 33 and 35 days both "1.1 mo"), those buttons show whole days instead.
+  function fmtAll(pv, lang) {
+    const out = {}; [1, 2, 3, 4].forEach((g) => (out[g] = fmt(pv[g], lang)));
+    const tr = lang === "tr";
+    [1, 2, 3, 4].forEach((g) => {
+      const same = [1, 2, 3, 4].filter((h) => h !== g && out[h] === out[g] && pv[h] !== pv[g]);
+      if (same.length) [g].concat(same).forEach((h) => { const d = Math.round(pv[h] / DAY); if (d >= 1) out[h] = d + (tr ? " gün" : d === 1 ? " day" : " days"); });
+    });
+    return out;
+  }
+
   // Classifier shared by Today, the chapter table, statistics and the session queue.
   // Returns 'new' | 'learning' | 'review' and whether the card is due by `cutoff`.
   function classify(state) {
@@ -163,5 +192,5 @@
     return "review";
   }
 
-  return { newState, answer, preview, fmt, startOfDay, dueAfterDays, endOfDay, dayKey, classify, unit, DAY, MIN, DEFAULTS, ROLLOVER_HOUR };
+  return { newState, answer, preview, fmt, fmtAll, startOfDay, dueAfterDays, endOfDay, dayKey, classify, unit, DAY, MIN, DEFAULTS, ROLLOVER_HOUR };
 });

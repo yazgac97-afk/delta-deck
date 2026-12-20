@@ -94,15 +94,20 @@ function readKey() {
     return safeStorage.decryptString(b);
   } catch (e) { return null; }
 }
-function writeKey(k) {
-  if (!k) { try { fs.unlinkSync(keyFile()); } catch (e) {} return; }
+// The key is stored encrypted by the OS (DPAPI on Windows). If the OS cannot encrypt, nothing is written
+// unless the user explicitly accepts an unencrypted file (audit A-13).
+function writeKey(k, allowPlain) {
+  if (!k) { try { fs.unlinkSync(keyFile()); } catch (e) {} return true; }
+  if (!safeStorage.isEncryptionAvailable() && !allowPlain) return false;
   const data = safeStorage.isEncryptionAvailable() ? safeStorage.encryptString(k) : Buffer.from("PLAIN:" + k, "utf8");
   fs.writeFileSync(keyFile(), data);
+  return true;
 }
-const status = () => { const k = readKey(); return k ? { has: true, tail: k.slice(-4) } : { has: false }; };
+function isPlain() { try { const b = fs.readFileSync(keyFile()); return b.length > 6 && b.slice(0, 6).toString() === "PLAIN:"; } catch (e) { return false; } }
+const status = () => { const k = readKey(); return k ? { has: true, tail: k.slice(-4), plain: isPlain() } : { has: false }; };
 
 ipcMain.handle("ai:keyStatus", () => status());
-ipcMain.handle("ai:setKey", (_e, k) => { writeKey(String(k || "").trim()); return status(); });
+ipcMain.handle("ai:setKey", (_e, k, allowPlain) => { const ok = writeKey(String(k || "").trim(), !!allowPlain); return ok ? status() : Object.assign(status(), { error: "no-encryption" }); });
 
 ipcMain.handle("ai:models", async () => {
   const key = readKey();

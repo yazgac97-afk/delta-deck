@@ -1,6 +1,6 @@
 {
   "name": "delta-deck-mobile",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "description": "Delta Deck Android shell (Capacitor) around the shared app/ web core",
   "scripts": {

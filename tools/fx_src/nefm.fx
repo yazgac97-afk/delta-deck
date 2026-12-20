@@ -96,7 +96,7 @@ e: [book] The binomial with \(p = \lambda/n\) converges to the Poisson: \((1 - \
 e.tr: [book] \(p = \lambda/n\) olan binom Poisson'a yakınsar: \((1 - \lambda/n)^n \to e^{-\lambda}\).
 r: Illustrative: with one "crash day" expected every 4 years (λ = 0.25), the chance of at least one in a 1-year option's life is about 22%.
 r.tr: Örnek (temsili): her 4 yılda bir "çöküş günü" beklenirse (λ = 0,25), 1 yıllık bir opsiyonun ömründe en az bir tane görme olasılığı yaklaşık %22'dir.
-calc: L=0.25 "Intensity λ per year|Yıllık yoğunluk λ"; T=1 "Years|Yıl"; k=0 "Number of jumps k|Sıçrama sayısı k" => "P(exactly k)|P(tam k)" = (L*T)^k*exp(-L*T)/fact(k) ; "P(at least one)|P(en az bir)" = 1-exp(-L*T)
+calc: L=0.25 "Intensity λ per year|Yıllık yoğunluk λ"; T=1 "Years|Yıl"; k=0 "Number of jumps k|Sıçrama sayısı k" => "P(exactly k)|P(tam k)" = exp(k*ln(L*T)-L*T-lgamma(k+1)) ; "P(at least one)|P(en az bir)" = 1-exp(-L*T)
 
 @ nefm-girsanov | nefm | 14 | 316–342 | nefm-14-003,nefm-14-005,nefm-14-007,nefm-14-008,nefm-14-009,nefm-14-010 | quant | model | exact
 n: Change of measure: Radon–Nikodym and Girsanov

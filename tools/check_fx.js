@@ -41,6 +41,29 @@ FX.items.forEach((it) => {
     } catch (e) { errs.push(`${it.id}: calc ${e.message}`); }
   }
 });
+// Domain property test (audit A-06): random inputs drawn around the defaults, kept inside each input's domain
+// and the calculator's cross-input requirements, must give finite outputs — except outputs that declare why
+// they can be undefined (out-notes in _domains.fx). Fixed seed, so a failure is reproducible.
+let seed = 20261220; const rnd = () => { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; };
+const unbig = (d) => Object.assign({}, d, { lo: d.lo <= -1e308 ? -Infinity : d.lo, hi: d.hi >= 1e308 ? Infinity : d.hi });
+let propN = 0;
+FX.items.filter((x) => x.calc).forEach((it) => {
+  if (!it.dom) { errs.push(`${it.id}: no input domains`); return; }
+  const sp = FXCalc.parseSpec(it.calc); const dom = { in: {}, req: it.dom.req, out: it.dom.out };
+  Object.entries(it.dom.in).forEach(([k, d]) => (dom.in[k] = unbig(d)));
+  // the boundary itself must be rejected or accepted exactly as declared
+  sp.inputs.forEach((i) => { const d = dom.in[i.id]; if (isFinite(d.lo) && !d.loIn && FXCalc.validate(sp, dom, { [i.id]: d.lo }).ok) errs.push(`${it.id}.${i.id}: open lower bound accepted`); });
+  for (let n = 0; n < 400; n++) {
+    const v = {};
+    sp.inputs.forEach((i) => { const d = dom.in[i.id]; let x = i.def;
+      for (let t = 0; t < 40; t++) { const base = i.def === 0 ? 1 : Math.abs(i.def); let y = rnd() < 0.8 ? i.def + (rnd() * 2 - 1) * base * 1.5 : i.def * (0.25 + 3.75 * rnd()); if (d.int) y = Math.round(y); if (FXCalc.inDomain(y, d)) { x = y; break; } }
+      v[i.id] = x; });
+    if (!FXCalc.validate(sp, dom, v).ok) continue;
+    propN++;
+    FXCalc.run(sp, v).forEach((o, k) => { if (!isFinite(o.value) && !(dom.out && dom.out[k + 1])) errs.push(`${it.id}: in-domain inputs ${JSON.stringify(v)} give non-finite "${o.en}"`); });
+  }
+});
+console.log(`domain property test: ${propN} in-domain input vectors`);
 Object.entries(FX.guides).forEach(([k, g]) => { inline(g.en, "guide " + k); inline(g.tr, "guide " + k + ".tr"); });
 console.log(`${FX.items.length} formulas, ${n} math segments checked, ${FX.items.filter((i) => i.calc).length} calculators`);
 if (errs.length) { console.error(errs.join("\n")); process.exit(1); }

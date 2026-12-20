@@ -8,10 +8,18 @@
 })(typeof self !== "undefined" ? self : this, function () {
   "use strict";
   function ncdf(x) {
-    // Abramowitz–Stegun 7.1.26 on erf, |error| < 1.5e-7 — ample for a study calculator
-    const z = Math.abs(x) / Math.SQRT2, t = 1 / (1 + 0.3275911 * z);
-    const y = 1 - (((((1.061405429 * t - 1.453152027) * t) + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-z * z);
-    return x >= 0 ? 0.5 * (1 + y) : 0.5 * (1 - y);
+    // Hart (1968) double-precision algorithm 5666 (|error| ≈ 1e-14); 1.3.0 used Abramowitz–Stegun 7.1.26
+    // (|error| < 1.5e-7), which left ~2e-5 absolute error on a 100-spot option price.
+    const z = Math.abs(x); let c;
+    if (z > 37) c = 0;
+    else {
+      const e = Math.exp(-z * z / 2);
+      if (z < 7.07106781186547) {
+        let b = 3.52624965998911e-02 * z + 0.700383064443688; b = b * z + 6.37396220353165; b = b * z + 33.912866078383; b = b * z + 112.079291497871; b = b * z + 221.213596169931; b = b * z + 220.206867912376; c = e * b;
+        b = 8.83883476483184e-02 * z + 1.75566716318264; b = b * z + 16.064177579207; b = b * z + 86.7807322029461; b = b * z + 296.564248779674; b = b * z + 637.333633378831; b = b * z + 793.826512519948; b = b * z + 440.413735824752; c = c / b;
+      } else { let b = z + 0.65; b = z + 4 / b; b = z + 3 / b; b = z + 2 / b; b = z + 1 / b; c = e / b / 2.506628274631; }
+    }
+    return x > 0 ? 1 - c : c;
   }
   function ninv(p) {
     // Acklam's rational approximation of the inverse normal CDF (relative error < 1.2e-9)
@@ -110,11 +118,67 @@
     const v = {}; sp.inputs.forEach((i) => (v[i.id] = vals && vals[i.id] !== undefined && vals[i.id] !== "" ? Number(vals[i.id]) : i.def));
     return sp.outputs.map((o) => { let r; try { r = evaluate(o.ast, v); } catch (e) { r = NaN; } if (o.id) v[o.id] = r; return { en: o.en, tr: o.tr, value: r }; });
   }
+  // ---------- domains (audit A-06) ----------
+  // dom: {in: {id: {lo, hi, loIn, hiIn, int}}, req: [{src, ast, ge, en, tr}]} — from tools/fx_src/_domains.fx
+  function parseInterval(s) {
+    const m = String(s).trim().match(/^([\[(])\s*([^,]+)\s*,\s*([^\])]+)\s*([\])])\s*(int)?$/);
+    if (!m) throw new Error("Bad interval " + s);
+    const num = (x) => (x.trim() === "inf" ? Infinity : x.trim() === "-inf" ? -Infinity : Number(x));
+    const d = { lo: num(m[2]), hi: num(m[3]), loIn: m[1] === "[", hiIn: m[4] === "]", int: !!m[5] };
+    if (!(d.lo <= d.hi) || isNaN(d.lo) || isNaN(d.hi)) throw new Error("Bad interval " + s);
+    return d;
+  }
+  function inDomain(v, d) {
+    if (!isFinite(v)) return false;
+    if (d.int && Math.round(v) !== v) return false;
+    if (v < d.lo || (v === d.lo && !d.loIn)) return false;
+    if (v > d.hi || (v === d.hi && !d.hiIn)) return false;
+    return true;
+  }
+  const big = (x) => { const a = Math.abs(x); return a >= 1e6 ? x.toExponential(0).replace("e+", "e") : String(x); };
+  function fmtDomain(d, lang) {
+    const tr = lang === "tr"; const f = (x) => (tr ? big(x).replace(".", ",") : big(x));
+    const parts = [];
+    if (isFinite(d.lo)) parts.push(f(d.lo) + (d.loIn ? " ≤" : " <"));
+    parts.push("x");
+    if (isFinite(d.hi)) parts.push((d.hiIn ? "≤ " : "< ") + f(d.hi));
+    let s = parts.join(" ");
+    if (d.int) s += tr ? ", tam sayı" : ", whole number";
+    return s;
+  }
+  // Locale-aware number entry: accepts 1.5 and 1,5 (and 1e-3); rejects anything else. Blank → null.
+  function parseNum(raw) {
+    let s = String(raw == null ? "" : raw).trim().replace(/\s/g, "").replace(/−/g, "-");
+    if (!s) return null;
+    if (/^-?\d{1,3}(\.\d{3})+(,\d+)?$/.test(s)) s = s.replace(/\./g, "").replace(",", "."); // 1.234,5
+    else if (/^-?\d{1,3}(,\d{3})+(\.\d+)?$/.test(s)) s = s.replace(/,/g, "");               // 1,234.5
+    else s = s.replace(",", ".");
+    if (!/^[-+]?(\d+\.?\d*|\.\d+)([eE][-+]?\d+)?$/.test(s)) return NaN;
+    return Number(s);
+  }
+  // Returns {ok, bad: [{id, reason:{en,tr}}], req: [{en,tr}]}. vals: numbers (null/undefined = default).
+  function validate(sp, dom, vals) {
+    const out = { ok: true, bad: [], req: [] };
+    const v = {};
+    sp.inputs.forEach((i) => {
+      const x = vals && vals[i.id] !== undefined && vals[i.id] !== null ? vals[i.id] : i.def;
+      v[i.id] = x;
+      const d = dom && dom.in && dom.in[i.id];
+      if (typeof x !== "number" || isNaN(x)) { out.ok = false; out.bad.push({ id: i.id, reason: { en: "not a number", tr: "sayı değil" } }); return; }
+      if (d && !inDomain(x, d)) { out.ok = false; out.bad.push({ id: i.id, reason: { en: "must satisfy " + fmtDomain(d, "en"), tr: "şu aralıkta olmalı: " + fmtDomain(d, "tr") } }); }
+    });
+    if (out.ok && dom && dom.req) dom.req.forEach((r) => {
+      let x; try { x = evaluate(r.ast || (r.ast = parse(r.src)), v); } catch (e) { x = NaN; }
+      if (!(r.ge ? x >= 0 : x > 0)) { out.ok = false; out.req.push({ en: r.en, tr: r.tr }); }
+    });
+    return out;
+  }
+
   function fmt(x, lang) {
     if (!isFinite(x)) return "—";
     const a = Math.abs(x);
     const d = a >= 1000 ? 2 : a >= 100 ? 3 : a >= 1 ? 4 : 6;
     return Number(x.toFixed(d)).toLocaleString(lang === "tr" ? "tr-TR" : "en-GB", { maximumFractionDigits: d });
   }
-  return { parse, evaluate, parseSpec, run, fmt, ncdf, npdf };
+  return { parse, evaluate, parseSpec, run, fmt, ncdf, npdf, parseInterval, inDomain, fmtDomain, parseNum, validate };
 });

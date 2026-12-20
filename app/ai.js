@@ -12,8 +12,9 @@
   const MODELS = [
     ["claude-sonnet-5-5", { en: "Sonnet 5.5 — balanced (default)", tr: "Sonnet 5.5 — dengeli (varsayılan)" }],
     ["claude-haiku-5-5", { en: "Haiku 5.5 — fastest, cheapest", tr: "Haiku 5.5 — en hızlı, en ucuz" }],
-    ["claude-opus-5-5", { en: "Opus 5.5 — strongest", tr: "Opus 5.5 — en güçlü" }],
-  ];
+    ["claude-opus-5-5", { en: "Opus 5.5 — most capable 5.5 model", tr: "Opus 5.5 — en yetenekli 5.5 modeli" }],
+    ["claude-fable-5-2", { en: "Fable 5.2 — deepest reasoning, slowest", tr: "Fable 5.2 — en derin akıl yürütme, en yavaş" }],
+  ]; // IDs as listed on platform.claude.com/docs/en/models/overview (checked 2026-12-20); "Load models" uses the live list
   const ACTIONS = [
     ["explain", { en: "Explain More", tr: "Daha fazla açıkla" }, "Explain this more deeply than the card does: build it up step by step, define every technical term, and show how it follows from the book's logic (cash-flow diagram / contract equation where relevant)."],
     ["intuition", { en: "Intuition", tr: "Sezgi" }, "Give the intuition: a mental picture of what is really going on, why it makes sense, what drives the result, one good analogy, and what happens when a key input moves. Light on formalism."],
@@ -54,7 +55,7 @@
       open_card: "Open card", s_fx: "This formula", s_grp: "Purpose group", ph_fx: "Ask anything about this formula… (Enter = send, Shift+Enter = new line)", grp_scope: "Group scope: {n} formulas with the same asset class and purpose.", payload_fx: "Only this formula's catalog entry (and, for group scope, the other entries of its group) is sent — no cards, notes, backups, files or your key.", local_note_fx: "From this formula's catalog entry — no AI involved.", open_fx: "Open formula",
       edit: "Edit", save: "Save", edited: "Edited by you", revert: "Revert to AI original", edit_hint: "Markdown and LaTeX (\\( … \\), \\[ … \\]) are kept. Ctrl+Enter saves, Esc cancels.", edited_note: "You edited this answer; follow-up questions use your version. The AI original is kept.",
       set_h: "✦ AI assistant", set_p: "The AI actions call Claude with your own Anthropic API key. The key is stored by the operating system's secure storage on this device, used only by the native side, and never put into backups.",
-      key: "Claude API key", key_ph: "sk-ant-…", key_save: "Save key", key_del: "Remove key", key_ok: "Key saved", key_has: "Key saved (ending …", key_none: "No key yet. Create one at console.anthropic.com › API keys.",
+      key: "Claude API key", key_ph: "sk-ant-…", key_save: "Save key", key_del: "Remove key", key_ok: "Key saved", key_ok_plain: "Key saved without encryption on this device", key_plain_h: "No secure key storage on this computer", key_plain_q: "The operating system cannot encrypt the key here, so it would be stored as plain text in the app's data folder. Anyone with access to your user account could read it. Store it anyway?", key_plain_ok: "Store unencrypted", key_not_saved: "Key not saved", key_has: "Key saved (ending …", key_none: "No key yet. Create one at console.anthropic.com › API keys.",
       model: "Model", model_custom: "Custom model ID", model_load: "Load available models", model_loaded: "{n} models available to your key", model_hint: "Model IDs change over time. Load the list from your account or type one, then test the connection.",
       web: "Allow web search for current facts (sources and dates shown)", len: "Default answer length", test: "Test connection", test_ok: "Connection works ✓", testing: "Testing…",
     },
@@ -71,7 +72,7 @@
       open_card: "Kartı aç", s_fx: "Bu formül", s_grp: "Amaç grubu", ph_fx: "Bu formül hakkında ne istersen sor… (Enter = gönder, Shift+Enter = yeni satır)", grp_scope: "Grup kapsamı: aynı varlık sınıfı ve amaçtaki {n} formül.", payload_fx: "Yalnızca bu formülün katalog kaydı (grup kapsamında grubun diğer kayıtları da) gönderilir — kart, not, yedek, dosya ya da anahtarın gitmez.", local_note_fx: "Bu formülün katalog kaydından — AI kullanılmadı.", open_fx: "Formülü aç",
       edit: "Düzenle", save: "Kaydet", edited: "Senin düzenlemen", revert: "AI orijinaline dön", edit_hint: "Markdown ve LaTeX (\\( … \\), \\[ … \\]) korunur. Ctrl+Enter kaydeder, Esc iptal eder.", edited_note: "Bu cevabı düzenledin; devam soruları senin sürümünü kullanır. AI orijinali saklanıyor.",
       set_h: "✦ Yapay zekâ asistanı", set_p: "AI işlemleri Claude'u senin Anthropic API anahtarınla çağırır. Anahtar bu cihazda işletim sisteminin güvenli deposunda tutulur, sadece yerel taraf kullanır ve yedeklere hiç girmez.",
-      key: "Claude API anahtarı", key_ph: "sk-ant-…", key_save: "Anahtarı kaydet", key_del: "Anahtarı sil", key_ok: "Anahtar kaydedildi", key_has: "Anahtar kayıtlı (sonu …", key_none: "Henüz anahtar yok. console.anthropic.com › API keys bölümünden oluştur.",
+      key: "Claude API anahtarı", key_ph: "sk-ant-…", key_save: "Anahtarı kaydet", key_del: "Anahtarı sil", key_ok: "Anahtar kaydedildi", key_ok_plain: "Anahtar bu cihazda şifrelenmeden kaydedildi", key_plain_h: "Bu bilgisayarda güvenli anahtar deposu yok", key_plain_q: "İşletim sistemi anahtarı burada şifreleyemiyor; anahtar uygulamanın veri klasöründe düz metin olarak saklanır. Kullanıcı hesabına erişen biri okuyabilir. Yine de kaydedilsin mi?", key_plain_ok: "Şifresiz kaydet", key_not_saved: "Anahtar kaydedilmedi", key_has: "Anahtar kayıtlı (sonu …", key_none: "Henüz anahtar yok. console.anthropic.com › API keys bölümünden oluştur.",
       model: "Model", model_custom: "Özel model kimliği", model_load: "Mevcut modelleri yükle", model_loaded: "Anahtarına açık {n} model", model_hint: "Model kimlikleri zamanla değişir. Listeyi hesabından yükle ya da birini yaz, sonra bağlantıyı test et.",
       web: "Güncel bilgiler için web aramasına izin ver (kaynak ve tarih gösterilir)", len: "Varsayılan cevap uzunluğu", test: "Bağlantıyı test et", test_ok: "Bağlantı çalışıyor ✓", testing: "Test ediliyor…",
     },
@@ -568,9 +569,19 @@
   function bindSettings(root) {
     const $ = (s) => root.querySelector(s);
     const out = $("#aiTestOut");
-    const paintKey = () => { $("#aiKeyStat").textContent = keyState.has ? `${tx("key_has")}${keyState.tail})` : tx("key_none"); };
+    const paintKey = () => { $("#aiKeyStat").textContent = keyState.has ? `${tx("key_has")}${keyState.tail})` + (keyState.plain ? " — " + tx("key_ok_plain") : "") : tx("key_none"); };
     refreshKey().then(paintKey); paintKey();
-    $("#aiKeySave").onclick = () => { const v = $("#aiKey").value.trim(); if (!v || !api()) return; api().setKey(v).then((s) => { keyState = s; $("#aiKey").value = ""; paintKey(); H.toast(tx("key_ok")); }); };
+    $("#aiKeySave").onclick = () => { const v = $("#aiKey").value.trim(); if (!v || !api()) return;
+      const done = (s) => { keyState = s; $("#aiKey").value = ""; paintKey(); H.toast(tx(s.plain ? "key_ok_plain" : "key_ok")); };
+      api().setKey(v).then(async (s) => {
+        if (s && s.error === "no-encryption") {
+          // the OS cannot encrypt here (no keychain): store unencrypted only with explicit consent
+          const yes = H.confirmDialog ? await H.confirmDialog(tx("key_plain_h"), tx("key_plain_q"), tx("key_plain_ok"), true) : false;
+          if (!yes) { H.toast(tx("key_not_saved"), true); return; }
+          return api().setKey(v, true).then(done);
+        }
+        done(s);
+      }); };
     $("#aiKeyDel").onclick = () => { if (!api()) return; api().setKey("").then((s) => { keyState = s; paintKey(); }); };
     $("#aiModel").onchange = (e) => { ST.cfg.model = e.target.value; saveState(); H.toast(H.t("saved")); };
     $("#aiModelCustom").onchange = (e) => { const v = e.target.value.trim(); if (!v) return; ST.cfg.model = v; saveState(); $("#aiModel").innerHTML = modelOptions(); H.toast(H.t("saved")); };

@@ -70,7 +70,7 @@
       reveal_ng: "Reveal (no grading)", hide: "Hide answer", study_ch: "Study this chapter", study_ch_q: "Study only {c}?", study_ch_p: "Starts a session limited to this chapter. Cards are graded and scheduled normally; your saved study scope does not change.", study_ok: "Start", back_search: "Back to search",
       s_ph: "Search questions, answers, deep dives, notes, chapters… (TR + EN)", s_this: "This book", s_all: "All books", s_any_ch: "All chapters", s_any_type: "All types", s_fig: "Has diagram", s_note: "Has check note", s_results: "{n} results", s_more: "Showing first {n}.", s_in: "matched in", s_empty: "Type at least 2 characters.", s_none: "No matches. Try the other language or a symbol name (sigma, delta…).",
       m_q: "question", m_a: "answer", m_d: "deep dive", m_n: "note", m_c: "chapter", m_t: "card type", m_s: "source",
-      st_scope: "Scope", st_book: "This book", st_all: "All books", st_new: "New", st_learn: "Learning", st_rev_due: "Review — due today", st_rev_later: "Review — later", st_mature: "Mature (≥21 days)", st_ret: "Recall (30 days, reviews)",
+      st_scope: "Scope", st_book: "This book", st_all: "All books", st_new: "New", st_learn: "Learning", st_rev_due: "Review — due today", st_rev_later: "Review — later", st_mature: "Mature (≥21 days)", st_ret: "Recall (30 days, reviews)", st_ret_n: "{ok} of {n} reviews recalled", st_ret_few: "not enough reviews yet ({n} / 20)",
       st_7: "Scheduled — next 7 days", st_14: "Actual — last 14 days", st_events: "review events", st_distinct: "distinct cards", st_table: "Show as table", st_chart: "Show as chart", st_ch: "By chapter", st_total: "Total", st_due: "Due today", st_prog: "Seen",
       st_defs: "Definitions", def_new: "never studied", def_learn: "in learning or relearning steps (minutes)", def_rev: "graduated; scheduled in days", def_mature: "review interval of 21 days or more", def_day: "a study day runs from 04:00 to 04:00 local time",
       day: "Day", count: "Count",
@@ -82,7 +82,7 @@
       exp_done: "Backup exported", transfer_h: "Moving progress between Windows and Android", transfer_p: "On the source device: Settings › Data & Backup › Export all books, then copy the file (cloud drive, e-mail, USB). On the other device: Import backup… — you'll see what will be added before anything changes. Importing merges: a card keeps whichever review is newer, nothing is erased, and re-importing the same file adds nothing. API keys are never in backups.",
       imp_h: "Import preview", imp_file: "File", imp_kind_v2: "Delta Deck backup (v2)", imp_kind_v1: "Delta Deck 1.0.0 export (one book)",
       i_book: "Book", i_add: "Added", i_upd: "Updated", i_same: "Unchanged", i_keep: "Kept (local newer)", i_unav: "Unavailable cards", i_bad: "Invalid records", i_ev: "Events added", i_dup: "Duplicate events",
-      imp_go: "Import", imp_done: "Import complete", imp_fail: "Import failed — nothing was changed:", imp_unknown: "not in this app", imp_unav_note: "Unavailable cards are kept aside and restored automatically if that content is added later.",
+      imp_go: "Import", imp_done: "Import complete", undo_imp_h: "Undo the last import", undo_imp_p: "Before the import of {f} on {at} the app saved the previous state of everything that import changed.", undo_imp: "Restore the state before that import", undo_imp_q: "Progress, favourites, notes and AI threads go back to how they were before the import on {at}. Anything studied since then in the affected books is lost. Continue?", undo_imp_done: "Restored — reloading", imp_fail: "Import failed — nothing was changed:", imp_unknown: "not in this app", imp_unav_note: "Unavailable cards are kept aside and restored automatically if that content is added later.",
       reset_h: "Reset progress", reset_this: "This book only ({b})", reset_all: "All books", reset_what: "Will delete: progress on {c} cards and {e} review events. Settings are kept.", reset_export: "Export a backup first", reset_type: "Type {w} to confirm", reset_word: "RESET", reset_go: "Reset", reset_done: "Progress reset",
       keys_h: "Keyboard shortcuts", k_reveal: "Reveal answer (Study)", k_grade: "Rate a revealed card", k_undo: "Undo last rating", k_browse: "Previous / next card (Read)", k_search: "Search", k_esc: "Close panel or dialog", k_selftest: "Reveal or hide in self-test",
       about_v: "Version", about_store: "Storage", about_mig: "Migrated from", about_none: "Fresh install", about_content: "Bundled content", about_content_v: "{b} books · {s} sets · {c} cards · {d} diagrams", about_lic: "Software licenses", about_priv: "Book texts are not included; cards paraphrase and cite pages. Private distribution.",
@@ -118,7 +118,7 @@
       reveal_ng: "Göster (notsuz)", hide: "Cevabı gizle", study_ch: "Bu bölümü çalış", study_ch_q: "Sadece {c} çalışılsın mı?", study_ch_p: "Bu bölümle sınırlı bir oturum başlar. Kartlar normal şekilde değerlendirilir ve planlanır; kayıtlı çalışma kapsamın değişmez.", study_ok: "Başla", back_search: "Aramaya dön",
       s_ph: "Soru, cevap, derinlemesine, not, bölüm ara… (TR + EN)", s_this: "Bu kitap", s_all: "Tüm kitaplar", s_any_ch: "Tüm bölümler", s_any_type: "Tüm türler", s_fig: "Diyagramlı", s_note: "Kontrol notlu", s_results: "{n} sonuç", s_more: "İlk {n} tanesi gösteriliyor.", s_in: "eşleşen yer", s_empty: "En az 2 karakter yaz.", s_none: "Sonuç yok. Diğer dilde ya da sembol adıyla dene (sigma, delta…).",
       m_q: "soru", m_a: "cevap", m_d: "derinlemesine", m_n: "not", m_c: "bölüm", m_t: "kart türü", m_s: "kaynak",
-      st_scope: "Kapsam", st_book: "Bu kitap", st_all: "Tüm kitaplar", st_new: "Yeni", st_learn: "Öğreniliyor", st_rev_due: "Tekrar — bugün", st_rev_later: "Tekrar — sonra", st_mature: "Oturmuş (≥21 gün)", st_ret: "Hatırlama (30 gün, tekrarlar)",
+      st_scope: "Kapsam", st_book: "Bu kitap", st_all: "Tüm kitaplar", st_new: "Yeni", st_learn: "Öğreniliyor", st_rev_due: "Tekrar — bugün", st_rev_later: "Tekrar — sonra", st_mature: "Oturmuş (≥21 gün)", st_ret: "Hatırlama (30 gün, tekrarlar)", st_ret_n: "{ok} / {n} tekrar hatırlandı", st_ret_few: "henüz yeterli tekrar yok ({n} / 20)",
       st_7: "Planlanan — önümüzdeki 7 gün", st_14: "Gerçekleşen — son 14 gün", st_events: "değerlendirme", st_distinct: "farklı kart", st_table: "Tablo olarak göster", st_chart: "Grafik olarak göster", st_ch: "Bölüm bazında", st_total: "Toplam", st_due: "Bugün zamanı gelen", st_prog: "Görülen",
       st_defs: "Tanımlar", def_new: "hiç çalışılmamış", def_learn: "öğrenme ya da yeniden öğrenme adımlarında (dakikalar)", def_rev: "mezun olmuş; günlerle planlanıyor", def_mature: "tekrar aralığı 21 gün ve üstü", def_day: "çalışma günü yerel saatle 04:00'ten 04:00'e sürer",
       day: "Gün", count: "Sayı",
@@ -130,7 +130,7 @@
       exp_done: "Yedek dışa aktarıldı", transfer_h: "İlerlemeyi Windows ile Android arasında taşıma", transfer_p: "Kaynak cihazda: Ayarlar › Veri ve yedek › Tüm kitapları dışa aktar, sonra dosyayı kopyala (bulut, e-posta, USB). Diğer cihazda: Yedeği içe aktar… — bir şey değişmeden önce neyin ekleneceğini görürsün. İçe aktarma birleştirir: her kartta daha yeni değerlendirme kalır, hiçbir şey silinmez, aynı dosyayı tekrar yüklemek bir şey eklemez. API anahtarları yedeğe hiç girmez.",
       imp_h: "İçe aktarma önizlemesi", imp_file: "Dosya", imp_kind_v2: "Delta Deck yedeği (v2)", imp_kind_v1: "Delta Deck 1.0.0 dışa aktarması (tek kitap)",
       i_book: "Kitap", i_add: "Eklenecek", i_upd: "Güncellenecek", i_same: "Aynı", i_keep: "Korunacak (yerel daha yeni)", i_unav: "Bulunmayan kart", i_bad: "Geçersiz kayıt", i_ev: "Eklenecek olay", i_dup: "Tekrarlanan olay",
-      imp_go: "İçe aktar", imp_done: "İçe aktarma tamam", imp_fail: "İçe aktarma başarısız — hiçbir şey değişmedi:", imp_unknown: "bu uygulamada yok", imp_unav_note: "Bulunmayan kartlar kenarda saklanır; o içerik sonradan eklenirse otomatik geri yüklenir.",
+      imp_go: "İçe aktar", imp_done: "İçe aktarma tamam", undo_imp_h: "Son içe aktarmayı geri al", undo_imp_p: "{at} tarihinde {f} içe aktarılmadan önce uygulama, o aktarmanın değiştirdiği her şeyin önceki halini sakladı.", undo_imp: "O içe aktarmadan önceki hale dön", undo_imp_q: "İlerleme, favoriler, notlar ve AI sohbetleri {at} tarihindeki içe aktarmadan önceki haline döner. O zamandan beri etkilenen kitaplarda çalıştıkların kaybolur. Devam edilsin mi?", undo_imp_done: "Geri yüklendi — yeniden açılıyor", imp_fail: "İçe aktarma başarısız — hiçbir şey değişmedi:", imp_unknown: "bu uygulamada yok", imp_unav_note: "Bulunmayan kartlar kenarda saklanır; o içerik sonradan eklenirse otomatik geri yüklenir.",
       reset_h: "İlerlemeyi sıfırla", reset_this: "Sadece bu kitap ({b})", reset_all: "Tüm kitaplar", reset_what: "Silinecek: {c} karttaki ilerleme ve {e} değerlendirme kaydı. Ayarlar korunur.", reset_export: "Önce yedek al", reset_type: "Onaylamak için {w} yaz", reset_word: "SIFIRLA", reset_go: "Sıfırla", reset_done: "İlerleme sıfırlandı",
       keys_h: "Klavye kısayolları", k_reveal: "Cevabı göster (Çalış)", k_grade: "Açılmış kartı değerlendir", k_undo: "Son değerlendirmeyi geri al", k_browse: "Önceki / sonraki kart (Oku)", k_search: "Ara", k_esc: "Paneli ya da pencereyi kapat", k_selftest: "Kendini testte göster/gizle",
       about_v: "Sürüm", about_store: "Depolama", about_mig: "Taşınan veri", about_none: "Temiz kurulum", about_content: "Paketteki içerik", about_content_v: "{b} kitap · {s} set · {c} kart · {d} diyagram", about_lic: "Yazılım lisansları", about_priv: "Kitap metinleri pakette yok; kartlar özetler ve sayfa verir. Özel dağıtım.",
@@ -573,9 +573,10 @@
     } else {
       const st = S.cards[card.id] || SRS.newState();
       const pv = SRS.preview(st, now(), null, card.id);
+      const ivs = SRS.fmtAll(pv, L());
       [[1, "again"], [2, "hard"], [3, "good"], [4, "easy"]].forEach(([g, k]) => {
         const b = document.createElement("button"); b.className = "grade"; b.dataset.grade = g;
-        const iv = SRS.fmt(pv[g], L());
+        const iv = ivs[g];
         b.setAttribute("aria-label", `${t(k)} — ${t("next_due")} ${iv} (${g})`);
         b.innerHTML = `<span class="gl"><kbd>${g}</kbd>${esc(t(k))}</span><span class="gi">${esc(L() === "tr" ? iv + " sonra" : "in " + iv)}</span>`;
         b.onclick = () => grade(g);
@@ -807,12 +808,14 @@
         if (e.t > n - 30 * SRS.DAY && e.k === "review") { recent++; if (e.g > 1) recentOk++; }
       });
     });
-    const ret = recent ? Math.round((100 * recentOk) / recent) + "%" : "—";
+    // recall rate on scheduled reviews in the last 30 days, with its sample size; below 20 reviews it is not shown (audit A-11)
+    const ret = recent >= 20 ? Math.round((100 * recentOk) / recent) + "%" : "—";
+    const retSub = recent >= 20 ? t("st_ret_n", { ok: nf(recentOk), n: nf(recent) }) : t("st_ret_few", { n: nf(recent) });
     const head = document.createElement("section"); head.className = "panel";
     head.innerHTML = `<div class="row between"><h1 style="margin:0">${esc(t("stats"))}</h1><div class="seg" role="group" aria-label="${esc(t("st_scope"))}"><button data-ss="book" aria-pressed="${statsScope === "book"}">${esc(t("st_book"))}</button><button data-ss="all" aria-pressed="${statsScope === "all"}">${esc(t("st_all"))}</button></div></div>
       <p class="muted small" style="margin:6px 0 0">${esc(statsScope === "all" ? t("st_all") + " · " + nf(BOOKS.length) : BOOK.meta.title)} · ${nf(total)} ${esc(t("cards"))}</p>
       <div class="counts" style="grid-template-columns:repeat(auto-fit,minmax(140px,1fr))">${countBox("st_new", neu, "st-new", "")}${countBox("st_learn", learn, "st-learn", "")}${countBox("st_rev_due", revDue, "st-rev", "")}${countBox("st_rev_later", revLater, "st-rev", "")}${countBox("st_mature", mature, "", "")}
-        <div class="count"><div class="v">${esc(ret)}</div><div class="l">${esc(t("st_ret"))}</div></div></div>`;
+        <div class="count"><div class="v">${esc(ret)}</div><div class="l">${esc(t("st_ret"))}</div><div class="l small muted">${esc(retSub)}</div></div></div>`;
     col.appendChild(head);
     $$("[data-ss]", head).forEach((b) => (b.onclick = () => { statsScope = b.dataset.ss; render({ keepFocus: true }); }));
     const ch = document.createElement("section"); ch.className = "panel";
@@ -936,7 +939,9 @@
       $("#sDeep", tp).onchange = (e) => { S.settings.deepOpen = e.target.checked; saveSoon(); toast(t("saved")); };
     } else if (setTab === "data") {
       tp.innerHTML = `<div class="row"><button class="btn primary" id="expAll">${esc(t("exp_all"))}</button><button class="btn" id="expBook">${esc(t("exp_book"))}</button><button class="btn" id="impBtn">${esc(t("imp"))}</button><button class="btn danger" id="resetBtn">${esc(t("reset"))}</button></div>
-        <h3>${esc(t("transfer_h"))}</h3><p class="hint">${esc(t("transfer_p"))}</p>`;
+        <h3>${esc(t("transfer_h"))}</h3><p class="hint">${esc(t("transfer_p"))}</p>
+        ${Store.get("preimport") ? `<h3>${esc(t("undo_imp_h"))}</h3><p class="hint">${esc(t("undo_imp_p", { at: fmtTime(Store.get("preimport").at), f: Store.get("preimport").file || "" }))}</p><button class="btn" id="undoImp">${esc(t("undo_imp"))}</button>` : ""}`;
+      const ui = $("#undoImp", tp); if (ui) ui.onclick = restorePreImport;
       $("#expAll", tp).onclick = () => exportBackup(BOOKS.map((b) => b.code));
       $("#expBook", tp).onclick = () => exportBackup([BOOK.code]);
       $("#impBtn", tp).onclick = importBackup;
@@ -984,6 +989,9 @@
           const put = {}; Object.entries(plan.result).forEach(([code, st]) => (put["book:" + code] = st));
           if (parsed.ai && AI && AI.importState) put.ai = AI.importState(parsed.ai);
           if (parsed.fx && FXM && FXM.importUser) put.fxuser = FXM.importUser(parsed.fx);
+          // restore point (audit A-12): the previous value of every key this import writes, in the same transaction
+          const prev = {}; Object.keys(put).forEach((k) => { const v = Store.get(k); prev[k] = v === undefined ? null : v; });
+          put.preimport = { at: now(), file: f.name || "", prev };
           try {
             await Store.putMany(put); // one transaction: all books or none
             Object.entries(plan.result).forEach(([code, st]) => (STATES[code] = st));
@@ -992,6 +1000,18 @@
           } catch (err) { e.target.classList.remove("pending"); e.target.disabled = false; toast(t("imp_fail") + " " + err.message, true); }
         };
       } });
+  }
+  async function restorePreImport() {
+    const pi = Store.get("preimport"); if (!pi) return;
+    const ok = await confirmDialog(t("undo_imp_h"), t("undo_imp_q", { at: fmtTime(pi.at) }), t("undo_imp"), true); if (!ok) return;
+    const put = {}, gone = [];
+    Object.entries(pi.prev || {}).forEach(([k, v]) => { if (v === null) gone.push(k); else put[k] = v; });
+    try {
+      if (Object.keys(put).length) await Store.putMany(put);
+      await Store.del(gone.concat(["preimport"]));
+      Object.keys(STATES).forEach((c) => delete STATES[c]);
+      toast(t("undo_imp_done")); setTimeout(() => location.reload(), 600);
+    } catch (e) { toast(t("save_err") + " " + e.message, true); }
   }
   function resetDialog() {
     let scope = "book";
@@ -1076,7 +1096,7 @@
   window.__dd = { state: () => S, book: () => BOOK.code, route: () => route, go, switchBook, undoDepth: () => undoStack.length, persist: () => persist(BOOK.code) };
 
   if (FXM) FXM.init({ L, UI: () => UI, saveUI, route: () => route, go, rerender: (o) => render(Object.assign({ keepScroll: true, keepFocus: true, noScroll: true }, o || {})), math, toast, BOOKS: () => BOOKS, BOOK: () => BOOK, AI: () => AI, openCard: openCardFromFormula, storeGet: Store.get, storePut: Store.put, platform: P.kind, saveFile: P.saveFile, esc });
-  const aiReady = AI ? AI.init({ L, t, loc, DATA: BOOK.data, bookByCode: (code) => BOOKS.find((b) => b.code === code), get BOOK() { return BOOK; }, get DECK() { return DECK; }, BY_ID: () => DECK.byId, chTitle, chLabel, math, toast, esc, goSettings: () => { setTab = "ai"; go("settings"); }, typeOf: (c) => c.t, storeGet: Store.get, storePut: Store.put, META, bookOf: (id) => { const b = BOOKS.find((x) => KNOWN[x.code].has(id)); return b ? b.code : null; } }) : null;
+  const aiReady = AI ? AI.init({ L, t, loc, DATA: BOOK.data, bookByCode: (code) => BOOKS.find((b) => b.code === code), get BOOK() { return BOOK; }, get DECK() { return DECK; }, BY_ID: () => DECK.byId, chTitle, chLabel, math, toast, esc, confirmDialog, goSettings: () => { setTab = "ai"; go("settings"); }, typeOf: (c) => c.t, storeGet: Store.get, storePut: Store.put, META, bookOf: (id) => { const b = BOOKS.find((x) => KNOWN[x.code].has(id)); return b ? b.code : null; } }) : null;
   if (AI && AI.setOpenCard) AI.setOpenCard((id) => openResult(BOOK.code, id));
   render();
   if (aiReady) aiReady.then(() => { if (route === "study" || route === "read" || route === "settings" || route === "formulas") render({ keepScroll: true, keepFocus: true, noScroll: true }); });

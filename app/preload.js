@@ -11,7 +11,7 @@ ipcRenderer.on("ai:event", (_e, m) => {
 
 contextBridge.exposeInMainWorld("neftciAI", {
   keyStatus: () => ipcRenderer.invoke("ai:keyStatus"),
-  setKey: (k) => ipcRenderer.invoke("ai:setKey", k),
+  setKey: (k, allowPlain) => ipcRenderer.invoke("ai:setKey", k, !!allowPlain),
   start: (id, body, cb) => { listeners.set(id, cb); ipcRenderer.send("ai:start", { id, body }); },
   abort: (id) => ipcRenderer.send("ai:abort", id),
   models: () => ipcRenderer.invoke("ai:models"),

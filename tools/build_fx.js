@@ -98,6 +98,38 @@ function main() {
     if (it.k === "dirty" && !it.x) errs.push(`${it._where}: ${it.id} dirty approximation needs limits (x)`);
     delete it._where; delete it._deep;
   });
+  // calculator input domains (audit A-06)
+  const FXCalc = require(path.join(__dirname, "..", "app", "fxcalc.js"));
+  const domFile = path.join(SRC, "_domains.fx");
+  const doms = {};
+  if (fs.existsSync(domFile)) fs.readFileSync(domFile, "utf8").split(/\r?\n/).forEach((raw, ln) => {
+    const line = raw.trim(); const where = `_domains.fx:${ln + 1}`;
+    if (!line || line.startsWith("#")) return;
+    let mo = line.match(/^([A-Za-z0-9-]+)\s+out(\d+)\s+::\s+(.+?)\s+\|\s+(.+)$/);
+    if (mo) { const d = doms[mo[1]] || (doms[mo[1]] = { in: {}, req: [] }); (d.out || (d.out = {}))[mo[2]] = { en: mo[3], tr: mo[4] }; return; }
+    let m = line.match(/^([A-Za-z0-9-]+)\s+req(>=|>)\s+(.+?)\s+::\s+(.+?)\s+\|\s+(.+)$/);
+    if (m) { const d = doms[m[1]] || (doms[m[1]] = { in: {}, req: [] }); try { FXCalc.parse(m[3]); } catch (e) { errs.push(`${where}: ${e.message}`); return; } d.req.push({ src: m[3], ge: m[2] === ">=", en: m[4], tr: m[5] }); return; }
+    m = line.match(/^([A-Za-z0-9-]+)\.([A-Za-z_][A-Za-z0-9_]*)\s+(.+)$/);
+    if (!m) { errs.push(`${where}: cannot parse`); return; }
+    const d = doms[m[1]] || (doms[m[1]] = { in: {}, req: [] });
+    if (d.in[m[2]]) errs.push(`${where}: duplicate domain ${m[1]}.${m[2]}`);
+    try { d.in[m[2]] = FXCalc.parseInterval(m[3]); } catch (e) { errs.push(`${where}: ${e.message}`); }
+  });
+  items.forEach((it) => {
+    if (!it.calc) { if (doms[it.id]) errs.push(`_domains.fx: ${it.id} has no calculator`); return; }
+    let sp; try { sp = FXCalc.parseSpec(it.calc); } catch (e) { errs.push(`${it.id}: calc ${e.message}`); return; }
+    const d = doms[it.id];
+    if (!d) { errs.push(`_domains.fx: no domains for calculator ${it.id}`); return; }
+    const ids = sp.inputs.map((i) => i.id);
+    ids.forEach((i) => { if (!d.in[i]) errs.push(`_domains.fx: missing ${it.id}.${i}`); });
+    Object.keys(d.in).forEach((i) => { if (!ids.includes(i)) errs.push(`_domains.fx: ${it.id}.${i} is not an input`); });
+    const chk = FXCalc.validate(sp, d, {});
+    if (!chk.ok) errs.push(`${it.id}: defaults violate the domain: ${JSON.stringify(chk.bad.concat(chk.req)).slice(0, 200)}`);
+    if (d.out) Object.keys(d.out).forEach((k) => { if (!sp.outputs[k - 1]) errs.push(`_domains.fx: ${it.id} has no output ${k}`); });
+    it.dom = { in: d.in, req: d.req.map((r) => ({ src: r.src, ge: r.ge, en: r.en, tr: r.tr })), out: d.out || {} };
+  });
+  // JSON has no Infinity: domains keep ±1e308 and the loader maps them back
+  items.forEach((it) => { if (it.dom) Object.values(it.dom.in).forEach((d) => { if (d.lo === -Infinity) d.lo = -1e308; if (d.hi === Infinity) d.hi = 1e308; }); });
   const ids = new Set(items.map((x) => x.id));
   Object.keys(guides).forEach((k) => { const [a, p] = k.split("."); if (!TAX.assets[a] || (p !== "_" && !TAX.purposes[p])) errs.push(`guide ${k}: unknown asset/purpose`);
     [guides[k].en, guides[k].tr].forEach((t) => (t.match(/\[\[([a-z0-9-]+)\]\]/g) || []).forEach((m) => { if (!ids.has(m.slice(2, -2))) errs.push(`guide ${k}: unknown link ${m}`); })); if (!guides[k].en || !guides[k].tr) errs.push(`guide ${k}: needs en and tr`); });

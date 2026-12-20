@@ -92,3 +92,38 @@ test("1.0.0 learning transitions are unchanged", () => {
   const expect = [now + MIN, now + 6 * MIN, now + 10 * MIN, SRS.startOfDay(now) + 4 * DAY];
   cases.forEach(([s, g], i) => assert.equal(SRS.answer(s, g, now, null, "id").due, expect[i]));
 });
+
+test("1.4.0: Again < Hard < Good < Easy for every review state on a grid (audit A-01)", () => {
+  const now = at(2026, 12, 20, 10, 0);
+  let n = 0;
+  for (let ivl = 1; ivl <= 400; ivl = ivl < 20 ? ivl + 1 : Math.round(ivl * 1.15)) {
+    for (const ease of [1.3, 1.5, 1.8, 2.1, 2.5, 2.8, 3.2]) {
+      for (let reps = 1; reps <= 12; reps++) {
+        for (const late of [0, 1, 3]) {
+          const id = "card-" + ivl + "-" + reps;
+          const st = { type: "review", step: 0, ivl, ease, reps, lapses: 0, last: now - (ivl + late) * DAY, due: now - late * DAY };
+          const pv = SRS.preview(st, now, null, id);
+          assert.ok(pv[1] < pv[2] && pv[2] < pv[3] && pv[3] < pv[4], JSON.stringify({ ivl, ease, reps, late }));
+          const d = [2, 3, 4].map((g) => SRS.answer(st, g, now, null, id).ivl);
+          assert.ok(d[0] >= ivl + 1 && d[0] < d[1] && d[1] < d[2]);
+          for (const g of [1, 2, 3, 4]) assert.equal(SRS.answer(st, g, now, null, id).due - now, pv[g]);
+          n++;
+        }
+      }
+    }
+  }
+  assert.ok(n > 10000);
+});
+
+test("1.4.0: relearning Hard is longer than Again and shorter than Good (audit A-02)", () => {
+  const now = at(2026, 12, 20, 10, 0);
+  for (const ivl of [1, 5, 12, 60]) {
+    const st = { type: "relearn", step: 0, ivl, ease: 2.3, reps: 6, lapses: 1, last: now, due: now };
+    const pv = SRS.preview(st, now, null, "r");
+    assert.equal(pv[1], 10 * MIN);
+    assert.equal(pv[2], 15 * MIN);
+    assert.ok(pv[2] < pv[3] && pv[3] < pv[4]);
+  }
+  // first learning step keeps the 1.0.0 behaviour (average of 1 and 10 min)
+  assert.equal(SRS.preview(SRS.newState(), now, null, "n")[2], 6 * MIN);
+});

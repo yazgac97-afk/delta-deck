@@ -214,6 +214,14 @@ async def main():
             await pg.click("#impBtn")
         await (await fc.value).set_files(str(bad)); await pg.wait_for_timeout(300)
         check("malformed file rejected without changes", "Import failed" in await pg.inner_text("#toast") and len((await state(pg))["log"]) == len(src["log"]))
+        # pre-import restore point (A-12): the import above recorded the previous state; restoring it brings it back
+        await pg.evaluate("__dd.go('settings')"); await pg.click("#tab-data"); await pg.wait_for_timeout(200)
+        has_undo = await pg.query_selector("#undoImp") is not None and "Undo the last import" in await pg.inner_text("#main")
+        await pg.click("#undoImp"); await pg.wait_for_timeout(200)
+        await pg.click(".dialog [data-ok]"); await pg.wait_for_function("window.__dd !== undefined"); await pg.wait_for_timeout(300)
+        rs = await state(pg)
+        check("import can be undone to the state before it", has_undo and rs["log"] == dst["log"] and await pg.evaluate("DDStore.get('preimport')") is None)
+        await pg.evaluate("__dd.go('settings')"); await pg.click("#tab-data"); await pg.wait_for_timeout(200)
         await pg.click("#resetBtn"); await pg.fill("#rsWord", "RESET"); await pg.click("#rsGo"); await pg.wait_for_timeout(300)
         check("scoped reset clears this book only", (await state(pg))["cards"] == {})
         await ctx.close()
@@ -250,6 +258,14 @@ async def main():
         await pg.fill("[data-fx-calc] [data-in='v']", "40"); await pg.wait_for_timeout(200)
         out = await pg.inner_text(".fx-calc-out")
         check("formulas: calculator updates live", "16" in out.split("\n")[1] if "\n" in out else "16" in out, out[:80])
+        # calculator domains (A-06/A-07): comma decimals accepted, out-of-domain input explained, no bare dash
+        await pg.fill("[data-fx-calc] [data-in='v']", "40,0"); await pg.wait_for_timeout(200)
+        ok_comma = "16" in await pg.inner_text(".fx-calc-out")
+        await pg.fill("[data-fx-calc] [data-in='v']", "-5"); await pg.wait_for_timeout(200)
+        msg = await pg.inner_text(".fx-calc-msg") if await pg.query_selector(".fx-calc-msg:not([hidden])") else ""
+        inval = await pg.evaluate("document.querySelector(\"[data-fx-calc] [data-in='v']\").getAttribute('aria-invalid')")
+        check("calculator: comma decimal accepted, invalid input explained", ok_comma and "Not defined" in msg and inval == "true", msg[:80])
+        await pg.fill("[data-fx-calc] [data-in='v']", "40"); await pg.wait_for_timeout(200)
         # AI on a formula: context is the catalog entry, then edit / persist / revert
         await pg.click(".fx-ai .ai > summary"); await pg.wait_for_timeout(100)
         await pg.click(".fx-ai .ai-tools .ai-tool >> nth=0"); await pg.wait_for_timeout(300)
