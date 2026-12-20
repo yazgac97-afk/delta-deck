@@ -21,7 +21,7 @@
       guide: "Deep dive", guide_asset: "Overview", none: "No formula matches these filters.", clear: "Clear filters", results: "{n} formulas",
       back: "Back to the catalog", exact_form: "Exact form it approximates", vars: "Symbols",
       w: "What it shows", u: "What it is for", i: "Intuition", h: "How to use it", e: "Worked example", r: "Real-life example", x: "When it breaks / limits",
-      from_book: "Book's own numbers", illus: "Illustrative", calc: "Try it", calc_reset: "Reset", calc_nan: "not a number (use 1.5 or 1,5)", calc_undef: "Not defined under these inputs", calc_na: "not defined", calc_nodef: "Not defined under these inputs.", j_h: "Jump to section", side_h: "Formulas", side_n: "{n} of {t} (catalog filters apply)", side_ph: "Filter this list", j_calc: "Calculator", j_chart: "Chart", j_vars: "Variables", j_mean: "Meaning & use", j_ex: "Examples", j_src: "Source", j_ai: "Ask AI", calc_overflow: "Too large to represent — the inputs are far outside realistic ranges.", source: "Source", also: "Also in", open_card: "Open card", related: "Same purpose", copy_tex: "Copy LaTeX", copied: "Copied",
+      from_book: "Book's own numbers", illus: "Illustrative", calc: "Try it", calc_reset: "Reset", calc_nan: "not a number (use 1.5 or 1,5)", calc_undef: "Not defined under these inputs", calc_na: "not defined", calc_nodef: "Not defined under these inputs.", j_h: "Jump to section", dt: "Data table", sym: "Symbols", sym_p: "{n} symbols defined in the catalog; {m} of them mean different things in different formulas or books.", sym_ph: "Symbol or meaning (e.g. lambda, decay, σ)", sym_multi: "{n} meanings", side_h: "Formulas", side_n: "{n} of {t} (catalog filters apply)", side_ph: "Filter this list", j_calc: "Calculator", j_chart: "Chart", j_vars: "Variables", j_mean: "Meaning & use", j_ex: "Examples", j_src: "Source", j_ai: "Ask AI", calc_overflow: "Too large to represent — the inputs are far outside realistic ranges.", source: "Source", also: "Also in", open_card: "Open card", related: "Same purpose", copy_tex: "Copy LaTeX", copied: "Copied",
       idx_h: "Every formula in the book's cards, chapter by chapter", idx_ph: "Filter the book index…", idx_n: "{n} cards with formulas", idx_more: "+{n} more",
       ch: "Ch.", p: "p.", fx_of: "{n} formulas", in_book: "in this book", also_tag: "also",
       cmp_h: "Dirty vs exact", cmp_err: "Error of the shortcut (% of exact)", cmp_none: "This shortcut has no closed-form exact counterpart (it needs a model or data), so there is no dirty-vs-exact chart; use the sensitivity chart instead.",
@@ -39,7 +39,7 @@
       guide: "Derin anlatım", guide_asset: "Genel bakış", none: "Bu filtrelere uyan formül yok.", clear: "Filtreleri temizle", results: "{n} formül",
       back: "Kataloğa dön", exact_form: "Yaklaştırdığı tam form", vars: "Semboller",
       w: "Ne gösterir", u: "Ne işe yarar", i: "Sezgi", h: "Nasıl kullanılır", e: "Çözümlü örnek", r: "Gerçek hayat örneği", x: "Ne zaman bozulur / sınırlar",
-      from_book: "Kitabın kendi rakamları", illus: "Temsili", calc: "Dene", calc_reset: "Sıfırla", calc_nan: "sayı değil (1,5 ya da 1.5 yaz)", calc_undef: "Bu girdilerle tanımlı değil", calc_na: "tanımsız", calc_nodef: "Bu girdilerle tanımlı değil.", j_h: "Bölüme git", side_h: "Formüller", side_n: "{t} formülden {n} (katalog filtreleri geçerli)", side_ph: "Bu listeyi süz", j_calc: "Hesapla", j_chart: "Grafik", j_vars: "Değişkenler", j_mean: "Anlam & kullanım", j_ex: "Örnekler", j_src: "Kaynak", j_ai: "AI'ya sor", calc_overflow: "Gösterilemeyecek kadar büyük — girdiler gerçekçi aralığın çok dışında.", source: "Kaynak", also: "Ayrıca", open_card: "Kartı aç", related: "Aynı amaç", copy_tex: "LaTeX kopyala", copied: "Kopyalandı",
+      from_book: "Kitabın kendi rakamları", illus: "Temsili", calc: "Dene", calc_reset: "Sıfırla", calc_nan: "sayı değil (1,5 ya da 1.5 yaz)", calc_undef: "Bu girdilerle tanımlı değil", calc_na: "tanımsız", calc_nodef: "Bu girdilerle tanımlı değil.", j_h: "Bölüme git", dt: "Veri tablosu", sym: "Semboller", sym_p: "Katalogda tanımlı {n} sembol; {m} tanesi farklı formüllerde ya da kitaplarda farklı anlamlara geliyor.", sym_ph: "Sembol ya da anlam (ör. lambda, sönüm, σ)", sym_multi: "{n} anlam", side_h: "Formüller", side_n: "{t} formülden {n} (katalog filtreleri geçerli)", side_ph: "Bu listeyi süz", j_calc: "Hesapla", j_chart: "Grafik", j_vars: "Değişkenler", j_mean: "Anlam & kullanım", j_ex: "Örnekler", j_src: "Kaynak", j_ai: "AI'ya sor", calc_overflow: "Gösterilemeyecek kadar büyük — girdiler gerçekçi aralığın çok dışında.", source: "Kaynak", also: "Ayrıca", open_card: "Kartı aç", related: "Aynı amaç", copy_tex: "LaTeX kopyala", copied: "Kopyalandı",
       idx_h: "Kitabın kartlarındaki tüm formüller, bölüm bölüm", idx_ph: "Kitap dizininde ara…", idx_n: "Formül içeren {n} kart", idx_more: "+{n} daha",
       ch: "Bl.", p: "s.", fx_of: "{n} formül", in_book: "bu kitapta", also_tag: "ayrıca",
       cmp_h: "Kirli ↔ tam", cmp_err: "Kısayolun hatası (tamın %'si)", cmp_none: "Bu kısayolun kapalı formda tam karşılığı yok (model ya da veri gerektiriyor), o yüzden kirli ↔ tam grafiği yok; duyarlılık grafiğini kullan.",
@@ -87,6 +87,33 @@
     return FX.items.filter((it) => (!s.favOnly || isFav(it.id)) && (!s.asset || it.a === s.asset) && (!s.purpose || it.p === s.purpose) && (!s.kind || it.k === s.kind) && (!s.book || inBook(it, s.book)) && (!words.length || words.every((w) => hay(it).includes(w))));
   }
 
+  // 1.4.0 symbol glossary: every variable defined in the catalog, grouped by symbol, with each meaning
+  // linked to the formulas that use it — a symbol that means different things in different books shows all of them
+  function symbolIndex() {
+    const m = new Map();
+    FX.items.forEach((it) => it.v.forEach((v) => {
+      const key = v[0].replace(/\s+/g, ""); if (!m.has(key)) m.set(key, { s: v[0], means: new Map() });
+      const g = m.get(key); const mk = fold(v[1]);
+      if (!g.means.has(mk)) g.means.set(mk, { en: v[1], tr: v[2], ids: [] });
+      g.means.get(mk).ids.push(it.id);
+    }));
+    return [...m.values()].map((g) => ({ s: g.s, means: [...g.means.values()] })).sort((a, b) => b.means.length - a.means.length || a.s.localeCompare(b.s));
+  }
+  function symbols(body) {
+    const s = st(); const all = symbolIndex();
+    body.innerHTML = `<p class="muted">${esc(tx("sym_p", { n: all.length, m: all.filter((g) => g.means.length > 1).length }))}</p>
+      <input type="search" class="fx-side-q fx-sym-q" id="fxSymQ" value="${esc(s.symQ || "")}" placeholder="${esc(tx("sym_ph"))}" aria-label="${esc(tx("sym_ph"))}">
+      <div class="fx-sym" id="fxSym"></div>`;
+    const out = body.querySelector("#fxSym"); const q = body.querySelector("#fxSymQ");
+    const paint = () => {
+      const w = fold(q.value).trim().split(/\s+/).filter(Boolean);
+      const list = all.filter((g) => !w.length || w.every((x) => fold(g.s + " " + g.means.map((m) => m.en + " " + m.tr).join(" ")).includes(x)));
+      out.innerHTML = list.map((g) => `<div class="fx-sym-row"><div class="fx-sym-s">\\(${esc(g.s)}\\)${g.means.length > 1 ? `<span class="tag st-learn">${esc(tx("sym_multi", { n: g.means.length }))}</span>` : ""}</div><ul>${g.means.map((m) => `<li>${esc(L() === "tr" ? m.tr || m.en : m.en)} ${m.ids.map((id) => `<button class="chip small" data-fx-open="${id}">${esc(lo(BY[id].n))}</button>`).join(" ")}</li>`).join("")}</ul></div>`).join("") || `<p class="muted">${esc(tx("none"))}</p>`;
+      H.math(out);
+    };
+    q.oninput = () => { s.symQ = q.value; H.saveUI(); paint(); };
+    paint();
+  }
   function paintSide(side, cur) {
     const list = filtered(); const items = list.some((x) => x.id === cur) ? list : list.concat([BY[cur]]);
     const groups = []; let key = "";
@@ -116,10 +143,10 @@
     const nd = FX.items.filter((i) => i.k === "dirty").length, nc = FX.items.filter((i) => i.calc).length;
     col.innerHTML = `<div class="fx-head"><h1 class="fx-title"><span class="fx-logo" aria-hidden="true">≈</span>${esc(tx("title"))}</h1>
       <p class="muted small">${esc(tx("sub", { n: FX.items.length, d: nd, c: nc }))}</p>
-      <div class="seg fx-tabs" role="tablist"><button role="tab" data-fx-tab="catalog" aria-pressed="${s.tab === "catalog"}">${esc(tx("catalog"))}</button><button role="tab" data-fx-tab="fav" aria-pressed="${s.tab === "fav"}">★ ${esc(tx("fav"))} <span class="muted">${Object.keys(user().fav).filter((id) => BY[id]).length}</span></button>${window.DDFxQuiz ? `<button role="tab" data-fx-tab="quiz" aria-pressed="${s.tab === "quiz"}">${esc(window.DDFxQuiz.label(L()))}</button>` : ""}<button role="tab" data-fx-tab="index" aria-pressed="${s.tab === "index"}">${esc(tx("index"))}</button></div></div>
+      <div class="seg fx-tabs" role="tablist"><button role="tab" data-fx-tab="catalog" aria-pressed="${s.tab === "catalog"}">${esc(tx("catalog"))}</button><button role="tab" data-fx-tab="fav" aria-pressed="${s.tab === "fav"}">★ ${esc(tx("fav"))} <span class="muted">${Object.keys(user().fav).filter((id) => BY[id]).length}</span></button>${window.DDFxQuiz ? `<button role="tab" data-fx-tab="quiz" aria-pressed="${s.tab === "quiz"}">${esc(window.DDFxQuiz.label(L()))}</button>` : ""}<button role="tab" data-fx-tab="index" aria-pressed="${s.tab === "index"}">${esc(tx("index"))}</button><button role="tab" data-fx-tab="sym" aria-pressed="${s.tab === "sym"}">${esc(tx("sym"))}</button></div></div>
       <div class="fx-body"></div>`;
     const body = col.querySelector(".fx-body");
-    if (s.tab === "index") bookIndex(body); else if (s.tab === "fav") cheatSheet(body); else if (s.tab === "quiz" && window.DDFxQuiz) window.DDFxQuiz.view(body, API); else catalog(body);
+    if (s.tab === "sym") symbols(body); else if (s.tab === "index") bookIndex(body); else if (s.tab === "fav") cheatSheet(body); else if (s.tab === "quiz" && window.DDFxQuiz) window.DDFxQuiz.view(body, API); else catalog(body);
     col.querySelectorAll("[data-fx-tab]").forEach((b) => (b.onclick = () => { s.tab = b.dataset.fxTab; s.scroll = 0; H.saveUI(); H.rerender(); }));
     requestAnimationFrame(() => { main.scrollTop = s.scroll || 0; });
     main.onscroll = () => { if (H.route() === "formulas" && !st().open) st().scroll = main.scrollTop; };
@@ -379,6 +406,13 @@
     return out;
   }
   const tick = (v) => { const a = Math.abs(v); return (a >= 1e6 ? (v / 1e6).toLocaleString(L(), { maximumFractionDigits: 1 }) + "M" : a >= 1e4 ? (v / 1e3).toLocaleString(L(), { maximumFractionDigits: 1 }) + "k" : v.toLocaleString(L(), { maximumSignificantDigits: 4 })); };
+  // 1.4.0: every chart has its numbers as a table (screen readers, exact reading, copy-paste)
+  function dataTable(xs, series, xLabel) {
+    const step = Math.max(1, Math.ceil(xs.length / 21)); const rows = [];
+    for (let i = 0; i < xs.length; i += step) rows.push(i); if (rows[rows.length - 1] !== xs.length - 1) rows.push(xs.length - 1);
+    const f = (v) => (isFinite(v) ? Calc.fmt(v, L()) : "—");
+    return `<details class="fx-dt"><summary>${esc(tx("dt"))}</summary><table class="tbl"><thead><tr><th>${esc(xLabel)}</th>${series.map((sr) => `<th class="n">${esc(sr.name)}</th>`).join("")}</tr></thead><tbody>${rows.map((i) => `<tr><td>${f(xs[i])}</td>${series.map((sr) => `<td class="n">${f(sr.ys[i])}</td>`).join("")}</tr>`).join("")}</tbody></table></details>`;
+  }
   function svgChart(o) {
     // o: {xs, series:[{ys, cls, name}], xLabel, marker, h}
     const W = 560, Hh = o.h || 220, ml = 58, mr = 12, mt = 12, mb = 34;
@@ -437,14 +471,15 @@
       const inp = sp.inputs.find((i) => i.id === c.x); const xl = inp ? inp[L()] || inp.en : c.x;
       const err = d.map((v, k) => (Math.abs(e[k]) > 1e-12 ? 100 * (v - e[k]) / Math.abs(e[k]) : NaN));
       box.querySelector(".fx-cmp-plot").innerHTML = svgChart({ xs: r.xs, series: [{ ys: d, cls: "dirty", name: tx("dirty_line") }, { ys: e, cls: "exact", name: tx("exact_line") }], xLabel: xl, marker: vals[c.x], aria: tx("cmp_h") }) +
-        `<div class="lbl" style="margin-top:6px">${esc(tx("cmp_err"))}</div>` + svgChart({ xs: r.xs, series: [{ ys: err, cls: "err", name: tx("cmp_err") }], xLabel: xl, marker: vals[c.x], h: 150, zero: true, aria: tx("cmp_err") });
+        `<div class="lbl" style="margin-top:6px">${esc(tx("cmp_err"))}</div>` + svgChart({ xs: r.xs, series: [{ ys: err, cls: "err", name: tx("cmp_err") }], xLabel: xl, marker: vals[c.x], h: 150, zero: true, aria: tx("cmp_err") }) +
+        dataTable(r.xs, [{ ys: d, name: tx("dirty_line") }, { ys: e, name: tx("exact_line") }, { ys: err, name: tx("cmp_err") }], xl);
     }
     const xi = box.querySelector("[data-sx]").value, yi = Number(box.querySelector("[data-sy]").value);
     const inp = sp.inputs.find((i) => i.id === xi); const dr = defRange(vals[xi] !== undefined ? vals[xi] : inp.def);
     let lo0 = parseFloat(box.querySelector("[data-slo]").value), hi0 = parseFloat(box.querySelector("[data-shi]").value);
     if (!isFinite(lo0)) lo0 = dr[0]; if (!isFinite(hi0)) hi0 = dr[1]; if (hi0 <= lo0) hi0 = lo0 + Math.max(1, Math.abs(lo0));
     const r = sweep(sp, vals, xi, lo0, hi0, 80, domOf(it)); const outs = Calc.run(sp, vals);
-    box.querySelector(".fx-sens-plot").innerHTML = svgChart({ xs: r.xs, series: [{ ys: r.col(yi), cls: "sens", name: outs[yi] ? outs[yi][L()] || outs[yi].en : "" }], xLabel: inp[L()] || inp.en, marker: vals[xi], aria: tx("sens_h") });
+    box.querySelector(".fx-sens-plot").innerHTML = svgChart({ xs: r.xs, series: [{ ys: r.col(yi), cls: "sens", name: outs[yi] ? outs[yi][L()] || outs[yi].en : "" }], xLabel: inp[L()] || inp.en, marker: vals[xi], aria: tx("sens_h") }) + dataTable(r.xs, [{ ys: r.col(yi), name: outs[yi] ? outs[yi][L()] || outs[yi].en : "" }], inp[L()] || inp.en);
   }
   function bindChart(it) {
     const box = document.querySelector(`[data-fx-chart="${CSS.escape(it.id)}"]`); if (!box) return;

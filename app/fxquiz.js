@@ -9,7 +9,7 @@
       types: "Question types", t_use: "What is it for?", t_which: "Which formula?", t_break: "When does it break?", t_kind: "Dirty or exact?", t_num: "Compute it",
       count: "Questions", scope: "Scope", start: "Start", again: "New round", retry: "Retry the ones I missed", next: "Next", finish: "See results",
       q_use: "What is this formula for?", q_which: "Which formula does this?", q_break: "When does this formula mislead you?", q_kind: "Is this a dirty approximation or an exact calculation formula?", q_num: "Compute: {out}",
-      inputs: "Inputs", correct: "Correct", wrong: "Not quite — the answer is highlighted.", open: "Open formula", score: "{ok} / {n} correct", missed: "Missed", none_missed: "Clean round — nothing missed.",
+      inputs: "Inputs", correct: "Correct", typed: "Type the answer to numeric questions (right within 1 %)", typed_lbl: "{out} =", check: "Check", typed_res: "You: {you} · exact: {v}.", typed_slip: "Off by a factor of 100 — a percent / decimal slip.", typed_err: "{e} % away.", typed_wrong: "Not quite.", weak_go: "Practise my weak formulas ({n})", wrong: "Not quite — the answer is highlighted.", open: "Open formula", score: "{ok} / {n} correct", missed: "Missed", none_missed: "Clean round — nothing missed.",
       stats: "Your record", seen: "{n} formulas practised · {acc}% correct overall", weak: "Weakest", reset: "Reset quiz stats", reset_q: "Reset quiz statistics? Card progress is not affected.", empty: "No formulas match this scope for the chosen question types.",
       key_hint: "Keys: 1–4 answer · Enter next", progress: "Question {i} of {n}", dirty: "≈ Dirty approximation", exact: "= Exact calculation formula", all: "All",
     },
@@ -18,7 +18,7 @@
       types: "Soru tipleri", t_use: "Ne işe yarar?", t_which: "Hangi formül?", t_break: "Ne zaman bozulur?", t_kind: "Kirli mi tam mı?", t_num: "Hesapla",
       count: "Soru sayısı", scope: "Kapsam", start: "Başla", again: "Yeni tur", retry: "Kaçırdıklarımı tekrar sor", next: "Sonraki", finish: "Sonuçları gör",
       q_use: "Bu formül ne işe yarar?", q_which: "Bunu hangi formül yapar?", q_break: "Bu formül seni ne zaman yanıltır?", q_kind: "Bu bir kirli yaklaşım mı, tam hesaplama formülü mü?", q_num: "Hesapla: {out}",
-      inputs: "Girdiler", correct: "Doğru", wrong: "Olmadı — doğru cevap işaretli.", open: "Formülü aç", score: "{n} sorudan {ok} doğru", missed: "Kaçırılanlar", none_missed: "Temiz tur — hiçbirini kaçırmadın.",
+      inputs: "Girdiler", correct: "Doğru", typed: "Sayısal soruları yazarak cevapla (%1 içinde doğru sayılır)", typed_lbl: "{out} =", check: "Kontrol et", typed_res: "Sen: {you} · doğrusu: {v}.", typed_slip: "100 kat fark var — yüzde / ondalık karışmış.", typed_err: "%{e} uzakta.", typed_wrong: "Olmadı.", weak_go: "Zayıf formüllerimi çalış ({n})", wrong: "Olmadı — doğru cevap işaretli.", open: "Formülü aç", score: "{n} sorudan {ok} doğru", missed: "Kaçırılanlar", none_missed: "Temiz tur — hiçbirini kaçırmadın.",
       stats: "Kaydın", seen: "{n} formül çalışıldı · genel %{acc} doğru", weak: "En zayıflar", reset: "Quiz istatistiklerini sıfırla", reset_q: "Quiz istatistikleri sıfırlansın mı? Kart ilerlemen etkilenmez.", empty: "Seçilen soru tipleri için bu kapsamda formül yok.",
       key_hint: "Tuşlar: 1–4 cevap · Enter sonraki", progress: "Soru {i} / {n}", dirty: "≈ Kirli yaklaşım", exact: "= Tam hesaplama formülü", all: "Tümü",
     },
@@ -32,7 +32,7 @@
   let rng = Math.random;
   function seedRng(seed) { let a = seed >>> 0; rng = () => { a = (a + 0x6D2B79F5) >>> 0; let t = a; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; }; }
   const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const qs = () => { const s = A.st(); s.quiz = s.quiz || {}; s.quiz.stats = s.quiz.stats || {}; s.quiz.cfg = Object.assign({ n: 10, types: ["use", "which", "break", "kind", "num"], asset: "", book: "" }, s.quiz.cfg || {}); return s.quiz; };
+  const qs = () => { const s = A.st(); s.quiz = s.quiz || {}; s.quiz.stats = s.quiz.stats || {}; const d = { n: 10, types: ["use", "which", "break", "kind", "num"], asset: "", book: "", typed: false }; const c = (s.quiz.cfg = s.quiz.cfg || {}); Object.keys(d).forEach((k) => { if (c[k] === undefined) c[k] = d[k]; }); return s.quiz; }; // fills defaults in place, so every caller shares one config object
   const inBook = (it, b) => !b || it.b === b || (it.also || []).some((a) => a.b === b);
 
   function pool(cfg) { return A.FX.items.filter((it) => (!cfg.asset || it.a === cfg.asset) && inBook(it, cfg.book)); }
@@ -140,7 +140,8 @@
       </div>
       <div class="lbl" style="margin-top:12px">${A.esc(tx("types"))}</div>
       <div class="fx-chips">${TYPES.map((t) => `<button class="chip" data-qt="${t}" aria-pressed="${cfg.types.includes(t)}">${A.esc(tx("t_" + t))}</button>`).join("")}</div>
-      <p style="margin-top:16px"><button class="btn primary" id="qzStart">${A.esc(tx("start"))}</button></p>
+      <label class="check" style="margin-top:12px"><input type="checkbox" id="qzTyped" ${cfg.typed ? "checked" : ""}><span>${A.esc(tx("typed"))}</span></label>
+      <p class="row" style="margin-top:16px"><button class="btn primary" id="qzStart">${A.esc(tx("start"))}</button>${weakIds().length ? `<button class="btn" id="qzWeak">${A.esc(tx("weak_go", { n: weakIds().length }))}</button>` : ""}</p>
       ${tot ? `<section class="fx-d-sec"><h3>${A.esc(tx("stats"))}</h3><p>${A.esc(tx("seen", { n: ids.length, acc: Math.round(100 * ok / tot) }))}</p>
         ${weak.length ? `<div class="lbl">${A.esc(tx("weak"))}</div><div class="fx-rel">${weak.map((id) => `<button class="chip" data-fx-open="${id}">${A.esc(A.lo(A.BY[id].n))} <span class="muted">${q.stats[id].ok}/${q.stats[id].n}</span></button>`).join("")}</div>` : ""}
         <p><button class="btn small ghost" id="qzReset">${A.esc(tx("reset"))}</button></p></section>` : ""}</div>`;
@@ -150,13 +151,26 @@
     body.querySelector("#qzN").onchange = (e) => { cfg.n = Number(e.target.value); save(); };
     body.querySelectorAll("[data-qt]").forEach((b) => (b.onclick = () => { const t = b.dataset.qt; cfg.types = cfg.types.includes(t) ? cfg.types.filter((x) => x !== t) : cfg.types.concat(t); if (!cfg.types.length) cfg.types = [t]; b.setAttribute("aria-pressed", cfg.types.includes(t)); save(); body.querySelectorAll("[data-qt]").forEach((x) => x.setAttribute("aria-pressed", cfg.types.includes(x.dataset.qt))); }));
     body.querySelector("#qzStart").onclick = () => start(body);
+    body.querySelector("#qzTyped").onchange = (e) => { cfg.typed = e.target.checked; save(); };
+    const wk = body.querySelector("#qzWeak"); if (wk) wk.onclick = () => start(body, weakIds());
     const rs = body.querySelector("#qzReset"); if (rs) rs.onclick = () => { if (window.confirm(tx("reset_q"))) { q.stats = {}; save(); setup(body); } };
+  }
+  // formulas answered wrongly most often (at least two attempts, under 80 % right), worst first
+  function weakIds() { const st = qs().stats; return Object.keys(st).filter((id) => A.BY[id] && st[id].n >= 2 && st[id].ok / st[id].n < 0.8).sort((a, b) => st[a].ok / st[a].n - st[b].ok / st[b].n).slice(0, 10); }
+  // typed numeric answers: right within 1 % of the exact value (or equal once rounded as the app shows it);
+  // a factor-of-100 miss is reported as a %/decimal slip rather than just "wrong"
+  function judge(raw, v) {
+    const C = window.FXCalc; const x = C.parseNum(raw);
+    if (x === null || !isFinite(x)) return { ok: false, bad: true };
+    const near = (a) => Math.abs(a - v) <= Math.max(0.01 * Math.abs(v), 1e-9) || C.fmt(a, "en") === C.fmt(v, "en");
+    if (near(x)) return { ok: true, x };
+    return { ok: false, x, slip: near(x * 100) || near(x / 100), err: v ? Math.abs(x - v) / Math.abs(v) : null };
   }
   function start(body, only) {
     const seed = (Date.now() ^ Math.floor(Math.random() * 4294967296)) >>> 0; seedRng(seed);
     const list = build(qs().cfg, only);
     if (!list.length) { body.querySelector("#qzStart") && A.H().toast(tx("empty"), true); return; }
-    RUN = { qs: list, i: 0, answers: [], seed };
+    RUN = { qs: list, i: 0, answers: [], typed: [], seed, typedMode: !!qs().cfg.typed };
     question(body);
   }
   function optHTML(q, o, k) {
@@ -177,11 +191,18 @@
     body.innerHTML = `<div class="fx-quiz"><div class="qz-top"><span class="muted small">${A.esc(tx("progress", { i: RUN.i + 1, n: RUN.qs.length }))} · ${A.esc(tx("t_" + q.t))}</span><span class="muted small">${A.esc(tx("key_hint"))}</span></div>
       <div class="qz-bar"><i style="width:${(100 * RUN.i) / RUN.qs.length}%"></i></div>
       <h3 class="qz-q">${A.esc(qtext)}</h3>${stem}
-      <div class="qz-opts ${q.t === "which" ? "wide" : ""}">${q.opts.map((o, k) => `<button class="qz-opt${answered !== undefined ? (k === q.ans ? " ok" : k === answered ? " bad" : " dim") : ""}" data-qa="${k}" ${answered !== undefined ? "disabled" : ""}>${optHTML(q, o, k)}</button>`).join("")}</div>
+      ${q.t === "num" && RUN.typedMode ? `<div class="qz-typed"><label class="lbl" for="qzIn">${A.esc(tx("typed_lbl", { out: q.nq.out[L()] || q.nq.out.en }))}</label><div class="row"><input id="qzIn" inputmode="decimal" autocomplete="off" value="${A.esc(RUN.typed[RUN.i] ? RUN.typed[RUN.i].raw : "")}" ${answered !== undefined ? "disabled" : ""}><button class="btn primary" id="qzCheck" ${answered !== undefined ? "disabled" : ""}>${A.esc(tx("check"))}</button></div></div>` :
+      `<div class="qz-opts ${q.t === "which" ? "wide" : ""}">${q.opts.map((o, k) => `<button class="qz-opt${answered !== undefined ? (k === q.ans ? " ok" : k === answered ? " bad" : " dim") : ""}" data-qa="${k}" ${answered !== undefined ? "disabled" : ""}>${optHTML(q, o, k)}</button>`).join("")}</div>`}
       <div class="qz-fb"></div></div>`;
     A.H().math(body);
     if (answered !== undefined) feedback(body, q, answered);
     body.querySelectorAll("[data-qa]").forEach((b) => (b.onclick = () => answer(body, Number(b.dataset.qa))));
+    const inp = body.querySelector("#qzIn");
+    if (inp && answered === undefined) {
+      const go = () => { const j = judge(inp.value, q.opts[q.ans].v); if (j.bad) { inp.setAttribute("aria-invalid", "true"); inp.focus(); return; } RUN.typed[RUN.i] = Object.assign({ raw: inp.value }, j); answer(body, j.ok ? q.ans : -1); };
+      body.querySelector("#qzCheck").onclick = go; inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } };
+      setTimeout(() => inp.focus({ preventScroll: true }), 0);
+    }
   }
   function answer(body, k) {
     if (RUN.answers[RUN.i] !== undefined) return;
@@ -193,7 +214,9 @@
   function feedback(body, q, k) {
     const it = q.it; const ok = k === q.ans;
     const extra = q.t === "break" || q.t === "kind" ? (it.x ? A.lo(it.x) : A.lo(it.i)) : A.lo(it.i);
-    body.querySelector(".qz-fb").innerHTML = `<div class="banner qz-res ${ok ? "ok" : "bad"}"><b>${A.esc(ok ? tx("correct") : tx("wrong"))}</b></div>
+    const ty = RUN.typed[RUN.i]; const C = window.FXCalc;
+    const typedNote = ty ? `<p>${A.esc(tx("typed_res", { you: C.fmt(ty.x, L()), v: C.fmt(q.opts[q.ans].v, L()) }))}${!ty.ok && ty.slip ? " " + A.esc(tx("typed_slip")) : !ty.ok && ty.err !== null ? " " + A.esc(tx("typed_err", { e: C.fmt(100 * ty.err, L()) })) : ""}</p>` : "";
+    body.querySelector(".qz-fb").innerHTML = `<div class="banner qz-res ${ok ? "ok" : "bad"}"><b>${A.esc(ok ? tx("correct") : ty ? tx("typed_wrong") : tx("wrong"))}</b>${typedNote}</div>
       <div class="fx-d-sec"><p><b>${A.esc(A.lo(it.n))}</b> — ${A.txt(A.lo(it.u))}</p>${q.t !== "num" ? `<div class="fx-formula sm">\\[${A.esc(it.f)}\\]</div>` : ""}<p>${A.txt(extra)}</p>
       <div class="row"><button class="btn small ghost" data-fx-open="${it.id}">${A.esc(tx("open"))}</button></div></div>
       <p><button class="btn primary" id="qzNext">${A.esc(RUN.i + 1 < RUN.qs.length ? tx("next") : tx("finish"))}</button></p>`;

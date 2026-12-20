@@ -26,6 +26,7 @@ jobs:
         run: |
           node tools/build_fx.js && git diff --exit-code app/data/fx.js
           node tools/check_fx.js
+          node tools/check_kids.js
       - name: Language dictionaries and audit measurements
         run: |
           node tools/check_i18n.js

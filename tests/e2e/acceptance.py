@@ -389,6 +389,39 @@ async def main():
         check("dark diagrams can be turned off", off == "light", off)
         check("1.4.0 flows: no page errors", not pg.errs, "; ".join(pg.errs[:3]))
         await ctx.close()
+        # 12. Phase 3: list-item cards, symbol glossary, typed practice, chart data tables
+        ctx, pg = await fresh(browser)
+        kid = await pg.evaluate("(()=>{const d=__dd.deck(); const k=d.kids[0]; const S=__dd.state(); S.settings.scope=[k.ch]; S.settings.types=['atom']; S.settings.interleave=false; S.session=null; return k})()")
+        await pg.evaluate("__dd.persist()"); await pg.reload(); await pg.wait_for_function("window.__dd !== undefined")
+        seen = []
+        await pg.click("#startBtn")
+        for _ in range(40):
+            seen.append(await pg.evaluate("__dd.state().session.cur"))
+            if seen[-1] and "~" in seen[-1]: break
+            await pg.keyboard.press("Space"); await pg.wait_for_timeout(60); await pg.keyboard.press("4"); await pg.wait_for_timeout(120)
+        gap = await pg.query_selector(".question .cloze-gap") is not None
+        parent_shown = kid["parent"] in seen
+        check("list card asked one item at a time; unstudied parent not shown", gap and not parent_shown and any("~" in (x or "") for x in seen), seen[-1])
+        await pg.evaluate("__dd.go('formulas')"); await pg.click("[data-fx-tab='sym']"); await pg.wait_for_timeout(300)
+        await pg.fill("#fxSymQ", "lambda"); await pg.wait_for_timeout(300)
+        txt = await pg.inner_text("#fxSym")
+        check("symbol glossary: λ lists its different meanings", "meanings" in txt and "decay" in txt.lower(), txt[:80])
+        await pg.click("[data-fx-tab='quiz']"); await pg.wait_for_timeout(200)
+        await pg.click("#qzTyped")
+        if await pg.get_attribute("[data-qt='num']", "aria-pressed") != "true": await pg.click("[data-qt='num']")
+        for t_ in ["use", "which", "break", "kind"]:
+            if await pg.get_attribute(f"[data-qt='{t_}']", "aria-pressed") == "true": await pg.click(f"[data-qt='{t_}']")
+        await pg.click("#qzStart"); await pg.wait_for_timeout(300)
+        has_in = await pg.query_selector("#qzIn") is not None
+        await pg.fill("#qzIn", "123456789"); await pg.keyboard.press("Enter"); await pg.wait_for_timeout(200)
+        fb = await pg.inner_text(".qz-fb")
+        check("typed practice: numeric answer typed and judged against the exact value", has_in and ("exact" in fb or "away" in fb), fb[:100])
+        await pg.evaluate("DDFormulas.open('ben-rule16')"); await pg.wait_for_timeout(400)
+        await pg.click(".fx-sens .fx-dt summary, [data-fx-chart] .fx-dt summary"); await pg.wait_for_timeout(100)
+        rows = await pg.evaluate("document.querySelectorAll('[data-fx-chart] .fx-dt tbody tr').length")
+        check("charts carry a data table", rows >= 10, str(rows))
+        check("phase 3 flows: no page errors", not pg.errs, "; ".join(pg.errs[:3]))
+        await ctx.close()
         # open Fold: formula list beside the open formula
         ctx, pg = await fresh(browser, 884, 1076)
         await pg.evaluate("DDFormulas.open('ben-bsm')"); await pg.wait_for_timeout(400)

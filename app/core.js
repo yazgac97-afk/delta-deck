@@ -18,7 +18,36 @@
       c.ch = ch.no; c.ord = all.length; c.idx = i;
       all.push(c); byId[c.id] = c;
     }));
-    return { all, byId, chapters: data.chapters, types: Object.keys(data.types) };
+    // 1.4.0 list cards: an atomic card whose EN and TR answers are the same numbered list of 3+ items
+    // gets one child per item ("<id>~k"): the question with that item blanked and the others shown.
+    // Children live outside `all` (Read, search and totals are unchanged) and only in `pool`, which the
+    // queue uses. The parent keeps its id and any schedule it already has (see inScopeFn).
+    const kids = [];
+    all.forEach((c) => { const ks = clozeKids(c); if (ks) { c.kids = ks.length; ks.forEach((k) => { kids.push(k); byId[k.id] = k; }); } });
+    const pool = all.concat(kids).sort((a, b) => a.ord - b.ord);
+    return { all, byId, kids, pool, chapters: data.chapters, types: Object.keys(data.types) };
+  }
+  function listItems(html) {
+    const parts = String(html || "").split(/\((\d)\)\s*/);
+    if (parts.length < 7 || parts[0].replace(/<[^>]+>/g, "").trim()) return null; // need text-free lead and 3+ items
+    const items = []; for (let i = 1; i < parts.length; i += 2) { if (Number(parts[i]) !== items.length + 1) return null; items.push(parts[i + 1].trim()); }
+    return items.length >= 3 && items.every((x) => x.replace(/<[^>]+>/g, "").trim().length > 2) ? items : null;
+  }
+  function clozeKids(c) {
+    if (c.t !== "atom" || !c.a || !c.q) return null;
+    const en = listItems(c.a.en), tr = listItems(c.a.tr);
+    if (!en || !tr || en.length !== tr.length) return null;
+    const n = en.length;
+    const make = (lang, items, k) => `${c.q[lang]}<ol class="cloze-list" aria-label="${lang === "tr" ? "Liste" : "List"}">${items.map((x, j) => j === k ? `<li class="cloze-gap" value="${j + 1}"><span class="sr-only">${lang === "tr" ? "boşluk" : "blank"}</span>……</li>` : `<li value="${j + 1}">${x}</li>`).join("")}</ol>`;
+    return en.map((_, k) => ({ id: c.id + "~" + (k + 1), t: c.t, ch: c.ch, idx: c.idx, src: c.src, ord: c.ord + (k + 1) / 100, parent: c.id, cloze: { k: k + 1, n },
+      q: { en: make("en", en, k), tr: make("tr", tr, k) }, a: { en: `<p><b>(${k + 1})</b> ${en[k]}</p>`, tr: `<p><b>(${k + 1})</b> ${tr[k]}</p>` } }));
+  }
+  // Which of a parent and its list children are studied: a parent that already has a schedule keeps it
+  // and its children stay out; an unstudied parent is replaced by its children. Setting split=false
+  // turns the children off everywhere.
+  function activeFn(S) {
+    const on = !S.settings || S.settings.split !== false;
+    return (c) => c.parent ? on && !S.cards[c.parent] : !(on && c.kids && !S.cards[c.id]);
   }
 
   // ---------- per-book state ----------
@@ -54,8 +83,8 @@
 
   // ---------- scope & counts ----------
   function inScopeFn(S) {
-    const sc = new Set(S.settings.scope), ty = new Set(S.settings.types);
-    return (c) => sc.has(c.ch) && ty.has(c.t);
+    const sc = new Set(S.settings.scope), ty = new Set(S.settings.types); const act = activeFn(S);
+    return (c) => sc.has(c.ch) && ty.has(c.t) && act(c);
   }
   // Same classifier for Today, chapter rows, statistics and the session.
   function cardStatus(S, c, now) {
@@ -68,7 +97,7 @@
     const f = filter || inScopeFn(S);
     let learnDue = 0, learnNow = 0, revDue = 0, newEligible = 0, total = 0, nextDue = Infinity;
     const eod = SRS.endOfDay(now);
-    deck.all.forEach((c) => {
+    (deck.pool || deck.all).forEach((c) => {
       if (!f(c)) return;
       total++;
       const s = S.cards[c.id];
@@ -111,7 +140,7 @@
     const o = opts || {};
     const f = inScopeFn(S);
     const eod = SRS.endOfDay(now);
-    const pool = deck.all.filter(f);
+    const pool = (deck.pool || deck.all).filter(f);
     const st = (c) => S.cards[c.id];
     const learnNow = pool.filter((c) => { const s = st(c); return s && (s.type === "learn" || s.type === "relearn") && s.due <= now; })
       .sort((a, b) => st(a).due - st(b).due || a.ord - b.ord);
@@ -244,5 +273,5 @@
     Object.entries((inc && inc.notes) || {}).forEach(([id, n]) => { if (!ok(id) || !n || typeof n.md !== "string") return; const c = out.notes[id]; if (!c || (Number(n.at) || 0) > (Number(c.at) || 0)) out.notes[id] = { md: n.md, at: Number(n.at) || 0 }; });
     return out;
   }
-  return { mergeFxUser, indexDeck, defaultBookState, normalizeBookState, summary, streak, nextCard, applyGrade, applyUndo, cardStatus, inScopeFn, makeBackup, parseBackup, planImport, validState, eventKey, BACKUP_FORMAT, BACKUP_VERSION };
+  return { activeFn, clozeKids, mergeFxUser, indexDeck, defaultBookState, normalizeBookState, summary, streak, nextCard, applyGrade, applyUndo, cardStatus, inScopeFn, makeBackup, parseBackup, planImport, validState, eventKey, BACKUP_FORMAT, BACKUP_VERSION };
 });

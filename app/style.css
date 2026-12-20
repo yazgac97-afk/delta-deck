@@ -632,3 +632,21 @@ html:has(body.fx-printing) { background: #fff; } @media print { html { backgroun
 .fx-side-i:hover { background: var(--hover); color: var(--text); }
 .fx-side-i.on { background: var(--selected); color: var(--text); font-weight: 600; box-shadow: inset 3px 0 0 var(--primary); }
 @media (pointer: coarse) { .fx-side-i { min-height: 44px; } }
+/* 1.4.0 list-item cards */
+.cloze-list { margin: var(--sp3) 0 0; padding-left: 1.6em; font-size: .92em; color: var(--text2); }
+.cloze-list li { margin: 4px 0; }
+.cloze-gap { color: var(--primary); font-weight: 700; letter-spacing: .1em; }
+/* 1.4.0 symbol glossary */
+.fx-sym-q { width: 100%; max-width: 520px; margin: var(--sp2) 0 var(--sp3); }
+.fx-sym { display: grid; gap: var(--sp2); }
+.fx-sym-row { display: grid; grid-template-columns: 120px 1fr; gap: var(--sp3); padding: var(--sp3); border: 1px solid var(--divider); border-radius: var(--r-panel); background: var(--surface); }
+.fx-sym-s { font-size: 1.15em; display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.fx-sym ul { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; }
+.fx-sym .chip.small { font-size: 12px; padding: 2px 8px; min-height: 0; margin: 2px 2px 0 0; }
+@media (max-width: 760px) { .fx-sym-row { grid-template-columns: 1fr; } }
+.qz-typed { margin: var(--sp3) 0; }
+.qz-typed input { min-height: 44px; font-size: 18px; padding: 6px 10px; width: min(260px, 60vw); border: 1px solid var(--outline); border-radius: var(--r-ctl); background: var(--inset); color: var(--text); }
+.qz-typed input[aria-invalid="true"] { border-color: var(--error); }
+.fx-dt { margin-top: var(--sp2); }
+.fx-dt summary { cursor: pointer; color: var(--text2); font-size: 13px; min-height: 32px; display: flex; align-items: center; }
+.fx-dt table { margin-top: 6px; font-size: 13px; }
