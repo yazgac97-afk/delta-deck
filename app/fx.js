@@ -21,7 +21,7 @@
       guide: "Deep dive", guide_asset: "Overview", none: "No formula matches these filters.", clear: "Clear filters", results: "{n} formulas",
       back: "Back to the catalog", exact_form: "Exact form it approximates", vars: "Symbols",
       w: "What it shows", u: "What it is for", i: "Intuition", h: "How to use it", e: "Worked example", r: "Real-life example", x: "When it breaks / limits",
-      from_book: "Book's own numbers", illus: "Illustrative", calc: "Try it", calc_reset: "Reset", calc_nan: "not a number (use 1.5 or 1,5)", calc_undef: "Not defined under these inputs", calc_na: "not defined", calc_nodef: "Not defined under these inputs.", calc_overflow: "Too large to represent — the inputs are far outside realistic ranges.", source: "Source", also: "Also in", open_card: "Open card", related: "Same purpose", copy_tex: "Copy LaTeX", copied: "Copied",
+      from_book: "Book's own numbers", illus: "Illustrative", calc: "Try it", calc_reset: "Reset", calc_nan: "not a number (use 1.5 or 1,5)", calc_undef: "Not defined under these inputs", calc_na: "not defined", calc_nodef: "Not defined under these inputs.", j_h: "Jump to section", side_h: "Formulas", side_n: "{n} of {t} (catalog filters apply)", side_ph: "Filter this list", j_calc: "Calculator", j_chart: "Chart", j_vars: "Variables", j_mean: "Meaning & use", j_ex: "Examples", j_src: "Source", j_ai: "Ask AI", calc_overflow: "Too large to represent — the inputs are far outside realistic ranges.", source: "Source", also: "Also in", open_card: "Open card", related: "Same purpose", copy_tex: "Copy LaTeX", copied: "Copied",
       idx_h: "Every formula in the book's cards, chapter by chapter", idx_ph: "Filter the book index…", idx_n: "{n} cards with formulas", idx_more: "+{n} more",
       ch: "Ch.", p: "p.", fx_of: "{n} formulas", in_book: "in this book", also_tag: "also",
       cmp_h: "Dirty vs exact", cmp_err: "Error of the shortcut (% of exact)", cmp_none: "This shortcut has no closed-form exact counterpart (it needs a model or data), so there is no dirty-vs-exact chart; use the sensitivity chart instead.",
@@ -39,7 +39,7 @@
       guide: "Derin anlatım", guide_asset: "Genel bakış", none: "Bu filtrelere uyan formül yok.", clear: "Filtreleri temizle", results: "{n} formül",
       back: "Kataloğa dön", exact_form: "Yaklaştırdığı tam form", vars: "Semboller",
       w: "Ne gösterir", u: "Ne işe yarar", i: "Sezgi", h: "Nasıl kullanılır", e: "Çözümlü örnek", r: "Gerçek hayat örneği", x: "Ne zaman bozulur / sınırlar",
-      from_book: "Kitabın kendi rakamları", illus: "Temsili", calc: "Dene", calc_reset: "Sıfırla", calc_nan: "sayı değil (1,5 ya da 1.5 yaz)", calc_undef: "Bu girdilerle tanımlı değil", calc_na: "tanımsız", calc_nodef: "Bu girdilerle tanımlı değil.", calc_overflow: "Gösterilemeyecek kadar büyük — girdiler gerçekçi aralığın çok dışında.", source: "Kaynak", also: "Ayrıca", open_card: "Kartı aç", related: "Aynı amaç", copy_tex: "LaTeX kopyala", copied: "Kopyalandı",
+      from_book: "Kitabın kendi rakamları", illus: "Temsili", calc: "Dene", calc_reset: "Sıfırla", calc_nan: "sayı değil (1,5 ya da 1.5 yaz)", calc_undef: "Bu girdilerle tanımlı değil", calc_na: "tanımsız", calc_nodef: "Bu girdilerle tanımlı değil.", j_h: "Bölüme git", side_h: "Formüller", side_n: "{t} formülden {n} (katalog filtreleri geçerli)", side_ph: "Bu listeyi süz", j_calc: "Hesapla", j_chart: "Grafik", j_vars: "Değişkenler", j_mean: "Anlam & kullanım", j_ex: "Örnekler", j_src: "Kaynak", j_ai: "AI'ya sor", calc_overflow: "Gösterilemeyecek kadar büyük — girdiler gerçekçi aralığın çok dışında.", source: "Kaynak", also: "Ayrıca", open_card: "Kartı aç", related: "Aynı amaç", copy_tex: "LaTeX kopyala", copied: "Kopyalandı",
       idx_h: "Kitabın kartlarındaki tüm formüller, bölüm bölüm", idx_ph: "Kitap dizininde ara…", idx_n: "Formül içeren {n} kart", idx_more: "+{n} daha",
       ch: "Bl.", p: "s.", fx_of: "{n} formül", in_book: "bu kitapta", also_tag: "ayrıca",
       cmp_h: "Kirli ↔ tam", cmp_err: "Kısayolun hatası (tamın %'si)", cmp_none: "Bu kısayolun kapalı formda tam karşılığı yok (model ya da veri gerektiriyor), o yüzden kirli ↔ tam grafiği yok; duyarlılık grafiğini kullan.",
@@ -87,10 +87,31 @@
     return FX.items.filter((it) => (!s.favOnly || isFav(it.id)) && (!s.asset || it.a === s.asset) && (!s.purpose || it.p === s.purpose) && (!s.kind || it.k === s.kind) && (!s.book || inBook(it, s.book)) && (!words.length || words.every((w) => hay(it).includes(w))));
   }
 
+  function paintSide(side, cur) {
+    const list = filtered(); const items = list.some((x) => x.id === cur) ? list : list.concat([BY[cur]]);
+    const groups = []; let key = "";
+    items.slice().sort((a, b) => FX.assets[a.a].order - FX.assets[b.a].order || FX.purposes[a.p].order - FX.purposes[b.p].order).forEach((it) => { const k = it.a + "." + it.p; if (k !== key) { groups.push({ k, a: it.a, p: it.p, items: [] }); key = k; } groups[groups.length - 1].items.push(it); });
+    side.innerHTML = `<div class="fx-side-h"><b>${esc(tx("side_h"))}</b><span class="muted small">${esc(tx("side_n", { n: items.length, t: FX.items.length }))}</span></div>
+      <input type="search" class="fx-side-q" placeholder="${esc(tx("side_ph"))}" aria-label="${esc(tx("side_ph"))}">
+      <div class="fx-side-list">${groups.map((g) => `<div class="fx-side-g">${esc(lo(FX.assets[g.a]))} · ${esc(lo(FX.purposes[g.p]))}</div>${g.items.map((it) => `<button class="fx-side-i${it.id === cur ? " on" : ""}" data-fx-open="${it.id}" ${it.id === cur ? 'aria-current="true"' : ""} data-k="${esc(fold(lo(it.n) + " " + it.id))}">${esc(lo(it.n))}${it.k === "dirty" ? ' <span class="muted">≈</span>' : ""}</button>`).join("")}`).join("")}</div>`;
+    const q = side.querySelector(".fx-side-q");
+    q.oninput = () => { const w = fold(q.value).trim().split(/\s+/).filter(Boolean); side.querySelectorAll(".fx-side-i").forEach((b) => (b.hidden = !w.every((x) => b.dataset.k.includes(x)))); };
+    const on = side.querySelector(".fx-side-i.on"); const box = side.querySelector(".fx-side-list");
+    if (on) requestAnimationFrame(() => { box.scrollTop = Math.max(0, on.offsetTop - box.offsetTop - box.clientHeight / 3); });
+  }
+
   // ---------- views ----------
   function view(main) {
     const s = st();
-    const col = document.createElement("div"); col.className = "col wide fx"; main.appendChild(col);
+    const col = document.createElement("div"); col.className = "col wide fx";
+    // 1.4.0: on an open Fold or a desktop window the catalog list stays beside the open formula
+    if (s.open && BY[s.open] && main.clientWidth >= 800) {
+      const split = document.createElement("div"); split.className = "fx-split"; main.appendChild(split);
+      const side = document.createElement("aside"); side.className = "fx-side"; side.setAttribute("aria-label", tx("side_h"));
+      split.appendChild(side); split.appendChild(col);
+      detail(col, BY[s.open]); paintSide(side, s.open); H.math(col); return;
+    }
+    main.appendChild(col);
     if (s.open && BY[s.open]) { detail(col, BY[s.open]); H.math(col); return; }
     const nd = FX.items.filter((i) => i.k === "dirty").length, nc = FX.items.filter((i) => i.calc).length;
     col.innerHTML = `<div class="fx-head"><h1 class="fx-title"><span class="fx-logo" aria-hidden="true">≈</span>${esc(tx("title"))}</h1>
@@ -253,6 +274,11 @@
     const bk = bookOf(b); const m = bk && bk.meta;
     return `<div class="fx-src-row${primary ? " primary" : ""}"><div><b>${esc(m ? m.author : b)}</b>, <i>${esc(m ? m.title : b)}</i>${m && m.edition ? ` (${esc(lo(m.edition))})` : ""} — ${esc(tx("ch"))} ${ch}, ${esc(tx("p"))} ${esc(pg)}</div><div class="fx-src-btns">${btns}</div></div>`;
   }
+  // 1.4.0: the calculator sits right under the formula; this bar reaches every other section in one tap
+  function jumpBar(it, hasVars) {
+    const j = [["calc", it.calc, "j_calc"], ["chart", it.calc, "j_chart"], ["vars", hasVars, "j_vars"], ["mean", true, "j_mean"], ["ex", it.e, "j_ex"], ["src", true, "j_src"], ["ai", H.AI(), "j_ai"]].filter((x) => x[1]);
+    return `<nav class="fx-jump" aria-label="${esc(tx("j_h"))}">${j.map(([k, , l]) => `<button class="chip" data-fx-jump="${k}">${esc(tx(l))}</button>`).join("")}</nav>`;
+  }
   function detail(col, it) {
     const s = st(); col.classList.add("fx-detail");
     const rel = FX.items.filter((x) => x.a === it.a && x.p === it.p && x.id !== it.id);
@@ -263,17 +289,22 @@
       <div class="fx-formula" tabindex="0">\\[${esc(it.f)}\\]</div>
       ${it.fx ? `<div class="fx-exact"><span class="lbl">${esc(tx("exact_form"))}</span><div class="fx-formula sm">\\[${esc(it.fx)}\\]</div></div>` : ""}
       <div class="fx-tools"><button class="btn small ${isFav(it.id) ? "fx-fav-on" : "ghost"}" data-fx-fav aria-pressed="${isFav(it.id)}">${isFav(it.id) ? "★ " + esc(tx("fav_rm")) : "☆ " + esc(tx("fav_add"))}</button><button class="btn small ghost" data-fx-copy>⧉ ${esc(tx("copy_tex"))}</button></div>
-      <section class="fx-d-sec fx-note" data-fx-note></section>
-      ${vars}
-      <div class="fx-d-grid">${section("w", it.w)}${section("u", it.u)}${section("i", it.i)}${section("h", it.h)}</div>
+      ${jumpBar(it, !!vars)}
       ${calcBox(it)}
       ${chartBox(it)}
-      <div class="fx-d-grid">${section("e", it.e)}${section("r", it.r)}</div>
+      <section class="fx-d-sec fx-note" data-fx-note></section>
+      <div id="fx-sec-vars">${vars}</div>
+      <div class="fx-d-grid" id="fx-sec-mean">${section("w", it.w)}${section("u", it.u)}${section("i", it.i)}${section("h", it.h)}</div>
+      <div class="fx-d-grid" id="fx-sec-ex">${section("e", it.e)}${section("r", it.r)}</div>
       ${section("x", it.x)}
-      <section class="fx-d-sec fx-src"><h3>${esc(tx("source"))}</h3>${srcLine(it.b, it.ch, it.pg, it.cards, true)}${(it.also || []).length ? `<div class="lbl" style="margin-top:8px">${esc(tx("also"))}</div>${it.also.map((a) => srcLine(a.b, a.ch, a.pg, a.cards)).join("")}` : ""}</section>
+      <section class="fx-d-sec fx-src" id="fx-sec-src"><h3>${esc(tx("source"))}</h3>${srcLine(it.b, it.ch, it.pg, it.cards, true)}${(it.also || []).length ? `<div class="lbl" style="margin-top:8px">${esc(tx("also"))}</div>${it.also.map((a) => srcLine(a.b, a.ch, a.pg, a.cards)).join("")}` : ""}</section>
       ${FX.guides[it.a + "." + it.p] ? guideBox(it.a + "." + it.p, tx("guide") + ": " + lo(FX.assets[it.a]) + " · " + lo(FX.purposes[it.p])) : ""}
       ${rel.length ? `<section class="fx-d-sec"><h3>${esc(tx("related"))}</h3><div class="fx-rel">${rel.map((x) => `<button class="chip" data-fx-open="${x.id}">${esc(lo(x.n))} ${x.k === "dirty" ? "≈" : ""}</button>`).join("")}</div></section>` : ""}
-      <div class="fx-ai">${H.AI() ? H.AI().block(aiCard(it.id)) : ""}</div>`;
+      <div class="fx-ai" id="fx-sec-ai">${H.AI() ? H.AI().block(aiCard(it.id)) : ""}</div>`;
+    col.querySelectorAll("[data-fx-jump]").forEach((b) => (b.onclick = () => {
+      const k = b.dataset.fxJump; const el = k === "chart" ? col.querySelector("[data-fx-chart]") : col.querySelector("#fx-sec-" + k);
+      if (el) { el.scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" }); const f = el.querySelector("input, summary, button, [tabindex]"); if (f && k !== "ai") f.focus({ preventScroll: true }); }
+    }));
     const cb = col.querySelector("[data-fx-calc]");
     if (cb) {
       paintCalc(cb, it);

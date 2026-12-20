@@ -22,7 +22,7 @@
   const storeInfo = await Store.init(storeKeys);
 
   // ---------- global prefs ----------
-  const G = Object.assign({ lang: "tr", theme: "system", book: BOOKS[0].code, rail: false, fontScale: 100, motion: "system", tourSeen: false }, Store.get("global") || {});
+  const G = Object.assign({ lang: "tr", theme: "system", book: BOOKS[0].code, rail: false, fontScale: 100, motion: "system", diagDark: true, tourSeen: false }, Store.get("global") || {});
   if (!BOOKS.some((b) => b.code === G.book)) G.book = BOOKS[0].code;
   const saveG = () => Store.put("global", G).catch(() => {});
   const UI = Object.assign({ route: "today", search: { q: "", scope: "book", ch: "", type: "", fig: false, note: false, scroll: 0 } }, Store.get("ui") || {});
@@ -82,7 +82,7 @@
       exp_done: "Backup exported", transfer_h: "Moving progress between Windows and Android", transfer_p: "On the source device: Settings › Data & Backup › Export all books, then copy the file (cloud drive, e-mail, USB). On the other device: Import backup… — you'll see what will be added before anything changes. Importing merges: a card keeps whichever review is newer, nothing is erased, and re-importing the same file adds nothing. API keys are never in backups.",
       imp_h: "Import preview", imp_file: "File", imp_kind_v2: "Delta Deck backup (v2)", imp_kind_v1: "Delta Deck 1.0.0 export (one book)",
       i_book: "Book", i_add: "Added", i_upd: "Updated", i_same: "Unchanged", i_keep: "Kept (local newer)", i_unav: "Unavailable cards", i_bad: "Invalid records", i_ev: "Events added", i_dup: "Duplicate events",
-      imp_go: "Import", imp_done: "Import complete", undo_imp_h: "Undo the last import", undo_imp_p: "Before the import of {f} on {at} the app saved the previous state of everything that import changed.", undo_imp: "Restore the state before that import", undo_imp_q: "Progress, favourites, notes and AI threads go back to how they were before the import on {at}. Anything studied since then in the affected books is lost. Continue?", undo_imp_done: "Restored — reloading", imp_fail: "Import failed — nothing was changed:", imp_unknown: "not in this app", imp_unav_note: "Unavailable cards are kept aside and restored automatically if that content is added later.",
+      imp_go: "Import", pal_h: "Go to or do anything", pal_ph: "Screen, formula, book, setting… or text to search in cards", pal_hint: "↑ ↓ to choose · Enter to open · Esc to close · / opens card search", pal_go: "Go to", pal_act: "Actions", pal_set: "Settings", pal_book: "Books", pal_cards: "Cards", pal_search: "Search cards for “{q}”", diag_dark: "Show diagrams on a dark background in the dark theme (colours kept)", est_min: "≈ {m} min", est_default: "typical pace until you have more reviews", est_total: "all books ≈ {m} min", quick_h: "Short session", quick_n: "{m} min", quick_done: "Short session done — {n} cards", quick_done_p: "Your schedule is saved. Stop here, or keep going with the rest of today's queue.", quick_more: "Keep going", quick_prog: "{d} / {n}", all_books: "All books", imp_done: "Import complete", undo_imp_h: "Undo the last import", undo_imp_p: "Before the import of {f} on {at} the app saved the previous state of everything that import changed.", undo_imp: "Restore the state before that import", undo_imp_q: "Progress, favourites, notes and AI threads go back to how they were before the import on {at}. Anything studied since then in the affected books is lost. Continue?", undo_imp_done: "Restored — reloading", imp_fail: "Import failed — nothing was changed:", imp_unknown: "not in this app", imp_unav_note: "Unavailable cards are kept aside and restored automatically if that content is added later.",
       reset_h: "Reset progress", reset_this: "This book only ({b})", reset_all: "All books", reset_what: "Will delete: progress on {c} cards and {e} review events. Settings are kept.", reset_export: "Export a backup first", reset_type: "Type {w} to confirm", reset_word: "RESET", reset_go: "Reset", reset_done: "Progress reset",
       keys_h: "Keyboard shortcuts", k_reveal: "Reveal answer (Study)", k_grade: "Rate a revealed card", k_undo: "Undo last rating", k_browse: "Previous / next card (Read)", k_search: "Search", k_esc: "Close panel or dialog", k_selftest: "Reveal or hide in self-test",
       about_v: "Version", about_store: "Storage", about_mig: "Migrated from", about_none: "Fresh install", about_content: "Bundled content", about_content_v: "{b} books · {s} sets · {c} cards · {d} diagrams", about_lic: "Software licenses", about_priv: "Book texts are not included; cards paraphrase and cite pages. Private distribution.",
@@ -130,7 +130,7 @@
       exp_done: "Yedek dışa aktarıldı", transfer_h: "İlerlemeyi Windows ile Android arasında taşıma", transfer_p: "Kaynak cihazda: Ayarlar › Veri ve yedek › Tüm kitapları dışa aktar, sonra dosyayı kopyala (bulut, e-posta, USB). Diğer cihazda: Yedeği içe aktar… — bir şey değişmeden önce neyin ekleneceğini görürsün. İçe aktarma birleştirir: her kartta daha yeni değerlendirme kalır, hiçbir şey silinmez, aynı dosyayı tekrar yüklemek bir şey eklemez. API anahtarları yedeğe hiç girmez.",
       imp_h: "İçe aktarma önizlemesi", imp_file: "Dosya", imp_kind_v2: "Delta Deck yedeği (v2)", imp_kind_v1: "Delta Deck 1.0.0 dışa aktarması (tek kitap)",
       i_book: "Kitap", i_add: "Eklenecek", i_upd: "Güncellenecek", i_same: "Aynı", i_keep: "Korunacak (yerel daha yeni)", i_unav: "Bulunmayan kart", i_bad: "Geçersiz kayıt", i_ev: "Eklenecek olay", i_dup: "Tekrarlanan olay",
-      imp_go: "İçe aktar", imp_done: "İçe aktarma tamam", undo_imp_h: "Son içe aktarmayı geri al", undo_imp_p: "{at} tarihinde {f} içe aktarılmadan önce uygulama, o aktarmanın değiştirdiği her şeyin önceki halini sakladı.", undo_imp: "O içe aktarmadan önceki hale dön", undo_imp_q: "İlerleme, favoriler, notlar ve AI sohbetleri {at} tarihindeki içe aktarmadan önceki haline döner. O zamandan beri etkilenen kitaplarda çalıştıkların kaybolur. Devam edilsin mi?", undo_imp_done: "Geri yüklendi — yeniden açılıyor", imp_fail: "İçe aktarma başarısız — hiçbir şey değişmedi:", imp_unknown: "bu uygulamada yok", imp_unav_note: "Bulunmayan kartlar kenarda saklanır; o içerik sonradan eklenirse otomatik geri yüklenir.",
+      imp_go: "İçe aktar", imp_done: "İçe aktarma tamam", pal_h: "Git ya da yap", pal_ph: "Ekran, formül, kitap, ayar… ya da kartlarda aranacak metin", pal_hint: "↑ ↓ seç · Enter aç · Esc kapat · / kart aramasını açar", pal_go: "Git", pal_act: "İşlemler", pal_set: "Ayarlar", pal_book: "Kitaplar", pal_cards: "Kartlar", pal_search: "Kartlarda “{q}” ara", diag_dark: "Koyu temada diyagramları koyu zeminde göster (renkler korunur)", est_min: "≈ {m} dk", est_default: "daha fazla tekrar birikene kadar tipik hız", est_total: "tüm kitaplar ≈ {m} dk", quick_h: "Kısa oturum", quick_n: "{m} dk", quick_done: "Kısa oturum bitti — {n} kart", quick_done_p: "Planın kaydedildi. Burada bırakabilir ya da bugünkü kuyruğun kalanıyla devam edebilirsin.", quick_more: "Devam et", quick_prog: "{d} / {n}", all_books: "Tüm kitaplar", undo_imp_h: "Son içe aktarmayı geri al", undo_imp_p: "{at} tarihinde {f} içe aktarılmadan önce uygulama, o aktarmanın değiştirdiği her şeyin önceki halini sakladı.", undo_imp: "O içe aktarmadan önceki hale dön", undo_imp_q: "İlerleme, favoriler, notlar ve AI sohbetleri {at} tarihindeki içe aktarmadan önceki haline döner. O zamandan beri etkilenen kitaplarda çalıştıkların kaybolur. Devam edilsin mi?", undo_imp_done: "Geri yüklendi — yeniden açılıyor", imp_fail: "İçe aktarma başarısız — hiçbir şey değişmedi:", imp_unknown: "bu uygulamada yok", imp_unav_note: "Bulunmayan kartlar kenarda saklanır; o içerik sonradan eklenirse otomatik geri yüklenir.",
       reset_h: "İlerlemeyi sıfırla", reset_this: "Sadece bu kitap ({b})", reset_all: "Tüm kitaplar", reset_what: "Silinecek: {c} karttaki ilerleme ve {e} değerlendirme kaydı. Ayarlar korunur.", reset_export: "Önce yedek al", reset_type: "Onaylamak için {w} yaz", reset_word: "SIFIRLA", reset_go: "Sıfırla", reset_done: "İlerleme sıfırlandı",
       keys_h: "Klavye kısayolları", k_reveal: "Cevabı göster (Çalış)", k_grade: "Açılmış kartı değerlendir", k_undo: "Son değerlendirmeyi geri al", k_browse: "Önceki / sonraki kart (Oku)", k_search: "Ara", k_esc: "Paneli ya da pencereyi kapat", k_selftest: "Kendini testte göster/gizle",
       about_v: "Sürüm", about_store: "Depolama", about_mig: "Taşınan veri", about_none: "Temiz kurulum", about_content: "Paketteki içerik", about_content_v: "{b} kitap · {s} set · {c} kart · {d} diyagram", about_lic: "Yazılım lisansları", about_priv: "Kitap metinleri pakette yok; kartlar özetler ve sayfa verir. Özel dağıtım.",
@@ -198,6 +198,7 @@
     document.documentElement.lang = L();
     document.documentElement.style.setProperty("--fs", (16 * (G.fontScale || 100) / 100) + "px");
     document.documentElement.classList.toggle("reduce-motion", G.motion === "reduce");
+    document.documentElement.dataset.diag = G.diagDark === false ? "light" : "auto";
     $("#app").classList.toggle("rail", !!G.rail);
   }
   if (mqDark && mqDark.addEventListener) mqDark.addEventListener("change", () => { if (G.theme === "system") applyDisplay(); });
@@ -283,7 +284,7 @@
       <nav class="crumbs" aria-label="breadcrumb">${crumbs.join('<span aria-hidden="true">›</span>')}</nav>
       <span class="top-sp"></span>
       ${route === "study" && curCard() ? `<button class="btn small session-exit" data-go="today" title="${esc(t("session_hint"))}">${esc(t("exit"))}</button>` : ""}
-      <button class="icon-btn" data-go="search" aria-label="${esc(t("search"))} (Ctrl+K)" title="${esc(t("search"))} (Ctrl+K)"><span class="ico">${ICONS.search}</span><span class="top-wide"><kbd>Ctrl K</kbd></span></button>
+      <button class="icon-btn" id="palBtn" aria-label="${esc(t("pal_h"))} (Ctrl+K)" title="${esc(t("pal_h"))} (Ctrl+K)"><span class="ico">${ICONS.search}</span><span class="top-wide"><kbd>Ctrl K</kbd></span></button>
       ${showAI ? `<button class="icon-btn top-wide" id="aiJump" aria-label="AI" title="AI"><span class="ico">${ICONS.ai}</span>AI</button>` : ""}
       <div class="seg" role="group" aria-label="${esc(t("lang"))}"><button data-lang="tr" aria-pressed="${L() === "tr"}">TR</button><button data-lang="en" aria-pressed="${L() === "en"}">EN</button></div>
       <label class="sr-only" for="themeSel">${esc(t("theme"))}</label>
@@ -306,6 +307,50 @@
     if (o.keepFocus && active && document.getElementById(active)) document.getElementById(active).focus();
     else if (o.focusMain && !firstRender) main.focus({ preventScroll: true });
     firstRender = false;
+  }
+
+  // ---------- command palette (Ctrl+K) ----------
+  // One box for every destination and action: screens, short sessions, books, formulas, display settings,
+  // and a card search hand-off. Matching ignores case and Turkish/English diacritics.
+  const pfold = (x) => String(x || "").toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  function paletteItems() {
+    const items = [];
+    const add = (group, label, run, kw) => items.push({ group, label, run, key: pfold(label + " " + (kw || "")) });
+    ["today", "study", "read", "search", "formulas", "stats", "method", "settings"].filter((r) => r !== "formulas" || FXM).forEach((r) => add(t("pal_go"), t(r), () => go(r), r));
+    [5, 10, 15].forEach((m) => add(t("pal_act"), t("quick_h") + " · " + t("quick_n", { m }), () => { const sm = C.summary(DECK, effScopeState(), now()); const ss = ensureSession(); ss.goal = { n: quickCards(m, sm, paceOf(S)), done: 0, min: m }; saveSoon(); go("study"); }, "quick short session kısa oturum"));
+    add(t("pal_act"), t("library"), openLibrary, "books kitaplar library");
+    ["system", "dark", "light", "contrast"].forEach((k) => add(t("pal_set"), t("theme") + ": " + t("th_" + k), () => { G.theme = k; saveG(); render({ keepScroll: true }); }, "theme tema"));
+    [["tr", "Türkçe"], ["en", "English"]].forEach(([k, n]) => add(t("pal_set"), t("lang") + ": " + n, () => setLang(k), "language dil"));
+    BOOKS.forEach((b) => add(t("pal_book"), b.meta.title, () => switchBook(b.code), b.meta.author + " " + b.code));
+    if (FXM) (window.DD_FX.items || []).forEach((it) => add(t("formulas"), (it.n[L()] || it.n.en) + (it.k === "dirty" ? " ≈" : ""), () => FXM.open(it.id), (it.n.en || "") + " " + (it.n.tr || "") + " " + it.id + " " + it.f));
+    return items;
+  }
+  function openPalette() {
+    const all = paletteItems(); let sel = 0; let shown = [];
+    openLayer({ title: t("pal_h"), size: "narrow", cls: "palette",
+      body: `<input type="search" id="palQ" class="pal-q" placeholder="${esc(t("pal_ph"))}" aria-label="${esc(t("pal_h"))}" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="palList">
+        <div id="palList" class="pal-list" role="listbox" aria-label="${esc(t("pal_h"))}"></div><p class="muted small pal-hint">${esc(t("pal_hint"))}</p>`,
+      init: (ov, layer) => {
+        const q = $("#palQ", ov), list = $("#palList", ov);
+        const paint = () => {
+          const f = pfold(q.value.trim()); const words = f.split(/\s+/).filter(Boolean);
+          shown = (words.length ? all.filter((x) => words.every((w) => x.key.includes(w))).sort((a, b) => (pfold(b.label).startsWith(words[0]) ? 1 : 0) - (pfold(a.label).startsWith(words[0]) ? 1 : 0)) : all.filter((x) => x.group !== t("formulas"))).slice(0, 40);
+          if (q.value.trim().length >= 2) shown.push({ group: t("pal_cards"), label: t("pal_search", { q: q.value.trim() }), run: () => { UI.search.q = q.value.trim(); saveUI(); go("search"); } });
+          sel = Math.min(sel, Math.max(0, shown.length - 1));
+          let g = ""; list.innerHTML = shown.map((x, i) => { const h = x.group !== g ? `<div class="pal-g" role="presentation">${esc((g = x.group))}</div>` : ""; return h + `<button class="pal-i" role="option" id="pal-${i}" data-i="${i}" aria-selected="${i === sel}">${esc(x.label)}</button>`; }).join("") || `<p class="muted">${esc(t("s_none"))}</p>`;
+          q.setAttribute("aria-activedescendant", shown.length ? "pal-" + sel : "");
+          const el = $("#pal-" + sel, list); if (el) el.scrollIntoView({ block: "nearest" });
+        };
+        const runAt = (i) => { const x = shown[i]; if (!x) return; layer.close(); setTimeout(() => x.run(), 0); };
+        q.addEventListener("input", () => { sel = 0; paint(); });
+        q.addEventListener("keydown", (e) => {
+          if (e.key === "ArrowDown") { e.preventDefault(); sel = Math.min(shown.length - 1, sel + 1); paint(); }
+          else if (e.key === "ArrowUp") { e.preventDefault(); sel = Math.max(0, sel - 1); paint(); }
+          else if (e.key === "Enter") { e.preventDefault(); runAt(sel); }
+        });
+        list.addEventListener("click", (e) => { const b = e.target.closest("[data-i]"); if (b) runAt(Number(b.dataset.i)); });
+        paint(); setTimeout(() => q.focus(), 0);
+      } });
   }
 
   // ---------- library ----------
@@ -355,7 +400,18 @@
       b.onclick = () => go("study");
       startRow.appendChild(b);
     }
-    head.appendChild(startRow);
+    if (queued > 0) {
+      const pace = paceOf(S); const mins = Math.max(1, Math.round(estimateSec(sm, pace) / 60));
+      const est = document.createElement("span"); est.className = "today-est muted"; est.id = "todayEst";
+      est.textContent = t("est_min", { m: nf(mins) }) + (pace.measured ? "" : " · " + t("est_default"));
+      startRow.appendChild(est);
+      const quick = document.createElement("div"); quick.className = "row quick-row"; quick.setAttribute("role", "group"); quick.setAttribute("aria-label", t("quick_h"));
+      quick.innerHTML = `<span class="lbl">${esc(t("quick_h"))}</span>` + [5, 10, 15].filter((m) => m < mins).map((m) => `<button class="btn small" data-quick="${m}">${esc(t("quick_n", { m }))}</button>`).join("");
+      if (quick.querySelector("[data-quick]")) {
+        $$("[data-quick]", quick).forEach((b) => (b.onclick = () => { const ss = ensureSession(); ss.goal = { n: quickCards(Number(b.dataset.quick), sm, pace), done: 0, min: Number(b.dataset.quick) }; saveSoon(); go("study"); }));
+        head.appendChild(startRow); head.appendChild(quick);
+      } else head.appendChild(startRow);
+    } else head.appendChild(startRow);
     const detail = document.createElement("ul"); detail.className = "queue-detail";
     const lines = [t("q_line", { n: nf(queued), l: nf(sm.learnDue), r: nf(sm.queuedRev), w: nf(sm.queuedNew) }),
       t("q_due", { n: nf(sm.revDue), q: nf(sm.queuedRev), lim: nf(S.settings.maxReviews) })];
@@ -369,7 +425,39 @@
     col.appendChild(head);
     if (S.session && S.session.scopeOverride) col.appendChild(overrideBanner());
     col.appendChild(scopeSummary());
+    col.appendChild(allBooksPanel());
     maybeTourHint(col);
+  }
+  // Seconds per card from this book's own review history: median gap between consecutive ratings
+  // in the same sitting (gaps over 5 minutes are breaks). Falls back to stated defaults until 30 gaps exist.
+  function paceOf(st) {
+    const log = (st.log || []).slice(-600); const by = { new: [], learn: [], review: [] };
+    for (let i = 1; i < log.length; i++) {
+      const gap = (log[i].t - log[i - 1].t) / 1000; if (gap <= 2 || gap > 300) continue;
+      const k = log[i].k === "new" ? "new" : log[i].k === "review" ? "review" : "learn"; by[k].push(gap);
+    }
+    const med = (a, d) => { if (a.length < 10) return d; const b = a.slice().sort((x, y) => x - y); return b[b.length >> 1]; };
+    const all = by.new.length + by.learn.length + by.review.length;
+    return { measured: all >= 30, new: med(by.new, 40), learn: med(by.learn, 15), review: med(by.review, 20) };
+  }
+  // a new card is seen once as new and, on average, about twice more in learning steps today
+  function estimateSec(sm, p) { return sm.queuedNew * (p.new + 2 * p.learn) + sm.learnDue * p.learn + sm.queuedRev * p.review; }
+  function quickCards(min, sm, p) { const per = estimateSec(sm, p) / Math.max(1, sm.queued); return Math.max(3, Math.round(min * 60 / Math.max(5, per))); }
+  function allBooksPanel() {
+    const box = document.createElement("section"); box.className = "panel all-books";
+    const rows = BOOKS.map((b) => {
+      const st = b === BOOK ? S : bookState(b.code); const sm = C.summary(DECKS[b.code], st, now());
+      const due = sm.learnDue + sm.queuedRev; const mins = sm.queued ? Math.max(1, Math.round(estimateSec(sm, paceOf(st)) / 60)) : 0;
+      return { b, due, nw: sm.queuedNew, mins, cur: b === BOOK };
+    });
+    const tot = rows.reduce((a, r) => a + r.mins, 0);
+    box.innerHTML = `<div class="row between"><h2>${esc(t("all_books"))}</h2><span class="muted small">${esc(t("est_total", { m: nf(tot) }))}</span></div>
+      <div class="ab-list">${rows.map((r) => `<button class="ab-row" data-ab="${r.b.code}" ${r.cur ? 'aria-current="true"' : ""}>
+        <span class="ab-t">${esc(r.b.meta.title)}<small>${esc(r.b.meta.author)}</small></span>
+        <span class="tag st-rev">${nf(r.due)} ${esc(t("due"))}</span><span class="tag st-new">${nf(r.nw)} ${esc(t("remain_new").toLowerCase())}</span>
+        <span class="ab-m muted small">${r.mins ? esc(t("est_min", { m: nf(r.mins) })) : "—"}</span></button>`).join("")}</div>`;
+    $$("[data-ab]", box).forEach((x) => (x.onclick = async () => { if (x.dataset.ab !== BOOK.code) await switchBook(x.dataset.ab); else window.scrollTo(0, 0); }));
+    return box;
   }
   function countBox(k, v, cls, sub) {
     return `<div class="count ${cls}" role="listitem" style="--c:var(${cls === "st-learn" ? "--learn" : cls === "st-rev" ? "--rev" : cls === "st-new" ? "--new" : "--outline"})"><div class="v">${nf(v)}</div><div class="l">${esc(t(k))}</div>${sub ? `<div class="s">${esc(sub)}</div>` : ""}</div>`;
@@ -465,6 +553,13 @@
     const card = curCard();
     const col = document.createElement("div"); col.className = "col"; main.appendChild(col);
     if (ss.scopeOverride) col.appendChild(overrideBanner());
+    if (ss.goal && ss.goal.done >= ss.goal.n && card && !ss.shown) {
+      const p = document.createElement("section"); p.className = "panel goal-done"; p.id = "goalDone";
+      p.innerHTML = `<h2>${esc(t("quick_done", { n: nf(ss.goal.done) }))}</h2><p class="muted">${esc(t("quick_done_p"))}</p><div class="row"><button class="btn primary" id="goalMore">${esc(t("quick_more"))}</button><button class="btn" data-go="today">${esc(t("today"))}</button></div>`;
+      col.appendChild(p); renderShell(); document.body.classList.remove("in-session");
+      $("#goalMore", p).onclick = () => { delete ss.goal; saveSoon(); render(); };
+      return;
+    }
     if (!card) {
       const p = document.createElement("section"); p.className = "panel";
       p.appendChild(emptyState(nx || C.nextCard(DECK, effScopeState(), now(), { seed: ss.seed })));
@@ -477,6 +572,7 @@
     const sm = C.summary(DECK, effScopeState(), now());
     const top = document.createElement("div"); top.className = "study-top";
     top.innerHTML = `<span>${esc(BOOK.meta.title)}</span><span aria-hidden="true">›</span><span>${esc(chLabel(card.ch))} · ${esc(chTitle(card.ch))}</span><span aria-hidden="true">›</span>${typeTag(card.t)}
+      ${ss.goal ? `<span class="tag st-note goal-tag">${esc(t("quick_prog", { d: nf(ss.goal.done), n: nf(ss.goal.n) }))}</span>` : ""}
       <span class="remain" aria-label="${esc(t("remaining"))}"><span class="tag st-new">${esc(t("remain_new"))} ${nf(sm.queuedNew)}</span><span class="tag st-learn">${esc(t("remain_learn"))} ${nf(sm.learnDue)}</span><span class="tag st-rev">${esc(t("remain_rev"))} ${nf(sm.queuedRev)}</span></span>`;
     col.appendChild(top);
     const art = document.createElement("article"); art.className = "card"; art.setAttribute("aria-label", typeLabel(card.t));
@@ -604,7 +700,7 @@
     $$(".grade").forEach((b) => (b.disabled = true));
     const n = now();
     const { state, undo: u } = C.applyGrade(S, card.id, g, n);
-    const next = Object.assign({}, state, { session: Object.assign({}, S.session, { cur: null, shown: false }) });
+    const next = Object.assign({}, state, { session: Object.assign({}, S.session, { cur: null, shown: false }, S.session.goal ? { goal: Object.assign({}, S.session.goal, { done: S.session.goal.done + 1 }) } : {}) });
     try {
       await persist(BOOK.code, next); // one atomic write: card state + event + day counter + cursor
       STATES[BOOK.code] = S = next;
@@ -622,6 +718,7 @@
     const u = undoStack.pop(); if (!u) return;
     const back = C.applyUndo(S, u);
     back.session = Object.assign({}, S.session || ensureSession(), u.session || {}, { cur: u.id, shown: false });
+    // the undo snapshot (u.session) already holds the short-session count from before this rating
     try { await persist(BOOK.code, back); STATES[BOOK.code] = S = back; go("study"); }
     catch (e) { undoStack.push(u); toast(t("save_err") + " " + e.message, true); }
   }
@@ -922,10 +1019,12 @@
       tp.innerHTML = `<div class="field"><span>${esc(t("theme"))}</span><div class="seg" role="group">${["system", "dark", "light", "contrast"].map((k) => `<button data-theme-set="${k}" aria-pressed="${G.theme === k}">${esc(t("th_" + k))}</button>`).join("")}</div></div>
         <div class="field"><span>${esc(t("font"))}</span><div class="seg" role="group">${[100, 112, 125, 140].map((k) => `<button data-font="${k}" aria-pressed="${G.fontScale === k}">${k}%</button>`).join("")}</div></div>
         <div class="field"><span>${esc(t("motion"))}</span><div class="seg" role="group"><button data-motion="system" aria-pressed="${G.motion !== "reduce"}">${esc(t("motion_sys"))}</button><button data-motion="reduce" aria-pressed="${G.motion === "reduce"}">${esc(t("motion_red"))}</button></div></div>
+        <label class="check"><input type="checkbox" id="diagChk" ${G.diagDark !== false ? "checked" : ""}><span>${esc(t("diag_dark"))}</span></label>
         <label class="check"><input type="checkbox" id="railChk" ${G.rail ? "checked" : ""}><span>${esc(t("rail"))}</span></label>`;
       $$("[data-theme-set]", tp).forEach((b) => (b.onclick = () => { G.theme = b.dataset.themeSet; saveG(); render({ keepFocus: true, keepScroll: true }); }));
       $$("[data-font]", tp).forEach((b) => (b.onclick = () => { G.fontScale = Number(b.dataset.font); saveG(); render({ keepFocus: true, keepScroll: true }); }));
       $$("[data-motion]", tp).forEach((b) => (b.onclick = () => { G.motion = b.dataset.motion; saveG(); render({ keepFocus: true, keepScroll: true }); }));
+      $("#diagChk", tp).onchange = (e) => { G.diagDark = e.target.checked; saveG(); applyDisplay(); };
       $("#railChk", tp).onchange = (e) => { G.rail = e.target.checked; saveG(); render({ keepFocus: true }); };
     } else if (setTab === "study") {
       tp.innerHTML = `<p class="hint">${esc(t("book_note", { b: BOOK.meta.title }))}</p>
@@ -1046,6 +1145,7 @@
       return go(g.dataset.go);
     }
     const lb = e.target.closest("#topbar [data-lang]"); if (lb) return setLang(lb.dataset.lang);
+    if (e.target.closest("#palBtn")) return openPalette();
     if (e.target.closest("#bookBtn")) return openLibrary();
     if (e.target.closest("#railBtn")) { G.rail = !G.rail; saveG(); render({ keepScroll: true, keepFocus: true, noScroll: true }); return; }
     if (e.target.closest("#aiJump")) { const a = $(".ai"); if (a) { a.open = true; a.scrollIntoView({ block: "start", behavior: "smooth" }); const f = $("button, textarea", a); if (f) f.focus({ preventScroll: true }); } else if (route === "study") toast(L() === "tr" ? "AI, cevap açıldıktan sonra kullanılabilir." : "AI is available after the answer is revealed."); }
@@ -1059,7 +1159,7 @@
   const typing = (el) => el && (el.tagName === "INPUT" || el.tagName === "TEXTAREA" || el.tagName === "SELECT" || el.isContentEditable);
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape") { if (closeTop()) { e.preventDefault(); return; } if (typing(e.target)) { e.target.blur(); return; } }
-    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if (!layers.length) go("search"); return; }
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); if (!layers.length) openPalette(); return; }
     if (layers.length || typing(e.target) || e.isComposing) return;
     if (e.target && e.target.closest && e.target.closest(".ai")) return; // AI composer and controls keep their keys
     const sel = window.getSelection ? String(window.getSelection()) : "";
