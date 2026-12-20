@@ -650,3 +650,12 @@ html:has(body.fx-printing) { background: #fff; } @media print { html { backgroun
 .fx-dt { margin-top: var(--sp2); }
 .fx-dt summary { cursor: pointer; color: var(--text2); font-size: 13px; min-height: 32px; display: flex; align-items: center; }
 .fx-dt table { margin-top: 6px; font-size: 13px; }
+/* 1.4.0 Workbench */
+.lab .seg { margin: var(--sp2) 0 var(--sp3); }
+.lab-m { flex-wrap: wrap; gap: var(--sp2) var(--sp3); }
+.lab-m .fx-f { min-width: 110px; flex: 1 1 110px; }
+.lab-m input, .lab-tbl input, .lab-tbl select { width: 100%; min-height: 36px; padding: 4px 8px; border: 1px solid var(--outline); border-radius: var(--r-ctl); background: var(--inset); color: var(--text); font: inherit; }
+.lab-tbl td { padding: 4px; }
+.lab-tbl input { max-width: 110px; }
+.lab-res { margin: var(--sp3) 0; }
+.lab h3 { margin: var(--sp4) 0 var(--sp2); font-size: 15px; }

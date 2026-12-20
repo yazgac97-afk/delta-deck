@@ -49,7 +49,7 @@
       sel_none: "Select some text in the answer first, then press ✦ Ask.", bubble: "✦ Ask", more: "More AI actions", ask: "Ask your own question",
       e_key: "The API key was rejected. Check it in Settings › AI.", e_rate: "Rate limit reached. Wait a moment and try again.", e_model: "This model isn't available to your key. Pick another in Settings › AI (Load available models).",
       e_net: "Couldn't reach the Claude API. Check your internet connection.", e_timeout: "The request timed out.", e_gen: "Claude API error", stopped: "Cancelled.", cut: "The answer was cut off. Press Retry or Expand.",
-      you: "You", gen: "AI-generated — not checked against the book. Verify numbers before relying on them.", draft: "Draft answers (AI) — reveal after trying",
+      you: "You", consent_h: "Before the first AI request", consent_q: "AI requests send the card or formula you are on (question, answer and deep-dive text; the whole chapter's questions and answers if you choose that scope) and your own question to Anthropic's Claude API, using your own key, to the model you chose ({m}). Your progress, notes and other cards are not sent. Answers are saved on this device with the model name and time. Allow AI requests?", consent_ok: "Allow", gen: "AI-generated — not checked against the book. Verify numbers before relying on them.", draft: "Draft answers (AI) — reveal after trying",
       preview: "What will be sent", preview_n: "{c} characters (≈{k} tokens) · model {m}", ch_scope: "Chapter scope: {n} cards (questions and answers only).", trunc: "Truncated at {n} characters; later cards are omitted.", payload_note: "Only this book's card text below is sent — no other cards, notes, backups, files or your key.",
       local: "Local explanation", local_btn: "Show local explanation", local_note: "From this card's Deep Dive, source and check note — no AI involved.", offline: "You're offline: the AI actions are paused. Study, Read, Search and Statistics keep working.", unavailable: "AI isn't available in this build.",
       open_card: "Open card", s_fx: "This formula", s_grp: "Purpose group", ph_fx: "Ask anything about this formula… (Enter = send, Shift+Enter = new line)", grp_scope: "Group scope: {n} formulas with the same asset class and purpose.", payload_fx: "Only this formula's catalog entry (and, for group scope, the other entries of its group) is sent — no cards, notes, backups, files or your key.", local_note_fx: "From this formula's catalog entry — no AI involved.", open_fx: "Open formula",
@@ -66,7 +66,7 @@
       sel_none: "Önce cevaptan bir metin seç, sonra ✦ Sor'a bas.", bubble: "✦ Sor", more: "Diğer AI işlemleri", ask: "Kendi sorunu sor",
       e_key: "API anahtarı reddedildi. Ayarlar › AI'dan kontrol et.", e_rate: "İstek sınırına takıldı. Biraz bekleyip tekrar dene.", e_model: "Bu model anahtarına açık değil. Ayarlar › AI'dan başka bir model seç (Mevcut modelleri yükle).",
       e_net: "Claude API'ye ulaşılamadı. İnternet bağlantını kontrol et.", e_timeout: "İstek zaman aşımına uğradı.", e_gen: "Claude API hatası", stopped: "İptal edildi.", cut: "Cevap yarıda kesildi. Yeniden ya da Uzat'a bas.",
-      you: "Sen", gen: "AI tarafından üretildi — kitapla karşılaştırılmadı. Sayılara güvenmeden önce kontrol et.", draft: "Taslak cevaplar (AI) — önce kendin dene",
+      you: "Sen", consent_h: "İlk AI isteğinden önce", consent_q: "AI istekleri, üzerinde olduğun kartı ya da formülü (soru, cevap ve derinlemesine metni; o kapsamı seçersen bütün bölümün soru ve cevaplarını) ve kendi sorunu, kendi anahtarınla, seçtiğin modele ({m}) Anthropic'in Claude API'sine gönderir. İlerlemen, notların ve diğer kartlar gönderilmez. Cevaplar model adı ve saatiyle bu cihazda saklanır. AI isteklerine izin verilsin mi?", consent_ok: "İzin ver", gen: "AI tarafından üretildi — kitapla karşılaştırılmadı. Sayılara güvenmeden önce kontrol et.", draft: "Taslak cevaplar (AI) — önce kendin dene",
       preview: "Gönderilecek içerik", preview_n: "{c} karakter (≈{k} token) · model {m}", ch_scope: "Bölüm kapsamı: {n} kart (yalnız soru ve cevaplar).", trunc: "{n} karakterde kesildi; sonraki kartlar gönderilmez.", payload_note: "Yalnızca bu kitabın aşağıdaki kart metni gönderilir — başka kart, not, yedek, dosya ya da anahtarın gitmez.",
       local: "Yerel açıklama", local_btn: "Yerel açıklamayı göster", local_note: "Bu kartın Derinlemesine, kaynak ve kontrol notundan — AI kullanılmadı.", offline: "Çevrimdışısın: AI işlemleri duraklatıldı. Çalış, Oku, Ara ve İstatistik çalışmaya devam eder.", unavailable: "Bu sürümde AI yok.",
       open_card: "Kartı aç", s_fx: "Bu formül", s_grp: "Amaç grubu", ph_fx: "Bu formül hakkında ne istersen sor… (Enter = gönder, Shift+Enter = yeni satır)", grp_scope: "Grup kapsamı: aynı varlık sınıfı ve amaçtaki {n} formül.", payload_fx: "Yalnızca bu formülün katalog kaydı (grup kapsamında grubun diğer kayıtları da) gönderilir — kart, not, yedek, dosya ya da anahtarın gitmez.", local_note_fx: "Bu formülün katalog kaydından — AI kullanılmadı.", open_fx: "Formülü aç",
@@ -103,7 +103,7 @@
     let n = 0;
     const ids = Object.keys(ST.threads).sort((a, b) => (ST.threads[b].ts || 0) - (ST.threads[a].ts || 0));
     for (const id of ids) {
-      const items = ST.threads[id].items.filter((x) => x.status === "done").map((x) => { const o = { k: x.k, act: x.act, acts: x.acts, len: x.len, scope: x.scope, sel: x.sel, q: x.q, md: x.md, src: x.src }; if (x.edited) { o.edited = true; o.orig = x.orig; } return o; });
+      const items = ST.threads[id].items.filter((x) => x.status === "done").map((x) => { const o = { k: x.k, act: x.act, acts: x.acts, len: x.len, scope: x.scope, sel: x.sel, q: x.q, md: x.md, src: x.src, model: x.model, at: x.at }; if (x.edited) { o.edited = true; o.orig = x.orig; } return o; });
       if (!items.length) continue;
       out.threads[id] = { ts: ST.threads[id].ts, items };
       if ((n += items.length) > 400) break;
@@ -254,10 +254,19 @@
   let seq = 0;
   const cardById = (id) => (isFx(id) ? (FXM() ? FXM().aiCard(id) : null) : H.BY_ID()[id]);
   const TIMEOUT = 120000;
-  function run(cid, spec) {
+  // 1.4.0: the first request asks once what leaves the device and where it goes; nothing is sent before a yes
+  async function consented() {
+    if (ST.cfg.consent) return true;
+    const yes = H.confirmDialog ? await H.confirmDialog(tx("consent_h"), tx("consent_q", { m: ST.cfg.model }), tx("consent_ok"), false) : false;
+    if (yes) { ST.cfg.consent = Date.now(); saveState(); }
+    return yes;
+  }
+  async function run(cid, spec) {
     const c = cardById(cid); if (!c) return;
+    if (!(await consented())) return;
     const th = thread(cid); th.ts = Date.now();
-    const item = Object.assign({ id: "i" + Date.now().toString(36) + (seq++), md: "", src: [], status: "stream", searching: "" }, spec);
+    // provenance: which model wrote it and when, kept with the answer
+    const item = Object.assign({ id: "i" + Date.now().toString(36) + (seq++), md: "", src: [], status: "stream", searching: "", model: ST.cfg.model, at: Date.now() }, spec);
     th.items.push(item);
     paintThread(cid); scrollTo(cid, item.id);
     if (!api()) { item.status = "error"; item.err = tx("unavailable"); paintItem(cid, item); return; }
@@ -393,7 +402,7 @@
     const src = it.src && it.src.length ? `<div class="ai-src"><span>${esc(tx("sources"))}:</span>${it.src.map((s, j) => `<a href="${esc(s.url)}" target="_blank" rel="noopener">${j + 1}. ${esc(s.title)}</a>`).join("")}</div>` : "";
     const err = it.err ? `<div class="ai-err" role="alert">${esc(it.err)}</div>` : "";
     const cut = it.cut && it.status === "done" ? `<div class="ai-err">${esc(tx("cut"))}</div>` : "";
-    const gen = it.md && it.status === "done" ? (it.edited ? `<div class="ai-gen ai-edited-note">✎ ${esc(tx("edited_note"))} <button class="btn small ghost" data-ai="revert" data-i="${it.id}">${esc(tx("revert"))}</button></div>` : `<div class="ai-gen">${esc(tx("gen"))}</div>`) : "";
+    const gen = it.md && it.status === "done" ? (it.edited ? `<div class="ai-gen ai-edited-note">✎ ${esc(tx("edited_note"))} <button class="btn small ghost" data-ai="revert" data-i="${it.id}">${esc(tx("revert"))}</button></div>` : `<div class="ai-gen">${it.model ? `<b>${esc(it.model)}</b>${it.at ? " · " + esc(new Date(it.at).toLocaleString(L() === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : ""} — ` : ""}${esc(tx("gen"))}</div>`) : "";
     return `<div class="ai-item${it.k === "ask" ? " ask" : ""}" id="ai-${it.id}">
       <div class="ai-item-h"><b>${esc(itemLabel(it))}</b><span class="muted small">${esc(meta)}</span>${it.edited ? `<span class="tag ai-edited">✎ ${esc(tx("edited"))}</span>` : ""}<span class="ai-spacer"></span>${tools}</div>
       ${it.k === "ask" ? `<div class="ai-q">${it.sel && it.scope === "sel" ? `<div class="ai-quote">❝ ${esc(it.sel.length > 200 ? it.sel.slice(0, 200) + "…" : it.sel)}</div>` : ""}${esc(it.q)}</div>` : ""}
@@ -445,9 +454,10 @@
     it.md = v; if (it.md === it.orig) { delete it.orig; it.edited = false; }
     saveState(); paintItem(cid, it); H.toast(H.t("saved"));
   }
-  function send(box) {
+  async function send(box) {
     const cid = box.dataset.cid; const u = ui(cid);
     const ta = box.querySelector("textarea"); const q = ta.value.trim(); if (!q) return;
+    if (!(await consented())) return; // keep the typed question if the user says no
     ta.value = "";
     run(cid, { k: "ask", q, len: null, scope: u.scope === "sel" && !u.sel ? "card" : u.scope, sel: u.scope === "sel" ? u.sel : "" });
   }
