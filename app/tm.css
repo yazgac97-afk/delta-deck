@@ -1,0 +1,80 @@
+/* Delta Deck 1.5 — TraderMath theme.
+   Colours were sampled earlier from Eray's own TraderMath screen recordings (the same palette as the
+   Trader Math Games "TraderMath" theme); the site itself was not opened. Fonts are bundled (SIL OFL,
+   see fonts/OFL-*.txt) so the app stays offline. */
+@font-face { font-family: "Newsreader DD"; font-style: normal; font-weight: 200 800; font-display: swap; src: url(fonts/newsreader-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Newsreader DD"; font-style: normal; font-weight: 200 800; font-display: swap; src: url(fonts/newsreader-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "Inter DD"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "Inter DD"; font-style: normal; font-weight: 100 900; font-display: swap; src: url(fonts/inter-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "JetBrains Mono DD"; font-style: normal; font-weight: 100 800; font-display: swap; src: url(fonts/jetbrains-mono-latin-wght-normal.woff2) format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "JetBrains Mono DD"; font-style: normal; font-weight: 100 800; font-display: swap; src: url(fonts/jetbrains-mono-latin-ext-wght-normal.woff2) format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C4,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+
+[data-theme="tradermath"] {
+  color-scheme: light;
+  --workspace: #F4EFEC; --sidebar: #EFE8E3; --surface: #FAF9F7; --raised: #FDFCFB; --inset: #F1EAE5;
+  --hover: #EDE4DD; --pressed: #E4DCD8; --selected: #E9E2DD; --divider: #E4DCD8; --outline: #CFC5C0;
+  --text: #2A2623; --text2: #4A4440; --muted: #6B6460; --primary: #B11405; --on-primary: #FFFFFF; --focus: #B11405;
+  --new: #3A5A8C; --learn: #9A5414; --rev: #2F7A46; --ai: #6B4FA0; --note: #2B7F86; --calc: #7E5A00; --error: #B11405;
+  --tint: 0.10; --diagram-bg: #FFFFFF; --shadow: 0 1px 2px rgba(70,45,35,.05);
+  --tm-acc2: #8E1004; --tm-sel-bd: #B9AFAB; --tm-good-bg: #ECF2EC; --tm-good-bd: #C3D1C3; --tm-bad-bg: #F8EBE8; --tm-bad-bd: #E5B4AB; --tm-faint: #9C938E;
+  --tm-serif: "Newsreader DD", Georgia, "Times New Roman", serif;
+  --tm-mono: "JetBrains Mono DD", ui-monospace, Consolas, monospace;
+  --r-panel: 12px; --r-ctl: 8px; --r-dlg: 14px;
+}
+[data-theme="tradermath"] body { font-family: "Inter DD", "Segoe UI", system-ui, sans-serif; background: var(--workspace); }
+[data-theme="tradermath"] h1, [data-theme="tradermath"] h2, [data-theme="tradermath"] .dialog h2, [data-theme="tradermath"] .brand-title, [data-theme="tradermath"] .tm-serif { font-family: var(--tm-serif); font-weight: 400; letter-spacing: -.01em; color: var(--text); }
+[data-theme="tradermath"] h1 { font-size: 30px; line-height: 1.15; }
+[data-theme="tradermath"] h2 { font-size: 21px; }
+[data-theme="tradermath"] .brand-title { font-size: 21px; }
+/* numbers and labels in monospace, as on the site */
+[data-theme="tradermath"] .lbl, [data-theme="tradermath"] .count-n, [data-theme="tradermath"] .count .v, [data-theme="tradermath"] .tag, [data-theme="tradermath"] .remain, [data-theme="tradermath"] .grade .gi, [data-theme="tradermath"] .tm-num, [data-theme="tradermath"] kbd, [data-theme="tradermath"] .kbd, [data-theme="tradermath"] table.tbl th, [data-theme="tradermath"] .fx-out b, [data-theme="tradermath"] .today-est { font-family: var(--tm-mono); font-variant-numeric: tabular-nums; }
+[data-theme="tradermath"] .lbl, [data-theme="tradermath"] table.tbl th { color: var(--tm-faint); letter-spacing: .04em; }
+/* surfaces */
+[data-theme="tradermath"] .panel { border-radius: 12px; box-shadow: 0 1px 2px rgba(70,45,35,.05); }
+[data-theme="tradermath"] #topbar { background: var(--workspace); border-bottom-color: var(--divider); }
+[data-theme="tradermath"] #sidebar { background: var(--sidebar); }
+/* buttons: neutral by default, primary is the red pill */
+[data-theme="tradermath"] .btn { background: var(--surface); border-color: var(--outline); color: var(--text); font-weight: 500; }
+[data-theme="tradermath"] .btn:hover { background: var(--selected); border-color: var(--tm-sel-bd); }
+[data-theme="tradermath"] .btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; border-radius: 999px; font-weight: 600; padding-left: 20px; padding-right: 20px; }
+[data-theme="tradermath"] .btn.primary:hover { background: var(--tm-acc2); border-color: var(--tm-acc2); filter: none; }
+[data-theme="tradermath"] .btn.ghost { background: transparent; border-color: transparent; }
+/* segmented selectors */
+[data-theme="tradermath"] .seg { background: var(--hover); border-color: transparent; padding: 3px; gap: 2px; border-radius: 8px; }
+[data-theme="tradermath"] .seg button { background: transparent; border-radius: 6px; color: var(--muted); }
+[data-theme="tradermath"] .seg button + button { border-left: 0; }
+[data-theme="tradermath"] .seg button[aria-pressed="true"] { background: var(--primary); color: #fff; box-shadow: none; }
+/* inputs */
+[data-theme="tradermath"] input[type="text"], [data-theme="tradermath"] input[type="search"], [data-theme="tradermath"] input:not([type]), [data-theme="tradermath"] input[type="number"], [data-theme="tradermath"] select, [data-theme="tradermath"] textarea { background: var(--surface); border-color: var(--outline); border-radius: 8px; }
+[data-theme="tradermath"] input:focus, [data-theme="tradermath"] select:focus, [data-theme="tradermath"] textarea:focus { border-color: var(--primary); box-shadow: 0 0 0 3px rgba(177,20,5,.10); outline: none; }
+[data-theme="tradermath"] input[type="range"], [data-theme="tradermath"] input[type="checkbox"] { accent-color: var(--primary); }
+/* navigation */
+[data-theme="tradermath"] .nav-btn { color: var(--text2); }
+[data-theme="tradermath"] .nav-btn[aria-current="page"] { background: var(--surface); color: var(--text); box-shadow: inset 3px 0 0 var(--primary), 0 1px 2px rgba(70,45,35,.06); }
+[data-theme="tradermath"] .nav-group { font-family: var(--tm-mono); color: var(--tm-faint); }
+/* chips and tags */
+[data-theme="tradermath"] .chip { background: var(--surface); border-color: var(--outline); color: var(--text2); border-radius: 999px; }
+[data-theme="tradermath"] .chip[aria-pressed="true"], [data-theme="tradermath"] .chip.on { background: var(--primary); border-color: var(--primary); color: #fff; }
+/* answers: selected beige, correct green box, wrong red box */
+[data-theme="tradermath"] .qz-opt { background: var(--surface); border: 1px solid var(--divider); border-radius: 6px; box-shadow: 0 1px 1px rgba(70,45,35,.04); font-family: var(--tm-mono); font-size: 14.5px; }
+[data-theme="tradermath"] .qz-opt:hover:not([disabled]) { background: var(--selected); border-color: var(--tm-sel-bd); }
+[data-theme="tradermath"] .qz-opt.ok { background: var(--tm-good-bg); border-color: var(--tm-good-bd); color: var(--rev); }
+[data-theme="tradermath"] .qz-opt.bad { background: var(--tm-bad-bg); border-color: var(--tm-bad-bd); color: var(--primary); }
+[data-theme="tradermath"] .qz-k { border-color: var(--divider); color: var(--tm-faint); border-radius: 4px; }
+[data-theme="tradermath"] .banner.ok, [data-theme="tradermath"] .qz-res.ok { background: var(--tm-good-bg); border-color: var(--tm-good-bd); }
+[data-theme="tradermath"] .banner.bad, [data-theme="tradermath"] .qz-res.bad { background: var(--tm-bad-bg); border-color: var(--tm-bad-bd); }
+/* rating dock: four answer boxes */
+[data-theme="tradermath"] .grade { background: var(--surface); border: 1px solid var(--divider); border-radius: 6px; box-shadow: 0 1px 1px rgba(70,45,35,.04); }
+[data-theme="tradermath"] .grade:hover { background: var(--selected); border-color: var(--tm-sel-bd); }
+[data-theme="tradermath"] .dock { background: var(--workspace); border-top-color: var(--divider); }
+/* progress / time bars: thin red */
+[data-theme="tradermath"] .qz-bar, [data-theme="tradermath"] .tm-bar { height: 6px; border: 0; border-radius: 999px; background: var(--hover); }
+[data-theme="tradermath"] .qz-bar i, [data-theme="tradermath"] .tm-bar > span { background: var(--primary); opacity: .85; border-radius: 999px; }
+/* dialogs */
+[data-theme="tradermath"] .dialog { background: var(--surface); border-color: var(--divider); border-radius: 14px; box-shadow: 0 20px 50px rgba(60,35,25,.18); }
+[data-theme="tradermath"] .overlay { background: rgba(42,38,35,.28); }
+/* cards being studied: a playing-card feel */
+[data-theme="tradermath"] .question, [data-theme="tradermath"] .card-box { border-radius: 12px; }
+[data-theme="tradermath"] .katex { font-size: 1.06em; }
+[data-theme="tradermath"] .count { background: var(--surface); border-radius: 10px; }
+[data-theme="tradermath"] .count .v { font-weight: 500; }

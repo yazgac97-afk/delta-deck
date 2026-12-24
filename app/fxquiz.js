@@ -171,7 +171,7 @@
     const list = build(qs().cfg, only);
     if (!list.length) { body.querySelector("#qzStart") && A.H().toast(tx("empty"), true); return; }
     RUN = { qs: list, i: 0, answers: [], typed: [], seed, typedMode: !!qs().cfg.typed };
-    question(body);
+    (window.DDCountdown || ((f) => f()))(() => { if (body.isConnected) question(body); });
   }
   function optHTML(q, o, k) {
     const key = `<span class="qz-k">${k + 1}</span>`;

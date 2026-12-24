@@ -1,8 +1,8 @@
-# Delta Deck 1.4.0 — Kullanım kılavuzu / User guide
+# Delta Deck 1.5.0 — Kullanım kılavuzu / User guide
 
 ## Türkçe
 
-**Her gün.** Bugün ekranını aç. Tahmini süreye bak. Vaktin azsa **5 / 10 / 15 dk** kısa oturumlarından birini seç, yoksa **Çalışmaya başla**.
+**Her gün.** Panel'i aç. Tahmini süreye bak. Vaktin azsa **5 / 10 / 15 dk** kısa oturumlarından birini seç, yoksa **Çalışmaya başla**.
 
 **Çalışma döngüsü.** Soruyu oku ve cevabı önce kendin hatırla (sesli ya da kâğıtta). Sonra **Boşluk** ile cevabı aç ve dürüstçe değerlendir:
 - **Tekrar:** hatırlamadın.
@@ -14,7 +14,7 @@ Butonların altındaki süreler, kaydedilecek aralıkların aynısıdır. Bir de
 
 **Liste kartları.** "Liste maddesi 2 / 3" etiketli kartlarda tek bir madde boş bırakılır. Diğer maddelere bakarak eksik olanı hatırla. Ayarlar → Çalışma'dan kapatılabilir; daha önce çalıştığın kartlar etkilenmez.
 
-**Tüm kitaplar.** Bugün ekranının altındaki panelde her kitabın bekleyen kartları ve süresi görünür. Bir satıra dokununca o kitaba geçersin.
+**Tüm kitaplar.** Panel'in altındaki bölümde her kitabın bekleyen kartları ve süresi görünür. Bir satıra dokununca o kitaba geçersin.
 
 **Dirty Formulas sekmeleri:**
 - **Katalog:** varlık sınıfı ve amaca göre formüller.
@@ -32,7 +32,7 @@ Butonların altındaki süreler, kaydedilecek aralıkların aynısıdır. Bir de
 
 ## English
 
-**Every day.** Open Today and check the time estimate. Pick a **5 / 10 / 15 min** short session if you are short of time; otherwise press **Start studying**.
+**Every day.** Open the Dashboard and check the time estimate. Pick a **5 / 10 / 15 min** short session if you are short of time; otherwise press **Start studying**.
 
 **The study loop.** Recall the answer first. Then press **Space** and rate honestly:
 - **Again:** you did not recall it.
@@ -44,7 +44,7 @@ The times under the buttons are exactly what will be saved. **Ctrl + Z** undoes 
 
 **List cards.** Cards tagged "List item 2 / 3" blank one item of a numbered list; recall it from the others. You can switch this off in Settings → Study; cards you have already studied are not affected.
 
-**All books.** The panel at the bottom of Today shows due cards and time per book. Tap a row to switch to that book.
+**All books.** The section at the bottom of the Dashboard shows due cards and time per book. Tap a row to switch to that book.
 
 **Dirty Formulas tabs:**
 - **Catalog:** formulas by asset class and purpose.

@@ -600,5 +600,5 @@
   const API = { tx, lo, esc, txt, kindTag, BY, FX, ASSETS, PURPOSES, bookShort, st, H: () => H, open, mdHTML, svgChart, dataTable, L };
   function exportUser() { const u = user(); return { fav: u.fav, notes: u.notes }; }
   function importUser(inc) { const merged = window.DDCore && window.DDCore.mergeFxUser ? window.DDCore.mergeFxUser(user(), inc, (id) => !!BY[id]) : user(); USER = merged; return merged; }
-  window.DDFormulas = { exportUser, importUser, init, view, open, back, aiCard, aiContext, localHTML, groupItem, byId: (id) => BY[String(id).replace(/^fx:/, "")] || null, bookTitle, count: FX.items.length };
+  window.DDFormulas = { tab: (name) => { const s = st(); s.open = null; s.tab = name; H.saveUI(); }, exportUser, importUser, init, view, open, back, aiCard, aiContext, localHTML, groupItem, byId: (id) => BY[String(id).replace(/^fx:/, "")] || null, bookTitle, count: FX.items.length };
 })();

@@ -22,7 +22,9 @@
   const storeInfo = await Store.init(storeKeys);
 
   // ---------- global prefs ----------
-  const G = Object.assign({ lang: "tr", theme: "system", book: BOOKS[0].code, rail: false, fontScale: 100, motion: "system", diagDark: true, tourSeen: false }, Store.get("global") || {});
+  const G = Object.assign({ lang: "tr", theme: "tradermath", book: BOOKS[0].code, rail: false, fontScale: 100, motion: "system", diagDark: true, countdown: true, tourSeen: false }, Store.get("global") || {});
+  // 1.5.0: the interface moved to the TraderMath look; switch once, any theme picked afterwards is kept
+  if (!G.tm15) { G.theme = "tradermath"; G.tm15 = true; }
   if (!BOOKS.some((b) => b.code === G.book)) G.book = BOOKS[0].code;
   const saveG = () => Store.put("global", G).catch(() => {});
   const UI = Object.assign({ route: "today", search: { q: "", scope: "book", ch: "", type: "", fig: false, note: false, scroll: 0 } }, Store.get("ui") || {});
@@ -43,9 +45,9 @@
   // ---------- i18n ----------
   const T = {
     en: {
-      today: "Today", study: "Study", read: "Read", search: "Search", formulas: "Dirty Formulas", back_formulas: "Back to the formula", stats: "Statistics", method: "Method", settings: "Settings", more: "More", library: "Library",
+      today: "Dashboard", study: "Practice", read: "Read", search: "Search", formulas: "Dirty Formulas", back_formulas: "Back to the formula", stats: "Progress", method: "Method", settings: "Settings", more: "More", library: "Library",
       collapse: "Collapse sidebar", expand: "Expand sidebar", skip: "Skip to content", lang: "Language", theme: "Theme",
-      th_system: "System", th_dark: "Dark", th_light: "Light", th_contrast: "High contrast",
+      th_tradermath: "TraderMath", th_system: "System", th_dark: "Dark", th_light: "Light", th_contrast: "High contrast",
       books_h: "Books", book_sets: "sets", due: "due", cards: "cards", switch_q: "Switch book?", switch_p: "Your place in this session ({b}) is saved. You can resume it when you come back.", switch_ok: "Switch", cancel: "Cancel", close: "Close",
       learning_now: "Learning now", reviews_due: "Reviews due", new_avail: "New available", studied_today: "Studied today",
       start: "Start Study", resume: "Resume Study", streak: "Day streak", cards_n: "{n} cards",
@@ -82,7 +84,7 @@
       exp_done: "Backup exported", transfer_h: "Moving progress between Windows and Android", transfer_p: "On the source device: Settings › Data & Backup › Export all books, then copy the file (cloud drive, e-mail, USB). On the other device: Import backup… — you'll see what will be added before anything changes. Importing merges: a card keeps whichever review is newer, nothing is erased, and re-importing the same file adds nothing. API keys are never in backups.",
       imp_h: "Import preview", imp_file: "File", imp_kind_v2: "Delta Deck backup (v2)", imp_kind_v1: "Delta Deck 1.0.0 export (one book)",
       i_book: "Book", i_add: "Added", i_upd: "Updated", i_same: "Unchanged", i_keep: "Kept (local newer)", i_unav: "Unavailable cards", i_bad: "Invalid records", i_ev: "Events added", i_dup: "Duplicate events",
-      imp_go: "Import", cloze_tag: "List item {k} / {n}", cloze_tip: "A long list from one card, asked one item at a time", split_lbl: "Ask long numbered lists one item at a time (cards you have already studied stay as they are)", pal_h: "Go to or do anything", pal_ph: "Screen, formula, book, setting… or text to search in cards", pal_hint: "↑ ↓ to choose · Enter to open · Esc to close · / opens card search", pal_go: "Go to", pal_act: "Actions", pal_set: "Settings", pal_book: "Books", pal_cards: "Cards", pal_search: "Search cards for “{q}”", diag_dark: "Show diagrams on a dark background in the dark theme (colours kept)", est_min: "≈ {m} min", est_default: "typical pace until you have more reviews", est_total: "all books ≈ {m} min", quick_h: "Short session", quick_n: "{m} min", quick_done: "Short session done — {n} cards", quick_done_p: "Your schedule is saved. Stop here, or keep going with the rest of today's queue.", quick_more: "Keep going", quick_prog: "{d} / {n}", all_books: "All books", imp_done: "Import complete", undo_imp_h: "Undo the last import", undo_imp_p: "Before the import of {f} on {at} the app saved the previous state of everything that import changed.", undo_imp: "Restore the state before that import", undo_imp_q: "Progress, favourites, notes and AI threads go back to how they were before the import on {at}. Anything studied since then in the affected books is lost. Continue?", undo_imp_done: "Restored — reloading", imp_fail: "Import failed — nothing was changed:", imp_unknown: "not in this app", imp_unav_note: "Unavailable cards are kept aside and restored automatically if that content is added later.",
+      imp_go: "Import", nav_you: "You", tm_sess_done: "Round complete", tm_recalled: "recalled", tm_cards: "Cards", tm_new: "New", tm_time: "Time", tm_per: "Per card", tm_round: "Round progress", books_switch: "Switch book", tm_session: "Session", tm_yourstats: "Your statistics", tm_how: "How today's queue works", tm_studied: "Cards studied", tm_mature: "Mature (21+ days)", tm_lib_sub: "{b} books · {c} cards · {f} formulas", tm_lib_ph: "Search books or authors", tm_filter: "Filter", tm_all: "All", tm_marked: "Bookmarked", cat_opt: "Options & volatility", cat_exo: "Equity derivatives & structured", cat_fe: "Financial engineering", cat_math: "Mathematics", tm_open: "Open {b}", tm_mark: "Bookmark", tm_tools: "Formulas and tools", tm_t_fx: "Dirty Formulas", tm_t_fx_p: "171 formulas with calculators and charts", tm_t_quiz: "Formula quiz", tm_t_quiz_p: "Timed rounds, typed answers, weak formulas", tm_t_lab: "Workbench", tm_t_lab_p: "Strategy lab and delta-hedging simulator", tm_t_sym: "Symbols", tm_t_sym_p: "Every symbol and its meanings across the books", tm_t_read: "Read", tm_t_read_p: "Go through the current book card by card", tm_t_search: "Search", tm_t_search_p: "Find any card in the current book", tm_skip: "any key skips", countdown_lbl: "3-2-1 countdown before short sessions and quiz rounds", cloze_tag: "List item {k} / {n}", cloze_tip: "A long list from one card, asked one item at a time", split_lbl: "Ask long numbered lists one item at a time (cards you have already studied stay as they are)", pal_h: "Go to or do anything", pal_ph: "Screen, formula, book, setting… or text to search in cards", pal_hint: "↑ ↓ to choose · Enter to open · Esc to close · / opens card search", pal_go: "Go to", pal_act: "Actions", pal_set: "Settings", pal_book: "Books", pal_cards: "Cards", pal_search: "Search cards for “{q}”", diag_dark: "Show diagrams on a dark background in the dark theme (colours kept)", est_min: "≈ {m} min", est_default: "typical pace until you have more reviews", est_total: "all books ≈ {m} min", quick_h: "Short session", quick_n: "{m} min", quick_done: "Short session done — {n} cards", quick_done_p: "Your schedule is saved. Stop here, or keep going with the rest of today's queue.", quick_more: "Keep going", quick_prog: "{d} / {n}", all_books: "All books", imp_done: "Import complete", undo_imp_h: "Undo the last import", undo_imp_p: "Before the import of {f} on {at} the app saved the previous state of everything that import changed.", undo_imp: "Restore the state before that import", undo_imp_q: "Progress, favourites, notes and AI threads go back to how they were before the import on {at}. Anything studied since then in the affected books is lost. Continue?", undo_imp_done: "Restored — reloading", imp_fail: "Import failed — nothing was changed:", imp_unknown: "not in this app", imp_unav_note: "Unavailable cards are kept aside and restored automatically if that content is added later.",
       reset_h: "Reset progress", reset_this: "This book only ({b})", reset_all: "All books", reset_what: "Will delete: progress on {c} cards and {e} review events. Settings are kept.", reset_export: "Export a backup first", reset_type: "Type {w} to confirm", reset_word: "RESET", reset_go: "Reset", reset_done: "Progress reset",
       keys_h: "Keyboard shortcuts", k_reveal: "Reveal answer (Study)", k_grade: "Rate a revealed card", k_undo: "Undo last rating", k_browse: "Previous / next card (Read)", k_search: "Card search", k_pal: "Command palette: screens, formulas, books, settings, short sessions", k_palnav: "Move and open in the palette", k_esc: "Close panel or dialog", k_selftest: "Reveal or hide in self-test",
       about_v: "Version", about_store: "Storage", about_mig: "Migrated from", about_none: "Fresh install", about_content: "Bundled content", about_content_v: "{b} books · {s} sets · {c} cards · {d} diagrams", about_lic: "Software licenses", about_priv: "Book texts are not included; cards paraphrase and cite pages. Private distribution.",
@@ -91,9 +93,9 @@
       ai_open: "AI", offline: "Offline",
     },
     tr: {
-      today: "Bugün", study: "Çalış", read: "Oku", search: "Ara", formulas: "Dirty Formulas", back_formulas: "Formüle dön", stats: "İstatistik", method: "Yöntem", settings: "Ayarlar", more: "Diğer", library: "Kitaplık",
+      today: "Panel", study: "Pratik", read: "Oku", search: "Ara", formulas: "Dirty Formulas", back_formulas: "Formüle dön", stats: "İlerleme", method: "Yöntem", settings: "Ayarlar", more: "Diğer", library: "Kütüphane",
       collapse: "Kenar çubuğunu daralt", expand: "Kenar çubuğunu genişlet", skip: "İçeriğe geç", lang: "Dil", theme: "Tema",
-      th_system: "Sistem", th_dark: "Koyu", th_light: "Açık", th_contrast: "Yüksek kontrast",
+      th_tradermath: "TraderMath", th_system: "Sistem", th_dark: "Koyu", th_light: "Açık", th_contrast: "Yüksek kontrast",
       books_h: "Kitaplar", book_sets: "set", due: "zamanı gelen", cards: "kart", switch_q: "Kitap değiştirilsin mi?", switch_p: "Bu oturumdaki yerin ({b}) kaydedildi. Geri dönünce kaldığın yerden devam edebilirsin.", switch_ok: "Değiştir", cancel: "Vazgeç", close: "Kapat",
       learning_now: "Şu an öğreniliyor", reviews_due: "Tekrarı gelen", new_avail: "Yeni kart", studied_today: "Bugün çalışılan",
       start: "Çalışmaya başla", resume: "Çalışmaya devam et", streak: "Gün serisi", cards_n: "{n} kart",
@@ -130,7 +132,7 @@
       exp_done: "Yedek dışa aktarıldı", transfer_h: "İlerlemeyi Windows ile Android arasında taşıma", transfer_p: "Kaynak cihazda: Ayarlar › Veri ve yedek › Tüm kitapları dışa aktar, sonra dosyayı kopyala (bulut, e-posta, USB). Diğer cihazda: Yedeği içe aktar… — bir şey değişmeden önce neyin ekleneceğini görürsün. İçe aktarma birleştirir: her kartta daha yeni değerlendirme kalır, hiçbir şey silinmez, aynı dosyayı tekrar yüklemek bir şey eklemez. API anahtarları yedeğe hiç girmez.",
       imp_h: "İçe aktarma önizlemesi", imp_file: "Dosya", imp_kind_v2: "Delta Deck yedeği (v2)", imp_kind_v1: "Delta Deck 1.0.0 dışa aktarması (tek kitap)",
       i_book: "Kitap", i_add: "Eklenecek", i_upd: "Güncellenecek", i_same: "Aynı", i_keep: "Korunacak (yerel daha yeni)", i_unav: "Bulunmayan kart", i_bad: "Geçersiz kayıt", i_ev: "Eklenecek olay", i_dup: "Tekrarlanan olay",
-      imp_go: "İçe aktar", imp_done: "İçe aktarma tamam", cloze_tag: "Liste maddesi {k} / {n}", cloze_tip: "Tek karttaki uzun bir liste, her seferinde bir maddesi soruluyor", split_lbl: "Uzun numaralı listeleri madde madde sor (daha önce çalıştığın kartlar olduğu gibi kalır)", pal_h: "Git ya da yap", pal_ph: "Ekran, formül, kitap, ayar… ya da kartlarda aranacak metin", pal_hint: "↑ ↓ seç · Enter aç · Esc kapat · / kart aramasını açar", pal_go: "Git", pal_act: "İşlemler", pal_set: "Ayarlar", pal_book: "Kitaplar", pal_cards: "Kartlar", pal_search: "Kartlarda “{q}” ara", diag_dark: "Koyu temada diyagramları koyu zeminde göster (renkler korunur)", est_min: "≈ {m} dk", est_default: "daha fazla tekrar birikene kadar tipik hız", est_total: "tüm kitaplar ≈ {m} dk", quick_h: "Kısa oturum", quick_n: "{m} dk", quick_done: "Kısa oturum bitti — {n} kart", quick_done_p: "Planın kaydedildi. Burada bırakabilir ya da bugünkü kuyruğun kalanıyla devam edebilirsin.", quick_more: "Devam et", quick_prog: "{d} / {n}", all_books: "Tüm kitaplar", undo_imp_h: "Son içe aktarmayı geri al", undo_imp_p: "{at} tarihinde {f} içe aktarılmadan önce uygulama, o aktarmanın değiştirdiği her şeyin önceki halini sakladı.", undo_imp: "O içe aktarmadan önceki hale dön", undo_imp_q: "İlerleme, favoriler, notlar ve AI sohbetleri {at} tarihindeki içe aktarmadan önceki haline döner. O zamandan beri etkilenen kitaplarda çalıştıkların kaybolur. Devam edilsin mi?", undo_imp_done: "Geri yüklendi — yeniden açılıyor", imp_fail: "İçe aktarma başarısız — hiçbir şey değişmedi:", imp_unknown: "bu uygulamada yok", imp_unav_note: "Bulunmayan kartlar kenarda saklanır; o içerik sonradan eklenirse otomatik geri yüklenir.",
+      imp_go: "İçe aktar", imp_done: "İçe aktarma tamam", nav_you: "Sen", tm_sess_done: "Tur tamamlandı", tm_recalled: "hatırlandı", tm_cards: "Kart", tm_new: "Yeni", tm_time: "Süre", tm_per: "Kart başına", tm_round: "Tur ilerlemesi", books_switch: "Kitap değiştir", tm_session: "Oturum", tm_yourstats: "İstatistiklerin", tm_how: "Bugünkü kuyruk nasıl çalışıyor", tm_studied: "Çalışılan kart", tm_mature: "Oturmuş (21+ gün)", tm_lib_sub: "{b} kitap · {c} kart · {f} formül", tm_lib_ph: "Kitap ya da yazar ara", tm_filter: "Süz", tm_all: "Tümü", tm_marked: "Yer imli", cat_opt: "Opsiyon & volatilite", cat_exo: "Hisse türevleri & yapılandırılmış", cat_fe: "Finans mühendisliği", cat_math: "Matematik", tm_open: "{b} kitabını aç", tm_mark: "Yer imi", tm_tools: "Formüller ve araçlar", tm_t_fx: "Dirty Formulas", tm_t_fx_p: "Hesaplayıcı ve grafikli 171 formül", tm_t_quiz: "Formül quizi", tm_t_quiz_p: "Turlar, yazarak cevap, zayıf formüller", tm_t_lab: "Atölye", tm_t_lab_p: "Strateji laboratuvarı ve delta hedge simülatörü", tm_t_sym: "Semboller", tm_t_sym_p: "Her sembol ve kitaplardaki anlamları", tm_t_read: "Oku", tm_t_read_p: "Seçili kitabı kart kart gez", tm_t_search: "Ara", tm_t_search_p: "Seçili kitapta herhangi bir kartı bul", tm_skip: "herhangi bir tuş atlar", countdown_lbl: "Kısa oturum ve quiz turlarından önce 3-2-1 geri sayım", cloze_tag: "Liste maddesi {k} / {n}", cloze_tip: "Tek karttaki uzun bir liste, her seferinde bir maddesi soruluyor", split_lbl: "Uzun numaralı listeleri madde madde sor (daha önce çalıştığın kartlar olduğu gibi kalır)", pal_h: "Git ya da yap", pal_ph: "Ekran, formül, kitap, ayar… ya da kartlarda aranacak metin", pal_hint: "↑ ↓ seç · Enter aç · Esc kapat · / kart aramasını açar", pal_go: "Git", pal_act: "İşlemler", pal_set: "Ayarlar", pal_book: "Kitaplar", pal_cards: "Kartlar", pal_search: "Kartlarda “{q}” ara", diag_dark: "Koyu temada diyagramları koyu zeminde göster (renkler korunur)", est_min: "≈ {m} dk", est_default: "daha fazla tekrar birikene kadar tipik hız", est_total: "tüm kitaplar ≈ {m} dk", quick_h: "Kısa oturum", quick_n: "{m} dk", quick_done: "Kısa oturum bitti — {n} kart", quick_done_p: "Planın kaydedildi. Burada bırakabilir ya da bugünkü kuyruğun kalanıyla devam edebilirsin.", quick_more: "Devam et", quick_prog: "{d} / {n}", all_books: "Tüm kitaplar", undo_imp_h: "Son içe aktarmayı geri al", undo_imp_p: "{at} tarihinde {f} içe aktarılmadan önce uygulama, o aktarmanın değiştirdiği her şeyin önceki halini sakladı.", undo_imp: "O içe aktarmadan önceki hale dön", undo_imp_q: "İlerleme, favoriler, notlar ve AI sohbetleri {at} tarihindeki içe aktarmadan önceki haline döner. O zamandan beri etkilenen kitaplarda çalıştıkların kaybolur. Devam edilsin mi?", undo_imp_done: "Geri yüklendi — yeniden açılıyor", imp_fail: "İçe aktarma başarısız — hiçbir şey değişmedi:", imp_unknown: "bu uygulamada yok", imp_unav_note: "Bulunmayan kartlar kenarda saklanır; o içerik sonradan eklenirse otomatik geri yüklenir.",
       reset_h: "İlerlemeyi sıfırla", reset_this: "Sadece bu kitap ({b})", reset_all: "Tüm kitaplar", reset_what: "Silinecek: {c} karttaki ilerleme ve {e} değerlendirme kaydı. Ayarlar korunur.", reset_export: "Önce yedek al", reset_type: "Onaylamak için {w} yaz", reset_word: "SIFIRLA", reset_go: "Sıfırla", reset_done: "İlerleme sıfırlandı",
       keys_h: "Klavye kısayolları", k_reveal: "Cevabı göster (Çalış)", k_grade: "Açılmış kartı değerlendir", k_undo: "Son değerlendirmeyi geri al", k_browse: "Önceki / sonraki kart (Oku)", k_search: "Kart araması", k_pal: "Komut paleti: ekranlar, formüller, kitaplar, ayarlar, kısa oturumlar", k_palnav: "Palette gezin ve aç", k_esc: "Paneli ya da pencereyi kapat", k_selftest: "Kendini testte göster/gizle",
       about_v: "Sürüm", about_store: "Depolama", about_mig: "Taşınan veri", about_none: "Temiz kurulum", about_content: "Paketteki içerik", about_content_v: "{b} kitap · {s} set · {c} kart · {d} diyagram", about_lic: "Yazılım lisansları", about_priv: "Kitap metinleri pakette yok; kartlar özetler ve sayfa verir. Özel dağıtım.",
@@ -165,13 +167,14 @@
     more: '<svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.4"/><circle cx="12" cy="12" r="1.4"/><circle cx="19" cy="12" r="1.4"/></svg>',
     rail: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
     book: '<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>',
+    library: '<svg viewBox="0 0 24 24"><path d="M4 4v15M8 4v15M12.5 5.2l4.3 14M3 20h18"/></svg>',
     theme: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>',
     ai: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg>',
     close: '<svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg>',
     expand: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   };
   const ico = (k) => `<span class="ico nav-ico" aria-hidden="true">${ICONS[k] || ""}</span>`;
-  const ROUTES = ["today", "study", "read", "search", "formulas", "stats", "method", "settings"];
+  const ROUTES = ["today", "study", "library", "read", "search", "formulas", "stats", "method", "settings"];
 
   // ---------- toast ----------
   let toastTimer;
@@ -262,14 +265,15 @@
 
   // ---------- shell rendering ----------
   function renderShell() {
-    const NAV = [["today"], ["study"], ["read"], ["search"]].concat(FXM ? [["formulas"]] : []).concat([["sep"], ["stats"], ["method"], ["settings"]]);
-    $("#nav").innerHTML = NAV.map(([r]) => r === "sep" ? '<div class="nav-sep" role="separator"></div>'
-      : `<button class="nav-btn" data-go="${r}" ${route === r ? 'aria-current="page"' : ""} aria-label="${esc(t(r))}" title="${esc(t(r))}">${ico(r)}<span class="nav-l">${esc(t(r))}</span></button>`).join("");
+    // 1.5.0 TraderMath layout: Dashboard, Practice, Library (books, reading, formulas, search), Progress
+    const NAV = [["today"], ["study"], ["grp", "library"], ["library", "books_h"], ["read"]].concat(FXM ? [["formulas"]] : []).concat([["search"], ["grp", "nav_you"], ["stats"], ["sep"], ["method"], ["settings"]]);
+    $("#nav").innerHTML = NAV.map(([r, lab]) => r === "sep" ? '<div class="nav-sep" role="separator"></div>' : r === "grp" ? `<div class="nav-group" role="presentation">${esc(t(lab))}</div>`
+      : `<button class="nav-btn${lab ? " nav-sub" : ""}" data-go="${r}" ${route === r ? 'aria-current="page"' : ""} aria-label="${esc(t(lab || r))}" title="${esc(t(lab || r))}">${ico(r)}<span class="nav-l">${esc(t(lab || r))}</span></button>`).join("");
     const rb = $("#railBtn"); rb.innerHTML = `<span class="ico" aria-hidden="true">${ICONS.rail}</span>`; rb.setAttribute("aria-label", G.rail ? t("expand") : t("collapse")); rb.title = rb.getAttribute("aria-label"); rb.setAttribute("aria-pressed", G.rail ? "true" : "false");
     $("#skip").textContent = t("skip");
     $("#sideFoot").innerHTML = `<div class="muted small lbl" style="padding:0 8px">v${esc(P.appVersion())}${navigator.onLine === false ? " · " + esc(t("offline")) : ""}</div>`;
-    const BN = ["today", "study", "read", "search", "more"];
-    const moreActive = ["formulas", "stats", "method", "settings"].includes(route);
+    const BN = ["today", "study", "library", "stats", "more"];
+    const moreActive = ["read", "search", "formulas", "method", "settings"].includes(route);
     $("#bottomnav").innerHTML = BN.map((r) => `<button data-go="${r}" ${route === r || (r === "more" && moreActive) ? 'aria-current="page"' : ""} aria-label="${esc(t(r))}">${ico(r)}<span>${esc(t(r))}</span></button>`).join("");
     const sum = C.summary(DECK, S, now());
     const crumbs = [`<b>${esc(t(route))}</b>`];
@@ -288,7 +292,7 @@
       ${showAI ? `<button class="icon-btn top-wide" id="aiJump" aria-label="AI" title="AI"><span class="ico">${ICONS.ai}</span>AI</button>` : ""}
       <div class="seg" role="group" aria-label="${esc(t("lang"))}"><button data-lang="tr" aria-pressed="${L() === "tr"}">TR</button><button data-lang="en" aria-pressed="${L() === "en"}">EN</button></div>
       <label class="sr-only" for="themeSel">${esc(t("theme"))}</label>
-      <select id="themeSel" class="top-wide" style="min-height:32px;font-size:13px" title="${esc(t("theme"))}">${["system", "dark", "light", "contrast"].map((k) => `<option value="${k}" ${G.theme === k ? "selected" : ""}>${esc(t("th_" + k))}</option>`).join("")}</select>`;
+      <select id="themeSel" class="top-wide" style="min-height:32px;font-size:13px" title="${esc(t("theme"))}">${["tradermath", "system", "dark", "light", "contrast"].map((k) => `<option value="${k}" ${G.theme === k ? "selected" : ""}>${esc(t("th_" + k))}</option>`).join("")}</select>`;
     document.body.classList.toggle("in-session", route === "study" && !!curCard());
   }
 
@@ -302,7 +306,9 @@
     renderShell();
     main.innerHTML = "";
     main.setAttribute("aria-label", t(route));
-    ({ today: viewToday, study: viewStudy, read: viewRead, search: viewSearch, formulas: viewFormulas, stats: viewStats, method: viewMethod, settings: viewSettings })[route](main);
+    ({ today: viewToday, study: viewStudy, library: viewLibrary, read: viewRead, search: viewSearch, formulas: viewFormulas, stats: viewStats, method: viewMethod, settings: viewSettings })[route](main);
+    if (route === "study") renderShell(); // the study view may have picked the card just now: top bar needs its Exit button
+    document.body.classList.toggle("in-session", route === "study" && !!curCard() && !document.getElementById("goalDone"));
     if (o.keepScroll) main.scrollTop = keepScroll; else if (!o.noScroll) main.scrollTop = 0;
     if (o.keepFocus && active && document.getElementById(active)) document.getElementById(active).focus();
     else if (o.focusMain && !firstRender) main.focus({ preventScroll: true });
@@ -316,10 +322,11 @@
   function paletteItems() {
     const items = [];
     const add = (group, label, run, kw) => items.push({ group, label, run, key: pfold(label + " " + (kw || "")) });
-    ["today", "study", "read", "search", "formulas", "stats", "method", "settings"].filter((r) => r !== "formulas" || FXM).forEach((r) => add(t("pal_go"), t(r), () => go(r), r));
+    ["today", "study", "library", "read", "search", "formulas", "stats", "method", "settings"].filter((r) => r !== "formulas" || FXM).forEach((r) => add(t("pal_go"), t(r), () => go(r), r));
     [5, 10, 15].forEach((m) => add(t("pal_act"), t("quick_h") + " · " + t("quick_n", { m }), () => { const sm = C.summary(DECK, effScopeState(), now()); const ss = ensureSession(); ss.goal = { n: quickCards(m, sm, paceOf(S)), done: 0, min: m }; saveSoon(); go("study"); }, "quick short session kısa oturum"));
-    add(t("pal_act"), t("library"), openLibrary, "books kitaplar library");
-    ["system", "dark", "light", "contrast"].forEach((k) => add(t("pal_set"), t("theme") + ": " + t("th_" + k), () => { G.theme = k; saveG(); render({ keepScroll: true }); }, "theme tema"));
+    add(t("pal_go"), t("library") + " · " + t("books_h"), () => go("library"), "books kitaplar library kütüphane");
+    add(t("pal_act"), t("books_switch"), openLibrary, "books kitaplar switch değiştir");
+    ["tradermath", "system", "dark", "light", "contrast"].forEach((k) => add(t("pal_set"), t("theme") + ": " + t("th_" + k), () => { G.theme = k; saveG(); render({ keepScroll: true }); }, "theme tema"));
     [["tr", "Türkçe"], ["en", "English"]].forEach(([k, n]) => add(t("pal_set"), t("lang") + ": " + n, () => setLang(k), "language dil"));
     BOOKS.forEach((b) => add(t("pal_book"), b.meta.title, () => switchBook(b.code), b.meta.author + " " + b.code));
     if (FXM) (window.DD_FX.items || []).forEach((it) => add(t("formulas"), (it.n[L()] || it.n.en) + (it.k === "dirty" ? " ≈" : ""), () => FXM.open(it.id), (it.n.en || "") + " " + (it.n.tr || "") + " " + it.id + " " + it.f));
@@ -384,21 +391,32 @@
     const n = now(); const ES = effScopeState(); const sm = C.summary(DECK, ES, n);
     const resumable = S.session && S.session.cur && DECK.byId[S.session.cur];
     const queued = sm.queued;
-    const head = document.createElement("section"); head.className = "panel";
-    head.innerHTML = `<div class="today-head"><div class="today-book"><div class="tb">${esc(BOOK.meta.author)} · ${esc(loc(BOOK.meta.edition))}</div><h1>${esc(BOOK.meta.title)}</h1>
-        <div class="streak">${esc(t("streak"))}: ${nf(C.streak(S, n))}</div></div></div>
+    col.className = "col wide tm-page";
+    const top = document.createElement("header"); top.className = "tm-head";
+    top.innerHTML = `<div class="tm-crumb lbl"><button class="linkish" data-go="library">${esc(t("library"))}</button> / ${esc(t("books_h"))}</div>
+      <div class="tm-head-row">${coverSVG(BOOK.code, "tm-head-cover")}<div><h1>${esc(BOOK.meta.title)}</h1><div class="muted">${esc(BOOK.meta.author)} · ${esc(loc(BOOK.meta.edition))}</div></div></div>`;
+    col.appendChild(top);
+    const grid = document.createElement("div"); grid.className = "tm-game"; col.appendChild(grid);
+    const setP = document.createElement("section"); setP.className = "panel tm-set"; setP.setAttribute("aria-label", t("tm_session"));
+    setP.innerHTML = `<h2 class="panel-h">${esc(t("tm_session"))}</h2>`;
+    const statP = document.createElement("section"); statP.className = "panel tm-stats";
+    statP.innerHTML = `<h2 class="panel-h">${esc(t("tm_yourstats"))}</h2><div class="tm-streak"><span class="lbl">${esc(t("streak"))}</span><b class="tm-num">${nf(C.streak(S, n))}</b></div>`;
+    const head = document.createElement("section"); head.className = "panel tm-how";
+    const countsHTML = `
       <div class="counts" role="list">
         ${countBox("learning_now", sm.learnDue, "st-learn", sm.learnNow < sm.learnDue ? `${nf(sm.learnNow)} ${L() === "tr" ? "şimdi" : "now"}` : "")}
         ${countBox("reviews_due", sm.queuedRev, "st-rev", sm.revOverLimit ? `+${nf(sm.revOverLimit)} ${L() === "tr" ? "sınır üstü" : "over limit"}` : "")}
         ${countBox("new_avail", sm.queuedNew, "st-new", `${nf(sm.newEligible)} ${L() === "tr" ? "uygun" : "eligible"}`)}
         ${countBox("studied_today", sm.studiedToday, "", "")}
       </div>`;
+    statP.insertAdjacentHTML("beforeend", countsHTML + bookProgressHTML(BOOK.code));
+    head.innerHTML = `<h2 class="panel-h">${esc(t("tm_how"))}</h2>`;
     const startRow = document.createElement("div"); startRow.className = "row";
     if (queued > 0 || resumable) {
       const b = document.createElement("button"); b.className = "btn primary big"; b.id = "startBtn";
       b.innerHTML = `${esc(resumable ? t("resume") : t("start"))} <span class="tag plain" style="border-color:currentColor;color:inherit">${esc(t("cards_n", { n: nf(queued) }))}</span>`;
       b.onclick = () => go("study");
-      startRow.appendChild(b);
+      startRow.appendChild(b); startRow.classList.add("tm-start");
     }
     if (queued > 0) {
       const pace = paceOf(S); const mins = Math.max(1, Math.round(estimateSec(sm, pace) / 60));
@@ -408,10 +426,10 @@
       const quick = document.createElement("div"); quick.className = "row quick-row"; quick.setAttribute("role", "group"); quick.setAttribute("aria-label", t("quick_h"));
       quick.innerHTML = `<span class="lbl">${esc(t("quick_h"))}</span>` + [5, 10, 15].filter((m) => m < mins).map((m) => `<button class="btn small" data-quick="${m}">${esc(t("quick_n", { m }))}</button>`).join("");
       if (quick.querySelector("[data-quick]")) {
-        $$("[data-quick]", quick).forEach((b) => (b.onclick = () => { const ss = ensureSession(); ss.goal = { n: quickCards(Number(b.dataset.quick), sm, pace), done: 0, min: Number(b.dataset.quick) }; saveSoon(); go("study"); }));
-        head.appendChild(startRow); head.appendChild(quick);
-      } else head.appendChild(startRow);
-    } else head.appendChild(startRow);
+        $$("[data-quick]", quick).forEach((b) => (b.onclick = () => { const ss = ensureSession(); ss.goal = { n: quickCards(Number(b.dataset.quick), sm, pace), done: 0, min: Number(b.dataset.quick), t0: Date.now(), from: (S.log || []).length }; saveSoon(); countdown(() => go("study")); }));
+        setP.appendChild(startRow); setP.appendChild(quick);
+      } else setP.appendChild(startRow);
+    } else setP.appendChild(startRow);
     const detail = document.createElement("ul"); detail.className = "queue-detail";
     const lines = [t("q_line", { n: nf(queued), l: nf(sm.learnDue), r: nf(sm.queuedRev), w: nf(sm.queuedNew) }),
       t("q_due", { n: nf(sm.revDue), q: nf(sm.queuedRev), lim: nf(S.settings.maxReviews) })];
@@ -421,12 +439,113 @@
     if (sm.nextDue) lines.push(t("q_next", { t: fmtTime(sm.nextDue) }));
     detail.innerHTML = lines.map((x) => `<li>${esc(x)}</li>`).join("");
     head.appendChild(detail);
-    if (!queued && !resumable) head.appendChild(emptyState(C.nextCard(DECK, ES, n, { seed: sessionSeed() })));
+    if (!queued && !resumable) setP.appendChild(emptyState(C.nextCard(DECK, ES, n, { seed: sessionSeed() })));
+    if (S.session && S.session.scopeOverride) setP.appendChild(overrideBanner());
+    const sc = scopeSummary(); sc.classList.add("tm-scope"); setP.appendChild(sc);
+    grid.appendChild(setP); grid.appendChild(statP);
     col.appendChild(head);
-    if (S.session && S.session.scopeOverride) col.appendChild(overrideBanner());
-    col.appendChild(scopeSummary());
     col.appendChild(allBooksPanel());
     maybeTourHint(col);
+  }
+  // ---------- 1.5.0 Library (TraderMath layout): illustrated book cards, search, bookmarks, filters ----------
+  const BOOK_CAT = { pfe: "fe", sot: "opt", ben: "opt", spot: "opt", tal: "opt", bou: "exo", edx: "exo", nefm: "math" };
+  function hashN(s) { let h = 2166136261; for (const c of String(s)) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; }
+  // Each cover is drawn here from the book's subject (payoff, smile, barrier, tree…), not copied from the real cover.
+  function coverSVG(code, cls) {
+    const W = 240, H = 150, ink = "var(--text)", acc = "var(--primary)", soft = "var(--outline)";
+    let r = hashN(code); const rnd = () => ((r = Math.imul(r ^ (r >>> 15), 2246822507) ^ Math.imul(r ^ (r >>> 13), 3266489909)) >>> 0) / 4294967296;
+    const walk = (n, x0, x1, y, amp) => { let p = `M${x0} ${y}`, v = y; for (let i = 1; i <= n; i++) { v += (rnd() - 0.5) * amp; v = Math.max(28, Math.min(H - 22, v)); p += ` L${(x0 + (x1 - x0) * i / n).toFixed(1)} ${v.toFixed(1)}`; } return p; };
+    const axis = `<path d="M24 ${H - 22} H${W - 18} M24 ${H - 22} V20" stroke="${soft}" stroke-width="1.2" fill="none"/>`;
+    const m = {
+      pfe: `${[50, 82, 114, 146, 178, 210].map((x, i) => `<path d="M${x} ${H / 2} v${i % 2 ? 34 : -42}" stroke="${i % 2 ? ink : acc}" stroke-width="3" marker-end="url(#ah-${code})"/>`).join("")}<path d="M30 ${H / 2} H${W - 20}" stroke="${ink}" stroke-width="1.5"/>`,
+      sot: `${axis}<path d="M24 ${H - 50} H120 L${W - 24} 26" stroke="${acc}" stroke-width="3.5" fill="none"/><path d="M24 ${H - 46} C90 ${H - 46} 110 ${H - 70} ${W - 24} 34" stroke="${ink}" stroke-width="1.5" stroke-dasharray="4 4" fill="none"/>`,
+      ben: `${axis}<path d="M34 34 Q120 ${H - 30} ${W - 28} 44" stroke="${acc}" stroke-width="3.5" fill="none"/><path d="M34 54 Q120 ${H - 18} ${W - 28} 64" stroke="${ink}" stroke-width="1.5" fill="none" opacity=".55"/>`,
+      spot: `${axis}<path d="M30 30 L120 ${H - 30} L${W - 26} 30" stroke="${acc}" stroke-width="3.5" fill="none"/><path d="M24 ${H - 50} H${W - 18}" stroke="${ink}" stroke-width="1" stroke-dasharray="3 4"/>`,
+      bou: `${axis}<path d="M24 40 H${W - 18}" stroke="${acc}" stroke-width="2" stroke-dasharray="7 5"/><path d="${walk(40, 24, W - 30, 95, 18)}" stroke="${ink}" stroke-width="2" fill="none"/>`,
+      edx: `${axis}${[0, 1, 2, 3, 4].map((i) => `<rect x="${40 + i * 38}" y="${H - 22 - 18 - i * 16}" width="26" height="${18 + i * 16}" fill="${i === 4 ? acc : soft}" opacity="${i === 4 ? 1 : 0.7}"/>`).join("")}`,
+      tal: `${axis}<path d="${walk(60, 24, W - 24, 80, 22)}" stroke="${acc}" stroke-width="2.2" fill="none"/><path d="${walk(12, 24, W - 24, 80, 30)}" stroke="${ink}" stroke-width="1.4" fill="none" opacity=".6"/>`,
+      nefm: (() => { let p = ""; const lv = 4; for (let i = 0; i < lv; i++) for (let j = 0; j <= i; j++) { const x = 40 + i * 48, y = H / 2 + (j - i / 2) * 26; p += `<path d="M${x} ${y} L${x + 48} ${y - 13} M${x} ${y} L${x + 48} ${y + 13}" stroke="${ink}" stroke-width="1.4"/><circle cx="${x}" cy="${y}" r="4" fill="${i === 0 ? acc : "var(--surface)"}" stroke="${ink}" stroke-width="1.4"/>`; } return p; })(),
+    };
+    return `<svg class="tm-cover-svg ${cls || ""}" viewBox="0 0 ${W} ${H}" role="img" aria-hidden="true" focusable="false"><defs><marker id="ah-${code}" markerUnits="userSpaceOnUse" markerWidth="10" markerHeight="10" refX="5" refY="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="${ink}"/></marker><marker id="unused-${code}"><path d="M0 0 L8 4 L0 8 z" fill="${ink}"/></marker></defs>
+      <rect width="${W}" height="${H}" fill="var(--inset)"/>${m[code] || axis}<text x="${W - 14}" y="${H - 8}" text-anchor="end" class="tm-cover-code">${esc(code.toUpperCase())}</text></svg>`;
+  }
+  function bookProgress(code) {
+    const st = code === BOOK.code ? S : bookState(code); const act = C.activeFn(st);
+    const pool = (DECKS[code].pool || DECKS[code].all).filter(act);
+    const seen = pool.filter((c) => st.cards[c.id]).length;
+    const mature = pool.filter((c) => st.cards[c.id] && st.cards[c.id].ivl >= 21).length;
+    return { total: pool.length, seen, mature, st };
+  }
+  function bookProgressHTML(code) {
+    const p = bookProgress(code); const pc = p.total ? (100 * p.seen) / p.total : 0;
+    return `<div class="tm-progress"><div class="row between small"><span class="lbl">${esc(t("tm_studied"))}</span><span class="tm-num">${nf(p.seen)} / ${nf(p.total)}</span></div>
+      <div class="tm-bar" role="progressbar" aria-valuemin="0" aria-valuemax="${p.total}" aria-valuenow="${p.seen}" aria-label="${esc(t("tm_studied"))}"><span style="width:${pc.toFixed(1)}%"></span></div>
+      <div class="row between small muted"><span>${esc(t("tm_mature"))}</span><span class="tm-num">${nf(p.mature)}</span></div></div>`;
+  }
+  let libQ = "";
+  function viewLibrary(main) {
+    const col = document.createElement("div"); col.className = "col wide tm-page tm-lib"; main.appendChild(col);
+    const marks = new Set(G.libMarks || []); const cat = G.libCat || "all";
+    const cats = [["all", "tm_all"], ["marked", "tm_marked"], ["opt", "cat_opt"], ["exo", "cat_exo"], ["fe", "cat_fe"], ["math", "cat_math"]];
+    const totalCards = BOOKS.reduce((a, b) => a + DECKS[b.code].all.length, 0);
+    col.innerHTML = `<header class="tm-head"><div class="tm-crumb lbl">${esc(t("library"))}</div><h1>${esc(t("books_h"))}</h1>
+        <p class="muted">${esc(t("tm_lib_sub", { b: nf(BOOKS.length), c: nf(totalCards), f: nf(FXM ? FXM.count : 0) }))}</p></header>
+      <div class="tm-lib-bar"><input type="search" id="libQ" value="${esc(libQ)}" placeholder="${esc(t("tm_lib_ph"))}" aria-label="${esc(t("tm_lib_ph"))}">
+        <div class="tm-chips" role="group" aria-label="${esc(t("tm_filter"))}">${cats.map(([k, l]) => `<button class="chip" data-cat="${k}" aria-pressed="${cat === k}">${esc(t(l))}${k === "marked" ? ` <span class="tm-num">${marks.size}</span>` : ""}</button>`).join("")}</div></div>
+      <div class="tm-grid" id="libGrid"></div>
+      <h2 class="tm-sec">${esc(t("tm_tools"))}</h2><div class="tm-grid tm-tools" id="libTools"></div>`;
+    const grid = $("#libGrid", col);
+    const paint = () => {
+      const w = pfold(libQ).split(/\s+/).filter(Boolean);
+      const list = BOOKS.filter((b) => (cat === "all" || (cat === "marked" ? marks.has(b.code) : BOOK_CAT[b.code] === cat)) && w.every((x) => pfold(b.meta.title + " " + b.meta.author + " " + b.code).includes(x)));
+      grid.innerHTML = list.map((b) => {
+        const p = bookProgress(b.code); const sm = C.summary(DECKS[b.code], p.st, now()); const pc = p.total ? (100 * p.seen) / p.total : 0;
+        return `<article class="tm-card${b === BOOK ? " cur" : ""}">
+          <button class="tm-cover" data-open="${b.code}" aria-label="${esc(t("tm_open", { b: b.meta.title }))}">${coverSVG(b.code)}</button>
+          <div class="tm-card-b"><div class="tm-card-t"><h3 class="tm-serif">${esc(b.meta.title)}</h3>
+            <button class="tm-mark" data-mark="${b.code}" aria-pressed="${marks.has(b.code)}" aria-label="${esc(t("tm_mark"))}" title="${esc(t("tm_mark"))}">${marks.has(b.code) ? "★" : "☆"}</button></div>
+            <div class="muted small">${esc(b.meta.author)} · ${esc(t(("cat_" + BOOK_CAT[b.code])))}</div>
+            <div class="tm-bar" aria-hidden="true"><span style="width:${pc.toFixed(1)}%"></span></div>
+            <div class="row between small"><span class="tm-num">${nf(p.seen)} / ${nf(p.total)}</span><span><span class="tag st-rev">${nf(sm.learnDue + sm.queuedRev)} ${esc(t("due"))}</span> <span class="tag st-new">${nf(sm.queuedNew)} ${esc(t("remain_new").toLowerCase())}</span></span></div>
+          </div></article>`;
+      }).join("") || `<p class="muted">${esc(t("s_none"))}</p>`;
+    };
+    paint();
+    const tools = [["formulas", "catalog", "tm_t_fx", "tm_t_fx_p"], ["formulas", "quiz", "tm_t_quiz", "tm_t_quiz_p"], ["formulas", "lab", "tm_t_lab", "tm_t_lab_p"], ["formulas", "sym", "tm_t_sym", "tm_t_sym_p"], ["read", "", "tm_t_read", "tm_t_read_p"], ["search", "", "tm_t_search", "tm_t_search_p"]].filter((x) => x[0] !== "formulas" || FXM);
+    $("#libTools", col).innerHTML = tools.map(([r, tab, h, p]) => `<button class="tm-tool" data-tool="${r}" data-tab="${tab}"><span class="tm-tool-ico" aria-hidden="true">${ico(r)}</span><span><b class="tm-serif">${esc(t(h))}</b><span class="muted small">${esc(t(p))}</span></span></button>`).join("");
+    $("#libQ", col).addEventListener("input", (e) => { libQ = e.target.value; paint(); });
+    col.addEventListener("click", async (e) => {
+      const c = e.target.closest("[data-cat]"); if (c) { G.libCat = c.dataset.cat; saveG(); return render({ keepScroll: true }); }
+      const mk = e.target.closest("[data-mark]"); if (mk) { const k = mk.dataset.mark; marks.has(k) ? marks.delete(k) : marks.add(k); G.libMarks = [...marks]; saveG(); return render({ keepScroll: true }); }
+      const o = e.target.closest("[data-open]"); if (o) { if (o.dataset.open !== BOOK.code) await switchBook(o.dataset.open); return go("today"); }
+      const tl = e.target.closest("[data-tool]"); if (tl) { if (tl.dataset.tab && FXM && FXM.tab) FXM.tab(tl.dataset.tab); return go(tl.dataset.tool); }
+    });
+  }
+  // TraderMath-style 3-2-1 before a round; any key or click skips it; off in Settings or with reduced motion
+  function countdown(next) {
+    const reduce = G.motion === "reduce" || (G.motion !== "full" && window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches);
+    if (G.countdown === false || reduce) return next();
+    const ov = document.createElement("div"); ov.className = "tm-count"; ov.setAttribute("role", "status"); ov.setAttribute("aria-live", "assertive");
+    document.body.appendChild(ov); let n = 3, done = false;
+    const end = () => { if (done) return; done = true; clearInterval(tm); ov.remove(); removeEventListener("keydown", skip, true); next(); };
+    const skip = (e) => { e.preventDefault(); e.stopPropagation(); end(); };
+    const show = () => { ov.innerHTML = `<div class="tm-count-n">${n}</div><div class="tm-count-h">${esc(t("tm_skip"))}</div>`; };
+    show(); const tm = setInterval(() => { n -= 1; if (n <= 0) end(); else show(); }, 650);
+    addEventListener("keydown", skip, true); ov.addEventListener("click", end);
+  }
+  window.DDCountdown = countdown;
+  // TraderMath-style results: score first, then the numbers behind it, from the review log since the round began
+  function resultsHTML(from, t0) {
+    const ev = (S.log || []).slice(from || 0); const n = ev.length;
+    if (!n) return "";
+    const g = [0, 0, 0, 0, 0]; ev.forEach((e) => g[e.g]++);
+    const recalled = n - g[1]; const pc = Math.round((100 * recalled) / n);
+    const mins = Math.max(1, Math.round((ev[n - 1].t - (t0 || ev[0].t)) / 60000));
+    const nw = ev.filter((e) => e.k === "new").length;
+    const row = (k, v) => `<div class="tm-res-i"><span class="lbl">${esc(t(k))}</span><b class="tm-num">${v}</b></div>`;
+    return `<div class="tm-res"><div class="tm-res-score"><b class="tm-num">${pc}%</b><span class="lbl">${esc(t("tm_recalled"))}</span></div>
+      <div class="tm-res-grid">${row("tm_cards", nf(n))}${row("tm_new", nf(nw))}${row("tm_time", t("est_min", { m: nf(mins) }).replace("≈ ", ""))}${row("tm_per", nf(Math.round((mins * 60) / n)) + " s")}</div>
+      <div class="tm-res-grades">${[1, 2, 3, 4].map((k) => `<div class="tm-gr g${k}"><span class="lbl">${esc(t(["", "again", "hard", "good", "easy"][k]))}</span><div class="tm-bar"><span style="width:${((100 * g[k]) / n).toFixed(1)}%"></span></div><b class="tm-num">${g[k]}</b></div>`).join("")}</div></div>`;
   }
   // Seconds per card from this book's own review history: median gap between consecutive ratings
   // in the same sitting (gaps over 5 minutes are breaks). Falls back to stated defaults until 30 gaps exist.
@@ -536,7 +655,8 @@
   }
   function ensureSession() {
     const day = SRS.dayKey(now());
-    if (!S.session || S.session.day !== day) S.session = { day, seed: sessionSeed(), cur: null, shown: false, extraNew: false, scopeOverride: S.session ? S.session.scopeOverride || null : null };
+    if (!S.session || S.session.day !== day) S.session = { day, seed: sessionSeed(), cur: null, shown: false, extraNew: false, scopeOverride: S.session ? S.session.scopeOverride || null : null, t0: Date.now(), from: (S.log || []).length };
+    if (S.session.from === undefined) { S.session.from = (S.log || []).length; S.session.t0 = Date.now(); } // sessions saved by 1.4.0
     return S.session;
   }
   function curCard() { return S.session && S.session.cur ? DECK.byId[S.session.cur] || null : null; }
@@ -554,13 +674,17 @@
     const col = document.createElement("div"); col.className = "col"; main.appendChild(col);
     if (ss.scopeOverride) col.appendChild(overrideBanner());
     if (ss.goal && ss.goal.done >= ss.goal.n && card && !ss.shown) {
-      const p = document.createElement("section"); p.className = "panel goal-done"; p.id = "goalDone";
-      p.innerHTML = `<h2>${esc(t("quick_done", { n: nf(ss.goal.done) }))}</h2><p class="muted">${esc(t("quick_done_p"))}</p><div class="row"><button class="btn primary" id="goalMore">${esc(t("quick_more"))}</button><button class="btn" data-go="today">${esc(t("today"))}</button></div>`;
+      const p = document.createElement("section"); p.className = "panel goal-done tm-results"; p.id = "goalDone";
+      p.innerHTML = `<h2>${esc(t("quick_done", { n: nf(ss.goal.done) }))}</h2>${resultsHTML(ss.goal.from, ss.goal.t0)}<p class="muted">${esc(t("quick_done_p"))}</p><div class="row"><button class="btn primary" id="goalMore">${esc(t("quick_more"))}</button><button class="btn" data-go="today">${esc(t("today"))}</button></div>`;
       col.appendChild(p); renderShell(); document.body.classList.remove("in-session");
       $("#goalMore", p).onclick = () => { delete ss.goal; saveSoon(); render(); };
       return;
     }
     if (!card) {
+      if ((S.log || []).length > (ss.from || 0)) {
+        const r = document.createElement("section"); r.className = "panel tm-results"; r.id = "sessResults";
+        r.innerHTML = `<h2>${esc(t("tm_sess_done"))}</h2>${resultsHTML(ss.from, ss.t0)}`; col.appendChild(r);
+      }
       const p = document.createElement("section"); p.className = "panel";
       p.appendChild(emptyState(nx || C.nextCard(DECK, effScopeState(), now(), { seed: ss.seed })));
       if (nx && nx.waitUntil) setTimeout(() => { if (route === "study" && !curCard()) render({ keepScroll: true }); }, Math.min(10 * 60 * 1000, Math.max(1000, nx.waitUntil - now() + 500)));
@@ -575,6 +699,12 @@
       ${ss.goal ? `<span class="tag st-note goal-tag">${esc(t("quick_prog", { d: nf(ss.goal.done), n: nf(ss.goal.n) }))}</span>` : ""}
       <span class="remain" aria-label="${esc(t("remaining"))}"><span class="tag st-new">${esc(t("remain_new"))} ${nf(sm.queuedNew)}</span><span class="tag st-learn">${esc(t("remain_learn"))} ${nf(sm.learnDue)}</span><span class="tag st-rev">${esc(t("remain_rev"))} ${nf(sm.queuedRev)}</span></span>`;
     col.appendChild(top);
+    { // thin progress bar for the round: short session → its card count; otherwise rated so far vs still queued
+      const done = ss.goal ? ss.goal.done : Math.max(0, (S.log || []).length - (ss.from || 0)); const tot = ss.goal ? ss.goal.n : done + sm.queued;
+      const bar = document.createElement("div"); bar.className = "tm-bar tm-sess"; bar.setAttribute("role", "progressbar"); bar.setAttribute("aria-label", t("tm_round"));
+      bar.setAttribute("aria-valuemin", "0"); bar.setAttribute("aria-valuemax", String(tot)); bar.setAttribute("aria-valuenow", String(done));
+      bar.innerHTML = `<span style="width:${tot ? ((100 * done) / tot).toFixed(1) : 0}%"></span>`; col.appendChild(bar);
+    }
     const art = document.createElement("article"); art.className = "card"; art.setAttribute("aria-label", typeLabel(card.t));
     art.innerHTML = cardHead(card) + `<div class="question" id="qText">${loc(card.q)}</div>`;
     if (!ss.shown && card.t === "diyagram") art.appendChild(sketchBlock());
@@ -1016,15 +1146,17 @@
         <div class="field"><span>${esc(t("library"))}</span><span><button class="btn" id="libBtn">${esc(BOOK.meta.title)}</button></span></div>`;
       $("#libBtn", tp).onclick = openLibrary;
     } else if (setTab === "display") {
-      tp.innerHTML = `<div class="field"><span>${esc(t("theme"))}</span><div class="seg" role="group">${["system", "dark", "light", "contrast"].map((k) => `<button data-theme-set="${k}" aria-pressed="${G.theme === k}">${esc(t("th_" + k))}</button>`).join("")}</div></div>
+      tp.innerHTML = `<div class="field"><span>${esc(t("theme"))}</span><div class="seg" role="group">${["tradermath", "system", "dark", "light", "contrast"].map((k) => `<button data-theme-set="${k}" aria-pressed="${G.theme === k}">${esc(t("th_" + k))}</button>`).join("")}</div></div>
         <div class="field"><span>${esc(t("font"))}</span><div class="seg" role="group">${[100, 112, 125, 140].map((k) => `<button data-font="${k}" aria-pressed="${G.fontScale === k}">${k}%</button>`).join("")}</div></div>
         <div class="field"><span>${esc(t("motion"))}</span><div class="seg" role="group"><button data-motion="system" aria-pressed="${G.motion !== "reduce"}">${esc(t("motion_sys"))}</button><button data-motion="reduce" aria-pressed="${G.motion === "reduce"}">${esc(t("motion_red"))}</button></div></div>
+        <label class="check"><input type="checkbox" id="cdChk" ${G.countdown !== false ? "checked" : ""}><span>${esc(t("countdown_lbl"))}</span></label>
         <label class="check"><input type="checkbox" id="diagChk" ${G.diagDark !== false ? "checked" : ""}><span>${esc(t("diag_dark"))}</span></label>
         <label class="check"><input type="checkbox" id="railChk" ${G.rail ? "checked" : ""}><span>${esc(t("rail"))}</span></label>`;
       $$("[data-theme-set]", tp).forEach((b) => (b.onclick = () => { G.theme = b.dataset.themeSet; saveG(); render({ keepFocus: true, keepScroll: true }); }));
       $$("[data-font]", tp).forEach((b) => (b.onclick = () => { G.fontScale = Number(b.dataset.font); saveG(); render({ keepFocus: true, keepScroll: true }); }));
       $$("[data-motion]", tp).forEach((b) => (b.onclick = () => { G.motion = b.dataset.motion; saveG(); render({ keepFocus: true, keepScroll: true }); }));
       $("#diagChk", tp).onchange = (e) => { G.diagDark = e.target.checked; saveG(); applyDisplay(); };
+      $("#cdChk", tp).onchange = (e) => { G.countdown = e.target.checked; saveG(); };
       $("#railChk", tp).onchange = (e) => { G.rail = e.target.checked; saveG(); render({ keepFocus: true }); };
     } else if (setTab === "study") {
       tp.innerHTML = `<p class="hint">${esc(t("book_note", { b: BOOK.meta.title }))}</p>
@@ -1154,7 +1286,7 @@
   });
   document.addEventListener("change", (e) => { if (e.target && e.target.id === "themeSel") { G.theme = e.target.value; saveG(); render({ keepScroll: true, keepFocus: true, noScroll: true }); } });
   function openMore() {
-    const items = (FXM ? ["formulas"] : []).concat(["stats", "method", "settings"]).map((r) => `<button class="lib-item" data-go="${r}" style="grid-template-columns:auto 1fr">${ico(r)}<span class="lt">${esc(t(r))}</span></button>`).join("") +
+    const items = ["read", "search"].concat(FXM ? ["formulas"] : []).concat(["method", "settings"]).map((r) => `<button class="lib-item" data-go="${r}" style="grid-template-columns:auto 1fr">${ico(r)}<span class="lt">${esc(t(r))}</span></button>`).join("") +
       `<button class="lib-item" id="moreLib" style="grid-template-columns:auto 1fr">${ico("book")}<span class="lt">${esc(t("library"))}</span></button>`;
     openLayer({ title: t("more"), cls: "bottom", body: `<div class="lib">${items}</div>`, init: (ov, layer) => { $$("[data-go]", ov).forEach((b) => b.addEventListener("click", () => layer.close())); $("#moreLib", ov).onclick = () => { layer.close(); openLibrary(); }; } });
   }
