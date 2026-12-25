@@ -49,6 +49,7 @@
       sel_none: "Select some text in the answer first, then press ✦ Ask.", bubble: "✦ Ask", more: "More AI actions", ask: "Ask your own question",
       e_key: "The API key was rejected. Check it in Settings › AI.", e_rate: "Rate limit reached. Wait a moment and try again.", e_model: "This model isn't available to your key. Pick another in Settings › AI (Load available models).",
       e_net: "Couldn't reach the Claude API. Check your internet connection.", e_timeout: "The request timed out.", e_gen: "Claude API error", stopped: "Cancelled.", cut: "The answer was cut off. Press Retry or Expand.",
+      chat: "Chat", chat_tip: "Continue as a chat about this answer", chat_open: "Chat", chat_hint: "Select any text for AI actions, or ask about part of an answer right inside it.", gen_chat: "New chat", k_chat: "General chat", k_fx: "Formula", k_card: "Card", k_you: "You", empty_h: "Ask anything about this", empty_chat_h: "Ask anything", empty_p: "Type below, pick an action, or select text on the page. Select part of an answer to get a reply right under that part.", full: "Open full page", new_chat: "New chat", close: "Close", panel: "AI chat", ph_msg: "Message… (Enter sends)", ph_chat: "Ask anything… (Enter sends)", tb_ask: "Ask", tb_ph: "Ask about the selection…", tb_ph_sub: "Ask about this part — the reply appears under it…", tb_sub_note: "Replies appear inside the answer, under this part.", find: "Search chats", page_h: "AI chat", page_sub: "{n} conversations: cards, formulas and general chats", page_none: "No conversations yet.", tdel_h: "Delete this conversation?", tdel_q: "Its questions and answers are removed from this device.",
       you: "You", consent_h: "Before the first AI request", consent_q: "AI requests send the card or formula you are on (question, answer and deep-dive text; the whole chapter's questions and answers if you choose that scope) and your own question to Anthropic's Claude API, using your own key, to the model you chose ({m}). Your progress, notes and other cards are not sent. Answers are saved on this device with the model name and time. Allow AI requests?", consent_ok: "Allow", gen: "AI-generated — not checked against the book. Verify numbers before relying on them.", draft: "Draft answers (AI) — reveal after trying",
       preview: "What will be sent", preview_n: "{c} characters (≈{k} tokens) · model {m}", ch_scope: "Chapter scope: {n} cards (questions and answers only).", trunc: "Truncated at {n} characters; later cards are omitted.", payload_note: "Only this book's card text below is sent — no other cards, notes, backups, files or your key.",
       local: "Local explanation", local_btn: "Show local explanation", local_note: "From this card's Deep Dive, source and check note — no AI involved.", offline: "You're offline: the AI actions are paused. Study, Read, Search and Statistics keep working.", unavailable: "AI isn't available in this build.",
@@ -66,6 +67,7 @@
       sel_none: "Önce cevaptan bir metin seç, sonra ✦ Sor'a bas.", bubble: "✦ Sor", more: "Diğer AI işlemleri", ask: "Kendi sorunu sor",
       e_key: "API anahtarı reddedildi. Ayarlar › AI'dan kontrol et.", e_rate: "İstek sınırına takıldı. Biraz bekleyip tekrar dene.", e_model: "Bu model anahtarına açık değil. Ayarlar › AI'dan başka bir model seç (Mevcut modelleri yükle).",
       e_net: "Claude API'ye ulaşılamadı. İnternet bağlantını kontrol et.", e_timeout: "İstek zaman aşımına uğradı.", e_gen: "Claude API hatası", stopped: "İptal edildi.", cut: "Cevap yarıda kesildi. Yeniden ya da Uzat'a bas.",
+      chat: "Sohbet", chat_tip: "Bu cevap üzerine sohbete devam et", chat_open: "Sohbet", chat_hint: "Sayfada herhangi bir metni seçip AI'ya sorabilir, cevabın bir kısmını seçip cevabı o kısmın altında alabilirsin.", gen_chat: "Yeni sohbet", k_chat: "Genel sohbet", k_fx: "Formül", k_card: "Kart", k_you: "Sen", empty_h: "Bunun hakkında ne istersen sor", empty_chat_h: "Ne istersen sor", empty_p: "Aşağıya yaz, bir işlem seç ya da sayfada metin seç. Bir cevabın bir kısmını seçersen cevap o kısmın hemen altına gelir.", full: "Tam sayfada aç", new_chat: "Yeni sohbet", close: "Kapat", panel: "AI sohbet", ph_msg: "Mesaj yaz… (Enter gönderir)", ph_chat: "Ne istersen sor… (Enter gönderir)", tb_ask: "Sor", tb_ph: "Seçim hakkında sor…", tb_ph_sub: "Bu kısım hakkında sor — cevap hemen altına gelir…", tb_sub_note: "Cevap, cevabın içinde bu kısmın altında açılır.", find: "Sohbetlerde ara", page_h: "AI sohbet", page_sub: "{n} sohbet: kartlar, formüller ve genel sohbetler", page_none: "Henüz sohbet yok.", tdel_h: "Bu sohbet silinsin mi?", tdel_q: "Soruları ve cevapları bu cihazdan silinir.",
       you: "Sen", consent_h: "İlk AI isteğinden önce", consent_q: "AI istekleri, üzerinde olduğun kartı ya da formülü (soru, cevap ve derinlemesine metni; o kapsamı seçersen bütün bölümün soru ve cevaplarını) ve kendi sorunu, kendi anahtarınla, seçtiğin modele ({m}) Anthropic'in Claude API'sine gönderir. İlerlemen, notların ve diğer kartlar gönderilmez. Cevaplar model adı ve saatiyle bu cihazda saklanır. AI isteklerine izin verilsin mi?", consent_ok: "İzin ver", gen: "AI tarafından üretildi — kitapla karşılaştırılmadı. Sayılara güvenmeden önce kontrol et.", draft: "Taslak cevaplar (AI) — önce kendin dene",
       preview: "Gönderilecek içerik", preview_n: "{c} karakter (≈{k} token) · model {m}", ch_scope: "Bölüm kapsamı: {n} kart (yalnız soru ve cevaplar).", trunc: "{n} karakterde kesildi; sonraki kartlar gönderilmez.", payload_note: "Yalnızca bu kitabın aşağıdaki kart metni gönderilir — başka kart, not, yedek, dosya ya da anahtarın gitmez.",
       local: "Yerel açıklama", local_btn: "Yerel açıklamayı göster", local_note: "Bu kartın Derinlemesine, kaynak ve kontrol notundan — AI kullanılmadı.", offline: "Çevrimdışısın: AI işlemleri duraklatıldı. Çalış, Oku, Ara ve İstatistik çalışmaya devam eder.", unavailable: "Bu sürümde AI yok.",
@@ -97,22 +99,23 @@
   }
   // saved answers are finished answers: give them an id and status so their buttons (edit, copy, delete…) work after a restart or an import
   let restored = 0;
-  function restoreItems() { Object.values(ST.threads).forEach((th) => (th.items || []).forEach((it) => { if (!it.id) it.id = "s" + (restored++).toString(36); if (!it.status) it.status = "done"; })); }
+  function restoreItems() { Object.values(ST.threads).forEach((th) => (th.items || []).forEach((it) => { if (!it.id) it.id = "s" + (restored++).toString(36); if (!it.status) it.status = "done"; (it.subs || []).forEach((y) => { if (!y.status) y.status = "done"; }); })); }
   function snapshot() {
     const out = { cfg: ST.cfg, threads: {} };
     let n = 0;
     const ids = Object.keys(ST.threads).sort((a, b) => (ST.threads[b].ts || 0) - (ST.threads[a].ts || 0));
     for (const id of ids) {
-      const items = ST.threads[id].items.filter((x) => x.status === "done").map((x) => { const o = { k: x.k, act: x.act, acts: x.acts, len: x.len, scope: x.scope, sel: x.sel, q: x.q, md: x.md, src: x.src, model: x.model, at: x.at }; if (x.edited) { o.edited = true; o.orig = x.orig; } return o; });
+      const items = ST.threads[id].items.filter((x) => x.status === "done").map((x) => { const o = { k: x.k, act: x.act, acts: x.acts, len: x.len, scope: x.scope, sel: x.sel, q: x.q, md: x.md, src: x.src, model: x.model, at: x.at }; if (x.replyTo) o.replyTo = x.replyTo; const subs = (x.subs || []).filter((y) => y.status === "done").map((y) => ({ id: y.id, anchor: y.anchor, sel: y.sel, q: y.q, act: y.act, md: y.md, model: y.model, at: y.at })); if (subs.length) o.subs = subs; if (x.edited) { o.edited = true; o.orig = x.orig; } return o; });
       if (!items.length) continue;
-      out.threads[id] = { ts: ST.threads[id].ts, items };
+      out.threads[id] = { ts: ST.threads[id].ts, items }; if (ST.threads[id].title) out.threads[id].title = ST.threads[id].title;
       if ((n += items.length) > 400) break;
     }
     return out;
   }
   function saveState() { if (H.storePut) H.storePut(STORE, snapshot()).catch(() => {}); }
   // Threads are keyed by book + card id, so a card never shows another card's (or book's) conversation.
-  const tkey = (cid) => (isFx(cid) ? cid : H.BOOK.code + ":" + cid); // formulas are not tied to the open book
+  const isChat = (cid) => String(cid).startsWith("chat:");
+  const tkey = (cid) => (String(cid).includes(":") ? cid : H.BOOK.code + ":" + cid); // formulas and general chats are not tied to the open book
   const thread = (cid) => (ST.threads[tkey(cid)] = ST.threads[tkey(cid)] || { ts: Date.now(), items: [] });
   const UIS = {}; // transient per-card UI: scope, sel, combo
   const ui = (cid) => (UIS[tkey(cid)] = UIS[tkey(cid)] || { scope: "card", sel: "", combo: null });
@@ -180,14 +183,25 @@
   }
 
   // ---------- prompts ----------
+  const DIRECT = "Answer the question that was asked, directly and to the point. Never decline or deflect because a question goes beyond the card, the formula or the book: answer it, and at most add one short clause saying it goes beyond the book. No preamble, no restating the question.";
   function systemPrompt(c) {
     const tr = L() === "tr";
+    if (c && c.chat) return [
+      "You are the tutor inside Delta Deck, a derivatives study app built on eight books: " + H.booksList() + ". The learner can ask about anything: derivatives, options and volatility, fixed income, credit, structured products, stochastic calculus, markets and the books themselves.",
+      DIRECT,
+      tr ? "Answer in natural, fluent Turkish. Keep standard market terms in English where Turkish practitioners use them (swap, forward, delta, carry…)." : "Answer in English.",
+      "Write every formula and symbol in LaTeX using \\( … \\) inline and \\[ … \\] for display, with \\frac for fractions. Never use $ as a math delimiter.",
+      "Use Markdown: short paragraphs, lists, **bold** for key ideas, tables when comparing.",
+      "For any current-world fact (rates, rules, contract specs, dates, prices) use web search when it is available and cite the source with its date; if you cannot verify it, say so.",
+      "When you invent numbers for an example, state the inputs first, say they are illustrative and check the arithmetic.",
+    ].join("\n");
     const fx = c && c.fx;
     const B = fx ? (H.bookByCode && H.bookByCode(fx.b)) || H.BOOK : H.BOOK;
     return [
       (fx ? "You are a tutor inside the \"Dirty Formulas\" module of a derivatives study app: a catalog of calculation formulas and dirty (rule-of-thumb) approximations taken from eight derivatives books, grouped by asset class and purpose. The formula in context comes from " + (B.prompt || B.short) + ". For a dirty approximation always say when it holds and how far it is from the exact form." : "You are a tutor inside a study app for " + (B.prompt || B.short) + ".") + " The learner is a capital-markets practitioner in Istanbul (VİOP derivatives, BİST equities, fixed income, structured products), so explain at practitioner level without dumbing down.",
       tr ? "Answer in natural, fluent Turkish. Keep standard market terms in English where Turkish practitioners use them (swap, forward, delta, carry…)." : "Answer in English.",
-      "Write every formula and symbol in LaTeX using \\( … \\) inline and \\[ … \\] for display. Never use $ as a math delimiter.",
+      DIRECT,
+      "Write every formula and symbol in LaTeX using \\( … \\) inline and \\[ … \\] for display, with \\frac for fractions. Never use $ as a math delimiter.",
       "Use Markdown: short paragraphs, bullet or numbered lists, **bold** for key ideas, ### headings only when the answer has several parts, tables when comparing.",
       "Stay grounded in the card and the book; say explicitly when you go beyond the book. Market facts in the book date from around " + (B.year || 2008) + ": label them as book-era. Keep signs, currencies, compounding, day count, maturity, exercise style and measure/numeraire explicit where they matter; keep model conditions separate from intuition.",
       "For any current-world fact (rates, rules, contract specs, settlement cycles, dates, institutions, prices) use web search when it is available and cite the source with its date. If you cannot verify a fact, say " + (tr ? "\"bilmiyorum, kontrol etmek gerekiyor\"" : "\"I don't know — this needs checking\"") + " instead of guessing.",
@@ -196,6 +210,7 @@
   }
   const MAX_CTX = 120000;
   function cardContext(c, scope, sel) {
+    if (c && c.chat) { let text = `<app>Delta Deck · books: ${H.booksList()}. The learner currently has "${H.BOOK.meta.title}" open.</app>`; if (sel) text += `\n<selection>\n${sel}\n</selection>\nThe learner is asking about this passage.`; return { text, truncated: false, nCh: 0, total: 0 }; }
     if (c && c.fx && FXM()) { const r = FXM().aiContext(c, scope); if (scope === "sel" && sel) r.text += `\n<selection>\n${sel}\n</selection>\nFocus on the selected passage.`; return r; }
     const deck = H.DECK; const ch = deck.chapters.find((x) => x.no === c.ch);
     const lines = []; let truncated = false; let nCh = 0;
@@ -236,11 +251,21 @@
   function buildBody(c, spec, th) {
     const ctx = cardContext(c, spec.scope, spec.sel).text;
     let messages;
-    if (spec.k === "ask") {
-      const hist = (th ? th.items : []).filter((x) => x.k === "ask" && x.status === "done" && x !== spec.self).slice(-5);
+    if (spec.k === "sub") {
+      // a question about one part of an earlier answer: that answer is the conversation so far
+      const par = spec.parent;
+      const ask = spec.q || ACT[spec.act][2];
+      messages = [{ role: "user", content: ctx + "\n\n" + reqText(par) }, { role: "assistant", content: par.md || "…" },
+        { role: "user", content: `About this part of your answer:\n<part>\n${spec.sel}\n</part>\n\n${ask}\nAnswer in at most about 150 words, directly; this reply is shown right under that part.` }];
+    } else if (spec.k === "ask") {
+      // 1.6.0: follow-ups remember the whole conversation (actions as well as questions), like a chat
+      const hist = (th ? th.items : []).filter((x) => (x.k === "ask" || x.k === "act" || x.k === "combo") && x.status === "done" && x.md && x !== spec.self).slice(-8);
       messages = [];
-      hist.forEach((h, j) => { messages.push({ role: "user", content: (j === 0 ? ctx + "\n\n" : "") + h.q }); messages.push({ role: "assistant", content: h.md || "…" }); });
-      messages.push({ role: "user", content: (hist.length ? (spec.scope !== "card" ? ctx + "\n\n" : "") : ctx + "\n\n") + spec.q + lenRule(spec.len) });
+      hist.forEach((h, j) => { messages.push({ role: "user", content: (j === 0 ? ctx + "\n\n" : "") + reqText(h) }); messages.push({ role: "assistant", content: h.md }); });
+      let q = spec.q;
+      if (spec.replyTo) { const r = hist.find((x) => x.id === spec.replyTo) || (th && th.items.find((x) => x.id === spec.replyTo)); if (r) q = `(Replying to your answer "${itemLabel(r)}")\n` + q; }
+      const selNote = spec.scope === "sel" && spec.sel && hist.length ? `<selection>\n${spec.sel}\n</selection>\n` : "";
+      messages.push({ role: "user", content: (hist.length ? (spec.scope === "chapter" ? ctx + "\n\n" : selNote) : ctx + "\n\n") + q + lenRule(spec.len) });
     } else {
       const instr = spec.k === "combo" ? "Answer in ONE response with a ### section for each of these, in this order:\n" + spec.acts.map((a) => `- ${lab(ACT[a][1])}: ${ACT[a][2]}`).join("\n") : ACT[spec.act][2];
       messages = [{ role: "user", content: ctx + "\n\nTask: " + instr + lenRule(spec.len, spec.prev) }];
@@ -250,9 +275,16 @@
     return body;
   }
 
+  // what the learner asked for in an earlier turn, as text for the conversation history
+  function reqText(x) {
+    const sel = x.scope === "sel" && x.sel ? `About this passage:\n<selection>\n${x.sel}\n</selection>\n` : "";
+    if (x.k === "ask") return sel + x.q;
+    if (x.k === "combo") return sel + "Task: " + x.acts.map((a) => ACT[a][2]).join(" Then: ");
+    return sel + "Task: " + (ACT[x.act] ? ACT[x.act][2] : "");
+  }
   // ---------- running requests ----------
   let seq = 0;
-  const cardById = (id) => (isFx(id) ? (FXM() ? FXM().aiCard(id) : null) : H.BY_ID()[id]);
+  const cardById = (id) => (isChat(id) ? { id, chat: true } : isFx(id) ? (FXM() ? FXM().aiCard(id) : null) : H.BY_ID()[id]);
   const TIMEOUT = 120000;
   // 1.4.0: the first request asks once what leaves the device and where it goes; nothing is sent before a yes
   async function consented() {
@@ -271,9 +303,27 @@
     paintThread(cid); scrollTo(cid, item.id);
     if (!api()) { item.status = "error"; item.err = tx("unavailable"); paintItem(cid, item); return; }
     if (!online()) { item.status = "error"; item.err = tx("offline"); paintItem(cid, item); return; }
-    const body = buildBody(c, Object.assign({}, spec, { self: item }), th);
+    if (!th.title && spec.k === "ask") th.title = spec.q.slice(0, 80);
+    stream(buildBody(c, Object.assign({}, spec, { self: item }), th), item, () => paintItem(cid, item));
+  }
+  // sub-answer: a reply about one part of an answer, shown inside that answer
+  async function runSub(cid, parent, spec) {
+    const c = cardById(cid); if (!c || !parent) return;
+    if (!(await consented())) return;
+    const sub = Object.assign({ id: "u" + Date.now().toString(36) + (seq++), md: "", status: "stream", searching: "", model: ST.cfg.model, at: Date.now(), src: [] }, spec);
+    (parent.subs = parent.subs || []).push(sub);
+    paintItem(cid, parent);
+    const el = document.getElementById("sub-" + sub.id); if (el) el.scrollIntoView({ block: "nearest" });
+    if (!api()) { sub.status = "error"; sub.err = tx("unavailable"); paintItem(cid, parent); return; }
+    if (!online()) { sub.status = "error"; sub.err = tx("offline"); paintItem(cid, parent); return; }
+    const body = buildBody(c, Object.assign({ k: "sub", parent, len: null }, spec), thread(cid));
+    body.max_tokens = 1200;
+    stream(body, sub, () => paintItem(cid, parent));
+  }
+  function stream(body, item, repaint) {
     let timer = null; let idle = null;
-    const flush = () => { timer = null; paintItem(cid, item); };
+    const paintItem = () => repaint(); const cid = null; // the handlers below were written for answers; route their repaints to this item
+    const flush = () => { timer = null; repaint(); };
     const arm = () => { clearTimeout(idle); idle = setTimeout(() => { if (item.status === "stream") { api().abort(item.req); item.timedOut = true; } }, TIMEOUT); };
     item.req = "r" + Date.now().toString(36) + (seq++);
     arm();
@@ -339,6 +389,7 @@
       <summary>${esc(tx("title"))}</summary><div class="ai-body">
       ${banner}
       ${!ready ? `<div class="ai-row"><button class="btn small" data-ai="local">${esc(tx("local_btn"))}</button></div>` : ""}
+      <div class="ai-row"><button class="btn small aic-open-btn" data-ai="openchat">💬 ${esc(tx("chat_open"))}</button><span class="muted small">${esc(tx("chat_hint"))}</span></div>
       <div class="ai-row"><span class="ai-l">${esc(tx("scope"))}</span>${scopeBtn("card", c.fx ? tx("s_fx") : tx("s_card"))}${scopeBtn("sel", tx("s_sel"))}${scopeBtn("chapter", c.fx ? tx("s_grp") : tx("s_ch"))}</div>
       <div class="ai-selq"${u.scope === "sel" ? "" : " hidden"}>${u.sel ? "❝ " + esc(u.sel.length > 280 ? u.sel.slice(0, 280) + "…" : u.sel) : `<span class="muted">${esc(tx("sel_none"))}</span>`}</div>
       <div class="ai-row"><div class="ai-tools">${top.map(toolBtn).join("")}</div>
@@ -395,6 +446,7 @@
     const tools = live ? `<button class="btn small" data-ai="stop" data-i="${it.id}">■ ${esc(tx("stop"))}</button>`
       : `${it.k !== "ask" && it.len ? `<button class="btn small ghost" data-ai="relen" data-d="-1" data-i="${it.id}" ${it.len === "short" ? "disabled" : ""}>${esc(tx("shorter"))}</button><button class="btn small ghost" data-ai="relen" data-d="1" data-i="${it.id}" ${it.len === "long" ? "disabled" : ""}>${esc(tx("longer"))}</button>` : ""}
         ${it.status === "done" && it.md ? `<button class="btn small ghost" data-ai="edit" data-i="${it.id}">✎ ${esc(tx("edit"))}</button>` : ""}
+        ${it.status === "done" && it.md ? `<button class="btn small ghost ai-chatbtn" data-ai="chat" data-i="${it.id}" title="${esc(tx("chat_tip"))}">💬 ${esc(tx("chat"))}</button>` : ""}
         <button class="btn small ghost" data-ai="redo" data-i="${it.id}">↻ ${esc(tx("redo"))}</button>
         <button class="btn small ghost" data-ai="copy" data-i="${it.id}">⧉ ${esc(tx("copy"))}</button>
         <button class="btn small ghost" data-ai="del" data-i="${it.id}" aria-label="${esc(tx("del"))}">✕</button>`;
@@ -405,26 +457,61 @@
     const gen = it.md && it.status === "done" ? (it.edited ? `<div class="ai-gen ai-edited-note">✎ ${esc(tx("edited_note"))} <button class="btn small ghost" data-ai="revert" data-i="${it.id}">${esc(tx("revert"))}</button></div>` : `<div class="ai-gen">${it.model ? `<b>${esc(it.model)}</b>${it.at ? " · " + esc(new Date(it.at).toLocaleString(L() === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" })) : ""} — ` : ""}${esc(tx("gen"))}</div>`) : "";
     return `<div class="ai-item${it.k === "ask" ? " ask" : ""}" id="ai-${it.id}">
       <div class="ai-item-h"><b>${esc(itemLabel(it))}</b><span class="muted small">${esc(meta)}</span>${it.edited ? `<span class="tag ai-edited">✎ ${esc(tx("edited"))}</span>` : ""}<span class="ai-spacer"></span>${tools}</div>
-      ${it.k === "ask" ? `<div class="ai-q">${it.sel && it.scope === "sel" ? `<div class="ai-quote">❝ ${esc(it.sel.length > 200 ? it.sel.slice(0, 200) + "…" : it.sel)}</div>` : ""}${esc(it.q)}</div>` : ""}
-      ${status}<div class="ai-md">${it.md ? aiBody(it) : ""}</div>${err}${cut}${gen}${src}</div>`;
+      ${it.k === "ask" ? `<div class="ai-q">${it.sel && it.scope === "sel" ? `<div class="ai-quote">❝ ${esc(it.sel.length > 200 ? it.sel.slice(0, 200) + "…" : it.sel)}</div>` : ""}${esc(it.q)}</div>`
+        : `<div class="ai-q ai-q-act">${it.sel && it.scope === "sel" ? `<div class="ai-quote">❝ ${esc(it.sel.length > 200 ? it.sel.slice(0, 200) + "…" : it.sel)}</div>` : ""}✦ ${esc(itemLabel(it))}</div>`}
+      ${status}<div class="ai-md">${it.md ? aiBody(it) : ""}</div>${(it.subs || []).length ? `<div class="ai-subs-pool">${it.subs.map((y) => subHTML(it, y)).join("")}</div>` : ""}${err}${cut}${gen}${src}</div>`;
+  }
+  // a reply about one part of an answer; placeSubs() moves it right under that part
+  function subHTML(par, y) {
+    const live = y.status === "stream";
+    const head = y.q ? esc(y.q) : "✦ " + esc(lab(ACT[y.act][1]));
+    return `<div class="ai-sub" id="sub-${esc(y.id)}" data-anchor="${y.anchor == null ? -1 : y.anchor}" role="note">
+      <div class="ai-sub-h"><span class="ai-sub-arrow" aria-hidden="true">↳</span><b>${head}</b><span class="ai-spacer"></span>
+        ${live ? `<span class="ai-status"><span class="ai-spin"></span>${esc(tx("thinking"))}</span>` : `<button class="btn small ghost" data-ai="subdel" data-i="${esc(par.id)}" data-s="${esc(y.id)}" aria-label="${esc(tx("del"))}">✕</button>`}</div>
+      <div class="ai-sub-q">❝ ${esc(y.sel.length > 140 ? y.sel.slice(0, 140) + "…" : y.sel)}</div>
+      <div class="ai-md">${y.md ? md2html(y.md) : ""}</div>${y.err ? `<div class="ai-err" role="alert">${esc(y.err)}</div>` : ""}</div>`;
+  }
+  const BLOCKS = "p, li, h3, h4, h5, h6, table, pre, blockquote";
+  const blocksOf = (md) => Array.from(md.querySelectorAll(BLOCKS)).filter((b) => !b.closest(".ai-sub"));
+  function placeSubs(root) {
+    root.querySelectorAll(".ai-subs-pool").forEach((pool) => {
+      const item = pool.closest(".ai-item"); const md = item && item.querySelector(":scope > .ai-md"); if (!md) return;
+      const blocks = blocksOf(md);
+      Array.from(pool.children).forEach((sub) => {
+        const b = blocks[Number(sub.dataset.anchor)];
+        if (!b) md.appendChild(sub); else if (b.tagName === "LI") b.appendChild(sub); else b.after(sub);
+      });
+      pool.remove();
+    });
   }
   function boxes(cid) { return Array.from(document.querySelectorAll(".ai[data-cid]")).filter((b) => b.dataset.cid === cid); }
   function paintThread(cid) {
     const th = ST.threads[tkey(cid)];
-    boxes(cid).forEach((b) => { const tEl = b.querySelector(".ai-thread"); tEl.innerHTML = th ? th.items.map((x) => itemHTML(Object.assign(x, { cid }))).join("") : ""; H.math(tEl); });
+    boxes(cid).forEach((b) => { const tEl = b.querySelector(".ai-thread"); tEl.innerHTML = th && th.items.length ? th.items.map((x) => itemHTML(Object.assign(x, { cid }))).join("") : b.classList.contains("ai-chat") ? emptyChatHTML(cid) : ""; placeSubs(tEl); H.math(tEl); });
   }
   function paintItem(cid, it) {
     it.cid = cid;
     boxes(cid).forEach((b) => {
+      const t = b.classList.contains("ai-chat") && b.querySelector(".aic-thread");
+      const pinned = t && t.scrollHeight - t.scrollTop - t.clientHeight < 60;
+      if (pinned) requestAnimationFrame(() => { t.scrollTop = t.scrollHeight; });
       const old = b.querySelector("#ai-" + CSS.escape(it.id));
       if (!old) { paintThread(cid); return; }
       const wrap = document.createElement("div"); wrap.innerHTML = itemHTML(it);
-      const nu = wrap.firstElementChild; old.replaceWith(nu); H.math(nu);
+      const nu = wrap.firstElementChild; old.replaceWith(nu); placeSubs(nu); H.math(nu);
     });
   }
-  function scrollTo(cid, iid) { const b = boxes(cid)[0]; const n = b && b.querySelector("#ai-" + CSS.escape(iid)); if (n) n.scrollIntoView({ block: "nearest" }); }
-  function repaintHead(cid) {
+  function scrollTo(cid, iid) {
     boxes(cid).forEach((b) => {
+      if (!b.offsetParent) return; // hidden copy (e.g. the inline block while the panel is open)
+      const t = b.classList.contains("ai-chat") && b.querySelector(".aic-thread");
+      if (t) { t.scrollTop = t.scrollHeight; return; }
+      const n = b.querySelector("#ai-" + CSS.escape(iid)); if (n) n.scrollIntoView({ block: "nearest" });
+    });
+  }
+  function repaintHead(cid) {
+    if (boxes(cid).some((b) => b.classList.contains("ai-chat"))) renderChatBox(cid);
+    boxes(cid).filter((b) => !b.classList.contains("ai-chat")).forEach((b) => {
       const c = cardById(cid); const tmp = document.createElement("div"); tmp.innerHTML = block(c);
       const nu = tmp.firstElementChild; const ta = b.querySelector("textarea"); const v = ta ? ta.value : "";
       nu.open = b.open; b.replaceWith(nu); nu.querySelector("textarea").value = v;
@@ -458,8 +545,9 @@
     const cid = box.dataset.cid; const u = ui(cid);
     const ta = box.querySelector("textarea"); const q = ta.value.trim(); if (!q) return;
     if (!(await consented())) return; // keep the typed question if the user says no
-    ta.value = "";
-    run(cid, { k: "ask", q, len: null, scope: u.scope === "sel" && !u.sel ? "card" : u.scope, sel: u.scope === "sel" ? u.sel : "" });
+    ta.value = ""; ta.style.height = "";
+    run(cid, { k: "ask", q, len: null, scope: u.scope === "sel" && !u.sel ? "card" : u.scope, sel: u.scope === "sel" ? u.sel : "", replyTo: u.replyTo || undefined });
+    if (box.classList.contains("ai-chat")) { u.replyTo = null; if (u.scope === "sel") { u.scope = "card"; u.sel = ""; } renderChatBox(cid); const nb = document.querySelector(`.ai-chat[data-cid="${CSS.escape(cid)}"] textarea`); if (nb) nb.focus({ preventScroll: true }); }
   }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("[data-ai]"); if (!b) return;
@@ -470,6 +558,7 @@
     const cid = box.dataset.cid; const u = ui(cid);
     e.preventDefault();
     if (kind === "open") { const id = b.dataset.open; if (H.openCard) H.openCard(id); return; }
+    if (kind === "openchat") { lastSubject = H.subject(); openPanel(cid); return; }
     if (kind === "local") { const th = thread(cid); const c = cardById(cid); th.items = th.items.filter((x) => x.k !== "local"); th.items.push(localItem(c)); paintThread(cid); return; }
     if (kind === "scope") { u.scope = b.dataset.v; repaintHead(cid); return; }
     if (kind === "len") { ST.cfg.len = b.dataset.v; saveState(); box.querySelectorAll('[data-ai="len"]').forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.v === ST.cfg.len))); return; }
@@ -482,12 +571,15 @@
       const same = th && th.items.find((x) => x.k === "act" && x.act === a && x.len === len && x.scope === scope && x.sel === (scope === "sel" ? u.sel : "") && x.status !== "error");
       if (same) { scrollTo(cid, same.id); const n = box.querySelector("#ai-" + CSS.escape(same.id)); if (n) { n.classList.add("flash"); setTimeout(() => n.classList.remove("flash"), 900); } return; }
       run(cid, { k: "act", act: a, len, scope, sel: scope === "sel" ? u.sel : "" });
+      if (box.classList.contains("ai-chat") && scope === "sel") { u.scope = "card"; u.sel = ""; renderChatBox(cid); }
       return;
     }
     if (kind === "combo-run") { const scope = u.scope === "sel" && !u.sel ? "card" : u.scope; run(cid, { k: "combo", acts: u.combo.slice(), len: ST.cfg.len, scope, sel: scope === "sel" ? u.sel : "" }); u.combo = []; repaintHead(cid); return; }
     if (kind === "combo-clear") { u.combo = []; repaintHead(cid); return; }
     if (kind === "send") { send(box); return; }
     const it = findItem(cid, b.dataset.i); if (!it) return;
+    if (kind === "chat") { lastSubject = H.subject(); openPanel(cid, { replyTo: it.id }); return; }
+    if (kind === "subdel") { it.subs = (it.subs || []).filter((y) => y.id !== b.dataset.s); saveState(); paintItem(cid, it); return; }
     if (kind === "stop") { if (api() && it.req) api().abort(it.req); return; }
     if (kind === "copy") { (navigator.clipboard ? navigator.clipboard.writeText(it.md || plain(it.html)) : Promise.reject()).then(() => H.toast(tx("copied")), () => {}); return; }
     if (kind === "edit") { startEdit(cid, it); return; }
@@ -508,7 +600,7 @@
     const cid = b.closest(".ai").dataset.cid; ui(cid).combo = b.checked ? [] : null; repaintHead(cid);
   });
   document.addEventListener("keydown", (e) => {
-    if (e.target && e.target.matches && e.target.matches(".ai-ask textarea") && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(e.target.closest(".ai")); }
+    if (e.target && e.target.matches && e.target.matches(".ai-ask textarea, .aic-ta") && e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); send(e.target.closest(".ai")); }
     if (e.target && e.target.matches && e.target.matches("textarea.ai-edit")) {
       const box = e.target.closest(".ai"); const it = box && findItem(box.dataset.cid, e.target.id.slice(3));
       if (it && e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); saveEdit(box.dataset.cid, it); }
@@ -521,38 +613,233 @@
     if (el && el.matches && el.matches("[data-ai-ctx]") && el.open) { const box = el.closest(".ai"); const c = cardById(box.dataset.cid); el.querySelector(".ai-ctx-body").innerHTML = previewHTML(c); }
   }, true);
 
-  // "✦ Ask" bubble on text selection — only inside a revealed answer
-  const bubble = document.createElement("button");
-  bubble.className = "ai-bubble"; bubble.hidden = true; bubble.type = "button";
-  if (document.body) document.body.appendChild(bubble); else document.addEventListener("DOMContentLoaded", () => document.body.appendChild(bubble));
-  let pending = null;
-  document.addEventListener("mouseup", (e) => {
-    if (e.target === bubble) return;
-    setTimeout(() => {
-      const s = window.getSelection(); const text = s ? s.toString().trim() : "";
-      if (!text || text.length < 2 || !s.rangeCount) { bubble.hidden = true; pending = null; return; }
-      const node = s.anchorNode && (s.anchorNode.nodeType === 1 ? s.anchorNode : s.anchorNode.parentElement);
-      const wrap = node && node.closest(".answer-wrap, .fx-detail");
-      if (!wrap || node.closest(".ai")) { bubble.hidden = true; return; }
-      const box = wrap.querySelector(".ai[data-cid]"); if (!box) { bubble.hidden = true; return; }
-      const r = s.getRangeAt(0).getBoundingClientRect();
-      pending = { cid: box.dataset.cid, text: text.slice(0, 4000) };
-      bubble.textContent = tx("bubble");
-      bubble.style.left = Math.max(8, Math.min(window.innerWidth - 90, r.left + r.width / 2 - 36)) + "px";
-      bubble.style.top = Math.max(8, r.top - 44) + "px";
-      bubble.hidden = false;
-    }, 0);
+  // ================= 1.6.0: interactive AI, Marginalia style =================
+  // · select text anywhere (card, formula page, an AI answer) → a toolbar with AI actions, "Ask…" and "Chat"
+  // · a question about part of an AI answer is answered inside that answer, under that part
+  // · a chat panel beside the page (bottom sheet on phones) that follows the card or formula you are on
+  // · a full-page chat with the history of every conversation, and general chats not tied to a card
+  const subjTitle = (cid, th) => {
+    if (isChat(cid)) return (th && th.title) || tx("gen_chat");
+    const c = cardById(cid); if (!c) return "";
+    return plain(H.loc(c.q)).replace(/\s+/g, " ").slice(0, 110);
+  };
+  const subjKind = (cid) => (isChat(cid) ? tx("k_chat") : isFx(cid) ? tx("k_fx") : tx("k_card") + " · " + H.BOOK.meta.title);
+  const quickActs = (c) => (c && !c.chat ? topActions(c) : []);
+  function emptyChatHTML(cid) {
+    return `<div class="aic-empty"><b>${esc(tx(isChat(cid) ? "empty_chat_h" : "empty_h"))}</b><p>${esc(tx("empty_p"))}</p></div>`;
+  }
+  function chatBoxHTML(cid, where) {
+    const c = cardById(cid); const u = ui(cid); const th = ST.threads[tkey(cid)];
+    const avail = !!api(); const ready = avail && online() && keyState.has;
+    let banner = "";
+    if (!avail) banner = `<div class="ai-info">${esc(tx("unavailable"))}</div>`;
+    else if (!online()) banner = `<div class="ai-info">${esc(tx("offline"))}</div>`;
+    else if (!keyState.has) banner = `<div class="ai-info">${esc(tx("nokey"))} <button class="btn small" data-ai="settings">${esc(tx("to_settings"))}</button></div>`;
+    const qa = quickActs(c); const more = c && !c.chat ? ACTIONS.map((a) => a[0]).filter((a) => !qa.includes(a) && (c.fx || !FX_ONLY.has(a))) : [];
+    const chip = (a) => `<button class="aic-chip" data-ai="act" data-v="${a}">${esc(lab(ACT[a][1]))}</button>`;
+    const reply = u.replyTo && th ? th.items.find((x) => x.id === u.replyTo) : null;
+    return `<div class="ai ai-chat" data-cid="${esc(cid)}" data-where="${where}">
+      <div class="aic-head"><div class="aic-subj"><span class="lbl">✦ ${esc(subjKind(cid))}</span><b>${esc(subjTitle(cid, th))}</b></div>
+        ${where === "panel" ? `<button class="icon-btn" data-aic="full" title="${esc(tx("full"))}" aria-label="${esc(tx("full"))}">⤢</button><button class="icon-btn" data-aic="new" title="${esc(tx("new_chat"))}" aria-label="${esc(tx("new_chat"))}">＋</button><button class="icon-btn" data-aic="close" title="${esc(tx("close"))}" aria-label="${esc(tx("close"))}">✕</button>` : ""}</div>
+      ${banner}
+      ${c && !c.chat ? `<div class="aic-scope" role="group" aria-label="${esc(tx("scope"))}">${[["card", c.fx ? tx("s_fx") : tx("s_card")], ["chapter", c.fx ? tx("s_grp") : tx("s_ch")]].map(([k, l]) => `<button class="aic-chip small" data-ai="scope" data-v="${k}" aria-pressed="${u.scope === k}">${esc(l)}</button>`).join("")}</div>` : ""}
+      <div class="ai-thread aic-thread" aria-live="polite"></div>
+      ${qa.length ? `<div class="aic-quick">${qa.map(chip).join("")}${more.length ? `<details class="aic-more"><summary class="aic-chip">⋯ ${esc(tx("more"))}</summary><div class="aic-more-list">${more.map(chip).join("")}</div></details>` : ""}</div>` : ""}
+      <div class="aic-compose">
+        <div class="aic-quote"${u.scope === "sel" && u.sel ? "" : " hidden"}>❝ ${esc((u.sel || "").length > 160 ? u.sel.slice(0, 160) + "…" : u.sel || "")}<button class="icon-btn" data-aic="unquote" aria-label="${esc(tx("del"))}">✕</button></div>
+        <div class="aic-reply"${reply ? "" : " hidden"}>↪ ${esc(reply ? itemLabel(reply) : "")}<button class="icon-btn" data-aic="unreply" aria-label="${esc(tx("del"))}">✕</button></div>
+        <div class="aic-row"><textarea rows="1" class="aic-ta" placeholder="${esc(tx(isChat(cid) ? "ph_chat" : "ph_msg"))}" aria-label="${esc(tx("ask"))}" ${ready ? "" : "disabled"}></textarea><button class="btn primary aic-send" data-ai="send" aria-label="${esc(tx("send"))}" ${ready ? "" : "disabled"}>➤</button></div>
+        <div class="aic-foot"><span class="seg" role="group" aria-label="${esc(tx("len"))}">${Object.keys(LEN).map((k) => `<button data-ai="len" data-v="${k}" aria-pressed="${ST.cfg.len === k}">${LEN[k][L()]}</button>`).join("")}</span><span class="muted small">${esc(ST.cfg.model)}</span></div>
+      </div></div>`;
+  }
+  function renderChatBox(cid) {
+    document.querySelectorAll(".ai-chat").forEach((b) => {
+      if (b.dataset.cid !== cid) return;
+      const ta = b.querySelector("textarea"); const v = ta ? ta.value : "";
+      const tmp = document.createElement("div"); tmp.innerHTML = chatBoxHTML(cid, b.dataset.where);
+      const nu = tmp.firstElementChild; b.replaceWith(nu); const t2 = nu.querySelector("textarea"); if (t2) t2.value = v; H.math(nu.querySelector(".aic-head")); H.math(nu.querySelector(".aic-compose"));
+    });
+    paintThread(cid);
+  }
+  // ---------- side panel ----------
+  const panelEl = () => document.getElementById("inspector");
+  let panelCid = null; let lastSubject = null;
+  const newChatCid = () => { const cid = "chat:" + Date.now().toString(36); const th = thread(cid); th.title = ""; return cid; };
+  function openPanel(cid, o) {
+    o = o || {}; const el = panelEl(); if (!el) return;
+    if (!cid) cid = H.subject() || ST.cfg.chatCid || newChatCid();
+    if (isChat(cid)) ST.cfg.chatCid = cid;
+    const u = ui(cid);
+    if (o.quote) { u.sel = o.quote.slice(0, 4000); u.scope = "sel"; }
+    if (o.replyTo) u.replyTo = o.replyTo;
+    panelCid = cid; ST.cfg.panel = true; saveState();
+    el.hidden = false; el.classList.add("aic-panel"); el.setAttribute("aria-label", tx("panel"));
+    el.innerHTML = chatBoxHTML(cid, "panel"); document.body.classList.add("aic-open"); H.math(el.querySelector(".aic-head")); H.math(el.querySelector(".aic-compose"));
+    paintThread(cid);
+    const th = el.querySelector(".aic-thread"); if (th) th.scrollTop = th.scrollHeight;
+    if (!o.noFocus) { const ta = el.querySelector("textarea"); if (ta && !ta.disabled) ta.focus({ preventScroll: true }); }
+  }
+  function closePanel() {
+    const el = panelEl(); if (el) { el.hidden = true; el.innerHTML = ""; el.classList.remove("aic-panel"); }
+    panelCid = null; ST.cfg.panel = false; saveState(); document.body.classList.remove("aic-open");
+  }
+  function togglePanel() { if (panelCid) closePanel(); else { lastSubject = H.subject(); openPanel(lastSubject); } }
+  // after every page render: keep the open panel on the card or formula being shown
+  function syncPanel() {
+    if (!ST.cfg.panel) return;
+    const subj = H.subject();
+    const el = panelEl();
+    if (!panelCid || !el || el.hidden || !el.querySelector(".ai-chat")) { lastSubject = subj; openPanel(subj, { noFocus: true }); return; }
+    if (subj && subj !== lastSubject) { lastSubject = subj; openPanel(subj, { noFocus: true }); } else lastSubject = subj;
+  }
+  // ---------- selection toolbar ----------
+  const tb = document.createElement("div");
+  tb.className = "aic-tb"; tb.hidden = true; tb.setAttribute("role", "toolbar");
+  const mountTb = () => document.body.appendChild(tb);
+  if (document.body) mountTb(); else document.addEventListener("DOMContentLoaded", mountTb);
+  let SEL = null;
+  // selected text with every rendered formula turned back into its LaTeX source (KaTeX keeps it in an annotation)
+  function selText(range) {
+    const frag = range.cloneContents();
+    frag.querySelectorAll(".katex").forEach((k) => { const a = k.querySelector('annotation[encoding="application/x-tex"]'); k.replaceWith(document.createTextNode(a ? `\\(${a.textContent.trim()}\\)` : k.textContent)); });
+    frag.querySelectorAll(".katex-html, .katex-mathml").forEach((k) => k.remove());
+    let txt = frag.textContent || "";
+    const anc = range.commonAncestorContainer.nodeType === 1 ? range.commonAncestorContainer : range.commonAncestorContainer.parentElement;
+    const kx = anc && anc.closest(".katex"); // selection entirely inside one formula
+    if (kx) { const a = kx.querySelector('annotation[encoding="application/x-tex"]'); if (a) txt = `\\(${a.textContent.trim()}\\)`; }
+    return txt.replace(/[ \t]*\n[ \t]*/g, "\n").replace(/\n{3,}/g, "\n\n").replace(/[ \t]{2,}/g, " ").trim();
+  }
+  function selInfo() {
+    const s = window.getSelection(); let text = s ? s.toString().trim() : "";
+    if (!text || text.length < 2 || !s.rangeCount) return null;
+    const range = s.getRangeAt(0);
+    text = selText(range) || text;
+    const node = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
+    if (!node || node.closest("input, textarea, .aic-tb, .aic-compose, .aic-head, .ai-item-h, .ai-sub-h")) return null;
+    const itemEl = node.closest(".ai-item");
+    if (itemEl && node.closest(".ai-md") && !itemEl.classList.contains("local")) {
+      const box = itemEl.closest(".ai[data-cid]"); if (!box) return null;
+      const top = itemEl.querySelector(":scope > .ai-md"); if (!top) return null;
+      let blk = node.closest(BLOCKS); while (blk && blk.closest(".ai-sub")) blk = blk.closest(".ai-sub").parentElement.closest(BLOCKS);
+      const idx = blk ? blocksOf(top).indexOf(blk) : -1;
+      return { cid: box.dataset.cid, text: text.slice(0, 4000), sub: { parent: itemEl.id.slice(3), anchor: idx }, rect: range.getBoundingClientRect() };
+    }
+    if (node.closest(".ai") || !node.closest("#main")) return null;
+    const cid = H.subject(); if (!cid) return null;
+    return { cid, text: text.slice(0, 4000), sub: null, rect: range.getBoundingClientRect() };
+  }
+  function hideTb() { tb.hidden = true; SEL = null; }
+  function showTb(info) {
+    SEL = info; const c = cardById(info.cid); if (!c) return hideTb();
+    const acts = info.sub ? ["explain", "intuition", "example"] : quickActs(c).slice(0, 3);
+    const rest = info.sub ? [] : ACTIONS.map((a) => a[0]).filter((a) => !acts.includes(a) && (c.fx || !FX_ONLY.has(a)));
+    tb.innerHTML = `<div class="aic-tb-row">${acts.map((a) => `<button class="aic-tb-b" data-tb="act" data-v="${a}">${esc(lab(ACT[a][1]))}</button>`).join("")}
+        ${rest.length ? `<button class="aic-tb-b" data-tb="more" aria-expanded="false" title="${esc(tx("more"))}">⋯</button>` : ""}
+        <span class="aic-tb-sep" aria-hidden="true"></span><button class="aic-tb-b" data-tb="ask">✎ ${esc(tx("tb_ask"))}</button><button class="aic-tb-b" data-tb="chat">💬 ${esc(tx("chat"))}</button></div>
+      ${rest.length ? `<div class="aic-tb-row aic-tb-more" hidden>${rest.map((a) => `<button class="aic-tb-b" data-tb="act" data-v="${a}">${esc(lab(ACT[a][1]))}</button>`).join("")}</div>` : ""}
+      <div class="aic-tb-ask" hidden><input type="text" placeholder="${esc(tx(info.sub ? "tb_ph_sub" : "tb_ph"))}" aria-label="${esc(tx("tb_ph"))}"><button class="btn primary small" data-tb="send">➤</button></div>
+      ${info.sub ? `<div class="aic-tb-note">${esc(tx("tb_sub_note"))}</div>` : ""}`;
+    tb.hidden = false; placeTb();
+  }
+  function placeTb() {
+    if (!SEL) return; const r = SEL.rect; const touch = matchMedia("(pointer: coarse)").matches;
+    const w = tb.offsetWidth, h = tb.offsetHeight;
+    let top = touch ? r.bottom + 10 : r.top - h - 8; if (top < 8) top = r.bottom + 10; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 8);
+    tb.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; tb.style.top = top + "px";
+  }
+  async function tbDo(kind, v, q) {
+    const info = SEL; if (!info) return;
+    const c = cardById(info.cid);
+    window.getSelection().removeAllRanges(); hideTb();
+    if (info.sub) {
+      const it = findItem(info.cid, info.sub.parent);
+      if (kind === "chat") { openPanel(info.cid, { quote: info.text, replyTo: info.sub.parent }); return; }
+      runSub(info.cid, it, { sel: info.text, anchor: info.sub.anchor, act: kind === "act" ? v : undefined, q: kind === "ask" ? q : undefined });
+      return;
+    }
+    if (kind === "chat") { openPanel(info.cid, { quote: info.text }); return; }
+    const u = ui(info.cid); u.sel = info.text; u.scope = "sel";
+    openPanel(info.cid, { noFocus: true });
+    if (kind === "act") run(info.cid, { k: "act", act: v, len: NO_LEN.has(v) ? null : ST.cfg.len, scope: "sel", sel: info.text });
+    else run(info.cid, { k: "ask", q, len: null, scope: "sel", sel: info.text });
+    u.scope = "card"; renderChatBox(info.cid);
+    void c;
+  }
+  tb.addEventListener("mousedown", (e) => { if (!e.target.closest("input")) e.preventDefault(); });
+  tb.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-tb]"); if (!b) return;
+    const k = b.dataset.tb;
+    if (k === "more") { const m = tb.querySelector(".aic-tb-more"); m.hidden = !m.hidden; b.setAttribute("aria-expanded", String(!m.hidden)); placeTb(); return; }
+    if (k === "ask") { const a = tb.querySelector(".aic-tb-ask"); a.hidden = false; placeTb(); a.querySelector("input").focus(); return; }
+    if (k === "send") { const v = tb.querySelector(".aic-tb-ask input").value.trim(); if (v) tbDo("ask", null, v); return; }
+    tbDo(k, b.dataset.v);
   });
-  bubble.addEventListener("mousedown", (e) => e.preventDefault());
-  bubble.addEventListener("click", () => {
-    if (!pending) return;
-    const u = ui(pending.cid); u.sel = pending.text; u.scope = "sel";
-    bubble.hidden = true; window.getSelection().removeAllRanges();
-    const cid = pending.cid; pending = null;
-    repaintHead(cid);
-    const b = boxes(cid)[0]; if (b) { b.open = true; b.querySelector("textarea").focus(); b.querySelector(".ai-selq").scrollIntoView({ block: "center" }); }
+  tb.addEventListener("keydown", (e) => {
+    if (e.target.matches(".aic-tb-ask input") && e.key === "Enter" && !e.isComposing) { e.preventDefault(); const v = e.target.value.trim(); if (v) tbDo("ask", null, v); }
+    if (e.key === "Escape") { e.stopPropagation(); hideTb(); }
   });
-  document.addEventListener("scroll", () => { bubble.hidden = true; }, true);
+  let selT = null;
+  const checkSel = () => { if (tb.contains(document.activeElement)) return; const info = selInfo(); if (info) showTb(info); else hideTb(); };
+  document.addEventListener("mouseup", (e) => { if (tb.contains(e.target)) return; setTimeout(checkSel, 0); });
+  document.addEventListener("keyup", (e) => { if (e.shiftKey || e.key === "Shift") setTimeout(checkSel, 0); });
+  document.addEventListener("selectionchange", () => { if (!matchMedia("(pointer: coarse)").matches) return; clearTimeout(selT); selT = setTimeout(checkSel, 380); });
+  document.addEventListener("mousedown", (e) => { if (!tb.hidden && !tb.contains(e.target)) hideTb(); });
+  document.addEventListener("scroll", (e) => { if (!tb.hidden && !tb.contains(e.target)) hideTb(); }, true);
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && !tb.hidden) hideTb();
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && e.key.toLowerCase() === "j") { e.preventDefault(); togglePanel(); }
+  });
+  // panel / page buttons
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-aic]"); if (!b) return;
+    const box = b.closest(".ai-chat"); const k = b.dataset.aic; e.preventDefault();
+    if (k === "close") return closePanel();
+    if (k === "full") { const cid = panelCid; closePanel(); ST.cfg.chatSel = tkey(cid); saveState(); H.goChat(); return; }
+    if (k === "new") { openPanel(newChatCid()); return; }
+    if (box && (k === "unquote" || k === "unreply")) { const u = ui(box.dataset.cid); if (k === "unquote") { u.sel = ""; u.scope = "card"; } else u.replyTo = null; renderChatBox(box.dataset.cid); return; }
+    // chat page
+    if (k === "pick") { pickThread(b.dataset.key); return; }
+    if (k === "newpage") { const cid = newChatCid(); ST.cfg.chatSel = cid; saveState(); H.rerender(); return; }
+    if (k === "back") { ST.cfg.chatSel = null; saveState(); H.rerender(); return; }
+    if (k === "tdel") { H.confirmDialog(tx("tdel_h"), tx("tdel_q"), tx("del"), true).then((y) => { if (!y) return; delete ST.threads[b.dataset.key]; if (ST.cfg.chatSel === b.dataset.key) ST.cfg.chatSel = null; saveState(); H.rerender(); }); return; }
+  });
+  // composer grows with the text
+  document.addEventListener("input", (e) => { if (e.target.matches && e.target.matches(".aic-ta")) { e.target.style.height = "auto"; e.target.style.height = Math.min(180, e.target.scrollHeight) + "px"; } });
+  // ---------- full-page chat with history ----------
+  const keyToCid = (key) => { if (isChat(key) || isFx(key)) return key; const i = key.indexOf(":"); return key.slice(i + 1); };
+  const keyBook = (key) => (isChat(key) || isFx(key) ? null : key.slice(0, key.indexOf(":")));
+  async function pickThread(key) {
+    const bk = keyBook(key);
+    ST.cfg.chatSel = key; saveState();
+    if (bk && bk !== H.BOOK.code && H.switchBook) { await H.switchBook(bk, { keepRoute: true }); }
+    H.rerender();
+  }
+  function threadTitle(key, th) {
+    if (isChat(key)) return th.title || tx("gen_chat");
+    if (isFx(key)) { const c = cardById(key); return c ? plain(H.loc(c.q)) : key; }
+    const bk = keyBook(key); const c = bk === H.BOOK.code ? cardById(keyToCid(key)) : H.cardIn && H.cardIn(bk, keyToCid(key));
+    return c ? plain(H.loc(c.q)).replace(/\s+/g, " ").slice(0, 90) : key;
+  }
+  function chatPage(main) {
+    const col = document.createElement("div"); col.className = "col wide tm-page aic-page"; main.appendChild(col);
+    const keys = Object.keys(ST.threads).filter((k) => isChat(k) || ST.threads[k].items.some((x) => x.status === "done")).sort((a, b) => (ST.threads[b].ts || 0) - (ST.threads[a].ts || 0));
+    const sel = ST.cfg.chatSel && ST.threads[ST.cfg.chatSel] ? ST.cfg.chatSel : null;
+    const cid = sel && (!keyBook(sel) || keyBook(sel) === H.BOOK.code) ? keyToCid(sel) : null;
+    const kind = (k) => (isChat(k) ? tx("k_chat") : isFx(k) ? tx("k_fx") : tx("k_card") + " · " + ((H.bookByCode(keyBook(k)) || {}).meta || {}).title);
+    const last = (th) => { const x = th.items.filter((y) => y.md).slice(-1)[0]; return x ? plain(md2html(x.md.replace(/\\\[[\s\S]*?\\\]|\$\$[\s\S]*?\$\$/g, " … "))).replace(/\s+/g, " ").slice(0, 110) : ""; };
+    const when = (ts) => (ts ? new Date(ts).toLocaleString(L() === "tr" ? "tr-TR" : "en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }) : "");
+    col.innerHTML = `<header class="tm-head"><div class="tm-crumb lbl">${esc(tx("k_you"))}</div><h1>${esc(tx("page_h"))}</h1><p class="muted">${esc(tx("page_sub", { n: keys.length }))}</p></header>
+      <div class="aic-pg${cid ? " has-sel" : ""}">
+        <aside class="aic-list panel"><div class="row"><input type="search" class="aic-find" placeholder="${esc(tx("find"))}" aria-label="${esc(tx("find"))}"><button class="btn primary small" data-aic="newpage">＋ ${esc(tx("new_chat"))}</button></div>
+          <div class="aic-items">${keys.map((k) => { const th = ST.threads[k]; return `<div class="aic-li${k === sel ? " on" : ""}" data-k="${esc(pfold(threadTitle(k, th) + " " + last(th)))}"><button class="aic-li-b" data-aic="pick" data-key="${esc(k)}"><span class="lbl">${esc(kind(k))}</span><b>${esc(threadTitle(k, th))}</b><span class="muted small">${esc(last(th))}</span><span class="muted small">${esc(when(th.ts))} · ${th.items.length}</span></button><button class="icon-btn aic-li-del" data-aic="tdel" data-key="${esc(k)}" aria-label="${esc(tx("del"))}">✕</button></div>`; }).join("") || `<p class="muted">${esc(tx("page_none"))}</p>`}</div></aside>
+        <section class="aic-conv">${cid ? `<button class="btn small aic-back" data-aic="back">← ${esc(tx("page_h"))}</button>` + chatBoxHTML(cid, "page") : `<div class="panel aic-empty">${emptyChatHTML("chat:x")}</div>`}</section>
+      </div>`;
+    const f = col.querySelector(".aic-find");
+    f.addEventListener("input", () => { const w = pfold(f.value).split(/\s+/).filter(Boolean); col.querySelectorAll(".aic-li").forEach((li) => (li.hidden = !w.every((x) => li.dataset.k.includes(x)))); });
+    H.math(col.querySelector(".aic-items")); H.math(col.querySelector(".aic-head") || col);
+    if (cid) { paintThread(cid); const t = col.querySelector(".aic-thread"); if (t) t.scrollTop = t.scrollHeight; }
+  }
+  const pfold = (x) => String(x || "").toLocaleLowerCase("tr").replace(/ı/g, "i").normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 
   // ---------- settings ----------
   function modelOptions() {
@@ -621,7 +908,7 @@
 
   window.NeftciAI = {
     init(helpers) { H = helpers; H.openCard = H.openCard || null; loadState(); return refreshKey(); },
-    block, mount, settingsHTML, bindSettings, md2html, cardContext: (c, s, sel) => cardContext(c, s, sel), buildBody,
+    block, mount, settingsHTML, bindSettings, md2html, openPanel, closePanel, togglePanel, syncPanel, chatPage, hideToolbar: () => hideTb(), panelOpen: () => !!panelCid, cardContext: (c, s, sel) => cardContext(c, s, sel), buildBody,
     exportState: () => snapshot(),
     importState: (s) => { const cur = snapshot(); const merged = { cfg: cur.cfg, threads: Object.assign({}, (s && s.threads) || {}, cur.threads) }; ST.threads = merged.threads; restoreItems(); return merged; },
     setOpenCard(fn) { H.openCard = fn; },
