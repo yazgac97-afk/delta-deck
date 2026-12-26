@@ -1,0 +1,16 @@
+[
+ "Forward: \\(F_0 = S_0 e^{(r-q)T}\\) ve display:\n\n\\[ C = S N(d_1) - K e^{-rT} N(d_2) \\]",
+ "Dolar notasyonu: $\\sigma\\sqrt{T}$ ve $$d_1 = \\frac{\\ln(S/K) + (r + \\sigma^2/2)T}{\\sigma\\sqrt{T}}$$",
+ "Çıplak ortam:\n\\begin{aligned} \\Delta &= N(d_1) \\\\ \\Gamma &= \\frac{N'(d_1)}{S\\sigma\\sqrt{T}} \\end{aligned}\nsonra metin.",
+ "Lineer kesir: \\(\\Delta S/S\\) ve \\(1/2\\) ve \\(\\sigma/\\sqrt{T}\\) ve \\(dS/S = \\mu dt + \\sigma dW\\)",
+ "| Greek | Formül |\n|---|---|\n| Delta | \\(\\partial C/\\partial S\\) |\n| Mutlak | \\(|x - K|\\) |",
+ "1. Adım: \\(x_1 = 5\\)\n2. Adım: \\[ y = \\sum_{i=1}^{n} x_i \\]\n3. Sonuç **kalın** ve *italik* ve `kod`",
+ "Beklenti: \\(\\E[X] = \\mu\\), varyans \\(\\Var(X)\\), olasılık \\(\\Prob(A)\\), göstergeler \\(\\1_{S>K}\\), reel \\(\\R\\)",
+ "Para: fiyat $5 ve $10 arası, getiri %3.",
+ "Alt çizgi: \\(f_{t+1} - f_t\\) and *carry* and __bold__ and a_b_c text",
+ "### Başlık\n> Alıntı \\(x^2\\)\n\n---\n\n- madde \\(\\alpha\\)\n  devamı\n- madde 2",
+ "Matris: \\[ \\begin{pmatrix} 1 & \\rho \\\\ \\rho & 1 \\end{pmatrix} \\]",
+ "Equation env:\n\\begin{equation} V = e^{-rT}\\mathbb{E}^Q[(S_T-K)^+] \\end{equation}",
+ "Kaçmış: \\\\(x\\\\) ve iç içe \\( \\text{payoff} = \\max(S_T - K, 0) \\)",
+ "Tek satır $$x=1$$ ve ardından $y$."
+]

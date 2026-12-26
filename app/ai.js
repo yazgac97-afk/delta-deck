@@ -16,6 +16,7 @@
     ["claude-fable-5-2", { en: "Fable 5.2 — deepest reasoning, slowest", tr: "Fable 5.2 — en derin akıl yürütme, en yavaş" }],
   ]; // IDs as listed on platform.claude.com/docs/en/models/overview (checked 2026-12-20); "Load models" uses the live list
   const ACTIONS = [
+    ["logic", { en: "Explain the Logic", tr: "Mantığıyla açıkla" }, "Explain this question thoroughly through its logic, as a patient teacher would, so that the learner could rebuild the answer alone. Structure: (1) **What is really being asked**: restate the question's core in one or two sentences and name the concept it tests. (2) **Starting point**: the definitions, assumptions and the market or contract set-up you need; define every technical term the first time it appears. (3) **Step-by-step reasoning**: a numbered chain where each step follows from the previous one and says WHY it holds (no-arbitrage, replication, the cash flows, an expectation, a Taylor expansion…). Write each formula in LaTeX and explain every symbol in it; derive rather than assert. (4) **Check it**: a tiny illustrative numerical check or a limiting case that confirms the result, with the arithmetic shown. (5) **Common mistakes**: the one or two traps a learner typically falls into here and why they are wrong. (6) **In one sentence**: the take-away to remember. If <other_books> is given, end with a short **Diğer kitaplarda / In other books** part: for each relevant one, one sentence on how that book approaches the same idea (a different angle, a different notation, a practical twist) and why that helps; skip the part if none of them is really related."],
     ["explain", { en: "Explain More", tr: "Daha fazla açıkla" }, "Explain this more deeply than the card does: build it up step by step, define every technical term, and show how it follows from the book's logic (cash-flow diagram / contract equation where relevant)."],
     ["intuition", { en: "Intuition", tr: "Sezgi" }, "Give the intuition: a mental picture of what is really going on, why it makes sense, what drives the result, one good analogy, and what happens when a key input moves. Light on formalism."],
     ["formula", { en: "Break Down Formula", tr: "Formülü parçala" }, "Break down every formula involved: each symbol with its meaning and units, where each term comes from, a short derivation, limiting cases and a quick sanity check. If the card has no formula, write the contract equation or cash-flow equation instead and dissect that."],
@@ -32,7 +33,7 @@
     ["hook", { en: "Memory Hook", tr: "Akılda kalsın" }, "Give a short memorable story, image or mnemonic that makes this stick, then a one-line recap of the key formula or idea. State the conditions under which the idea holds so the mnemonic does not overgeneralize."],
   ];
   const ACT = Object.fromEntries(ACTIONS.map((a) => [a[0], a]));
-  const NO_LEN = new Set(["brief"]);
+  const NO_LEN = new Set(["brief", "logic"]);
   const FX_ONLY = new Set(["derive", "accuracy"]); // formula-specific actions; cards keep their 1.1 action list
   const isFx = (cid) => String(cid).startsWith("fx:");
   const FXM = () => window.DDFormulas || null;
@@ -58,7 +59,7 @@
       set_h: "✦ AI assistant", set_p: "The AI actions call Claude with your own Anthropic API key. The key is stored by the operating system's secure storage on this device, used only by the native side, and never put into backups.",
       key: "Claude API key", key_ph: "sk-ant-…", key_save: "Save key", key_del: "Remove key", key_ok: "Key saved", key_ok_plain: "Key saved without encryption on this device", key_plain_h: "No secure key storage on this computer", key_plain_q: "The operating system cannot encrypt the key here, so it would be stored as plain text in the app's data folder. Anyone with access to your user account could read it. Store it anyway?", key_plain_ok: "Store unencrypted", key_not_saved: "Key not saved", key_has: "Key saved (ending …", key_none: "No key yet. Create one at console.anthropic.com › API keys.",
       model: "Model", model_custom: "Custom model ID", model_load: "Load available models", model_loaded: "{n} models available to your key", model_hint: "Model IDs change over time. Load the list from your account or type one, then test the connection.",
-      web: "Allow web search for current facts (sources and dates shown)", len: "Default answer length", test: "Test connection", test_ok: "Connection works ✓", testing: "Testing…",
+      web: "Allow web search for current facts (sources and dates shown)", auto_logic: "Explain the logic automatically when I reveal an answer", auto_logic_h: "In practice, each revealed card gets a step-by-step \"Explain the Logic\" answer (once per card; it is saved and reused). Uses your API key on every new card.", len: "Default answer length", test: "Test connection", test_ok: "Connection works ✓", testing: "Testing…",
     },
     tr: {
       title: "✦ AI'a sor", scope: "AI neyi okusun", s_card: "Bu kart", s_sel: "Seçili metin", s_ch: "Tüm bölüm", combine: "Birleştir", combine_hint: "Tek cevapta istediğin işlemleri işaretle",
@@ -76,7 +77,7 @@
       set_h: "✦ Yapay zekâ asistanı", set_p: "AI işlemleri Claude'u senin Anthropic API anahtarınla çağırır. Anahtar bu cihazda işletim sisteminin güvenli deposunda tutulur, sadece yerel taraf kullanır ve yedeklere hiç girmez.",
       key: "Claude API anahtarı", key_ph: "sk-ant-…", key_save: "Anahtarı kaydet", key_del: "Anahtarı sil", key_ok: "Anahtar kaydedildi", key_ok_plain: "Anahtar bu cihazda şifrelenmeden kaydedildi", key_plain_h: "Bu bilgisayarda güvenli anahtar deposu yok", key_plain_q: "İşletim sistemi anahtarı burada şifreleyemiyor; anahtar uygulamanın veri klasöründe düz metin olarak saklanır. Kullanıcı hesabına erişen biri okuyabilir. Yine de kaydedilsin mi?", key_plain_ok: "Şifresiz kaydet", key_not_saved: "Anahtar kaydedilmedi", key_has: "Anahtar kayıtlı (sonu …", key_none: "Henüz anahtar yok. console.anthropic.com › API keys bölümünden oluştur.",
       model: "Model", model_custom: "Özel model kimliği", model_load: "Mevcut modelleri yükle", model_loaded: "Anahtarına açık {n} model", model_hint: "Model kimlikleri zamanla değişir. Listeyi hesabından yükle ya da birini yaz, sonra bağlantıyı test et.",
-      web: "Güncel bilgiler için web aramasına izin ver (kaynak ve tarih gösterilir)", len: "Varsayılan cevap uzunluğu", test: "Bağlantıyı test et", test_ok: "Bağlantı çalışıyor ✓", testing: "Test ediliyor…",
+      web: "Güncel bilgiler için web aramasına izin ver (kaynak ve tarih gösterilir)", auto_logic: "Cevabı açınca mantığını otomatik açıkla", auto_logic_h: "Pratikte açtığın her kart için adım adım \"Mantığıyla açıkla\" cevabı gelir (kart başına bir kez; kaydedilir ve tekrar kullanılır). Her yeni kartta API anahtarını kullanır.", len: "Varsayılan cevap uzunluğu", test: "Bağlantıyı test et", test_ok: "Bağlantı çalışıyor ✓", testing: "Test ediliyor…",
     },
   };
 
@@ -88,7 +89,7 @@
   const online = () => navigator.onLine !== false;
 
   // ---------- persistent state (DDStore "ai": settings + finished answers; never the key) ----------
-  const DEF_CFG = { model: MODELS[0][0], web: false, len: "medium", open: false, models: null };
+  const DEF_CFG = { model: MODELS[0][0], web: false, len: "medium", open: false, models: null, autoLogic: false };
   let ST = { cfg: Object.assign({}, DEF_CFG), threads: {} };
   function loadState() {
     const s = (H.storeGet && H.storeGet(STORE)) || {};
@@ -130,10 +131,42 @@
       .replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").replace(/[ \t]+\n/g, "\n").replace(/\n{3,}/g, "\n\n").trim();
   }
   // Minimal Markdown → HTML that leaves LaTeX untouched for KaTeX.
+  // 1.7.0: math in AI answers always typeset properly — linear fractions become stacked \frac, bare
+  // environments are displayed, align/equation are mapped to what KaTeX renders inline in a page
+  const TOK = String.raw`(?:(?:\\(?:Delta|delta|partial|nabla)|d)\s*)?(?:\\[A-Za-z]+(?:\{[^{}]*\})*|[A-Za-z]{1,3}(?:\([^()]*\))?|\d+(?:\.\d+)?|\{[^{}]*\}|\([^()]*\))(?:[_^](?:\{[^{}]*\}|[A-Za-z0-9]))*`;
+  const FRAC = new RegExp(String.raw`(?<![A-Za-z0-9\\}_^])(${TOK})\s*/\s*(${TOK})(?![A-Za-z0-9{(])`);
+  function stack(tex) {
+    // leave \text{...} alone
+    const texts = []; let t = tex.replace(/\\(?:text|mathrm|operatorname)\{[^{}]*\}/g, (m) => { texts.push(m); return "\u0001" + (texts.length - 1) + "\u0001"; });
+    for (let k = 0; k < 8; k++) {
+      const nx = t.replace(FRAC, (_, a, b) => { const un = (x) => (/^\{.*\}$/.test(x) || /^\(.*\)$/.test(x) && !/\\/.test(x.slice(1, -1)) ? x.slice(1, -1) : x); return `\\frac{${un(a)}}{${un(b)}}`; });
+      if (nx === t) break; t = nx;
+    }
+    return t.replace(/\u0001(\d+)\u0001/g, (_, i) => texts[+i]);
+  }
+  function fixTex(tex) {
+    return stack(tex)
+      .replace(/\\begin\{(equation\*?|gather\*?)\}([\s\S]*?)\\end\{\1\}/g, (_, e, b) => e.startsWith("gather") ? `\\begin{gathered}${b}\\end{gathered}` : b)
+      .replace(/\\begin\{align\*?\}([\s\S]*?)\\end\{align\*?\}/g, (_, b) => `\\begin{aligned}${b}\\end{aligned}`)
+      .replace(/\\label\{[^}]*\}|\\nonumber|\\notag/g, "");
+  }
   function md2html(src) {
     const maths = [];
-    const keep = (m) => { maths.push(m); return "\u0000" + (maths.length - 1) + "\u0000"; };
+    const keep = (m) => {
+      const disp = m.startsWith("\\[");
+      maths.push((disp ? "\\[" : "\\(") + fixTex(m.slice(2, -2)) + (disp ? "\\]" : "\\)"));
+      return "\u0000" + (maths.length - 1) + "\u0000";
+    };
     let s = String(src || "");
+    // over-escaped delimiters (\\( … \\)) from some outputs
+    s = s.replace(/\\\\\(([\s\S]+?)\\\\\)/g, "\\($1\\)");
+    if (!/(^|[^\\])\\\[/.test(s)) s = s.replace(/\\\\\[([\s\S]+?)\\\\\]/g, "\\[$1\\]");
+    // environments written without any delimiter: show them as display math
+    s = s.replace(/\\begin\{(aligned|align\*?|equation\*?|gather\*?|gathered|cases|pmatrix|bmatrix|vmatrix|matrix|array)\}[\s\S]*?\\end\{\1\}/g, (m, _e, off, all) => {
+      const before = all.slice(0, off); const open = (before.match(/\\\[/g) || []).length - (before.match(/\\\]/g) || []).length + (before.match(/\$\$/g) || []).length % 2;
+      const openI = (before.match(/\\\(/g) || []).length - (before.match(/\\\)/g) || []).length;
+      return open > 0 || openI > 0 ? m : "\\[" + m + "\\]";
+    });
     s = s.replace(/\$\$([\s\S]+?)\$\$/g, (_, m) => keep("\\[" + m + "\\]"))
       .replace(/\\\[([\s\S]+?)\\\]/g, (m) => keep(m))
       .replace(/\\\(([\s\S]+?)\\\)/g, (m) => keep(m))
@@ -203,12 +236,14 @@
       DIRECT,
       "Write every formula and symbol in LaTeX using \\( … \\) inline and \\[ … \\] for display, with \\frac for fractions. Never use $ as a math delimiter.",
       "Use Markdown: short paragraphs, bullet or numbered lists, **bold** for key ideas, ### headings only when the answer has several parts, tables when comparing.",
+      "When <other_books> is in the context and one of those books really treats the same idea, mention it where it helps understanding (name the book, say in a sentence what it adds or does differently: another angle, notation, a practical caveat). Do not force it when it is not relevant.",
       "Stay grounded in the card and the book; say explicitly when you go beyond the book. Market facts in the book date from around " + (B.year || 2008) + ": label them as book-era. Keep signs, currencies, compounding, day count, maturity, exercise style and measure/numeraire explicit where they matter; keep model conditions separate from intuition.",
       "For any current-world fact (rates, rules, contract specs, settlement cycles, dates, institutions, prices) use web search when it is available and cite the source with its date. If you cannot verify a fact, say " + (tr ? "\"bilmiyorum, kontrol etmek gerekiyor\"" : "\"I don't know — this needs checking\"") + " instead of guessing.",
       "When you invent numbers for an example, state the inputs first, say they are illustrative and check the arithmetic. " + (fx ? "When you refer to another formula in a group listing, cite it as [formula N]." : "When you refer to a card in a chapter listing, cite it as [card N].") + " Do not start with filler like 'Great question'.",
     ].join("\n");
   }
   const MAX_CTX = 120000;
+  const clip = (x, n) => (x.length > n ? x.slice(0, n).replace(/\s+\S*$/, "") + " …" : x);
   function cardContext(c, scope, sel) {
     if (c && c.chat) { let text = `<app>Delta Deck · books: ${H.booksList()}. The learner currently has "${H.BOOK.meta.title}" open.</app>`; if (sel) text += `\n<selection>\n${sel}\n</selection>\nThe learner is asking about this passage.`; return { text, truncated: false, nCh: 0, total: 0 }; }
     if (c && c.fx && FXM()) { const r = FXM().aiContext(c, scope); if (scope === "sel" && sel) r.text += `\n<selection>\n${sel}\n</selection>\nFocus on the selected passage.`; return r; }
@@ -239,6 +274,12 @@
       lines.push("Deep dive: " + parts.join("\n"));
     }
     lines.push("</card>");
+    const xs = H.xrefs ? H.xrefs(c) : [];
+    if (xs.length) {
+      lines.push("<other_books note=\"cards in the learner's other books on the same topic\">");
+      xs.forEach((x) => lines.push(`<book title="${x.book}" where="${plain(x.where)}" shared="${x.shared}">\nQ: ${plain(x.q)}\nA: ${clip(plain(x.a), 700)}\n</book>`));
+      lines.push("</other_books>");
+    }
     if (scope === "sel" && sel) lines.push(`<selection>\n${sel}\n</selection>\nFocus on the selected passage.`);
     return { text: lines.join("\n"), truncated, nCh, total: ch ? ch.cards.length : 0 };
   }
@@ -270,7 +311,7 @@
       const instr = spec.k === "combo" ? "Answer in ONE response with a ### section for each of these, in this order:\n" + spec.acts.map((a) => `- ${lab(ACT[a][1])}: ${ACT[a][2]}`).join("\n") : ACT[spec.act][2];
       messages = [{ role: "user", content: ctx + "\n\nTask: " + instr + lenRule(spec.len, spec.prev) }];
     }
-    const body = { model: ST.cfg.model, max_tokens: spec.len ? LEN[spec.len].tok + (spec.k === "combo" ? 3000 : 0) : 1500, system: systemPrompt(c), messages };
+    const body = { model: ST.cfg.model, max_tokens: spec.len ? Math.max(LEN[spec.len].tok, spec.act === "logic" ? 5000 : 0) + (spec.k === "combo" ? 3000 : 0) : spec.act === "logic" ? 6000 : 2500, system: systemPrompt(c), messages };
     if (ST.cfg.web) body.tools = [{ type: "web_search_20250305", name: "web_search", max_uses: 3 }];
     return body;
   }
@@ -369,7 +410,7 @@
   // ---------- rendering ----------
   function topActions(c) {
     if (c.fx) return c.fx.k === "dirty" ? ["accuracy", "intuition", "example", "real"] : ["formula", "intuition", "example", "real"];
-    const top = (H.META.aiTop && H.META.aiTop[c.t]) || ["explain", "intuition", "formula", "example"];
+    const top = ["logic"].concat(((H.META.aiTop && H.META.aiTop[c.t]) || ["explain", "intuition", "formula", "example"]).filter((a) => a !== "logic")).slice(0, 4);
     return top.filter((a) => ACT[a]);
   }
   function block(c) {
@@ -861,7 +902,9 @@
       <div class="row"><button class="btn" id="aiLoad">${esc(tx("model_load"))}</button><button class="btn" id="aiTest">${esc(tx("test"))}</button></div>
       <div id="aiTestOut" class="muted small" aria-live="polite" style="margin-top:8px"></div>
       <div class="field"><label for="aiLen">${esc(tx("len"))}</label><select id="aiLen">${lens}</select></div>
-      <label class="check"><input id="aiWeb" type="checkbox" ${ST.cfg.web ? "checked" : ""}><span>${esc(tx("web"))}</span></label>`;
+      <label class="check"><input id="aiWeb" type="checkbox" ${ST.cfg.web ? "checked" : ""}><span>${esc(tx("web"))}</span></label>
+      <label class="check"><input id="aiAutoLogic" type="checkbox" ${ST.cfg.autoLogic ? "checked" : ""}><span>${esc(tx("auto_logic"))}</span></label>
+      <p class="hint small">${esc(tx("auto_logic_h"))}</p>`;
   }
   function bindSettings(root) {
     const $ = (s) => root.querySelector(s);
@@ -884,6 +927,7 @@
     $("#aiModelCustom").onchange = (e) => { const v = e.target.value.trim(); if (!v) return; ST.cfg.model = v; saveState(); $("#aiModel").innerHTML = modelOptions(); H.toast(H.t("saved")); };
     $("#aiLen").onchange = (e) => { ST.cfg.len = e.target.value; saveState(); H.toast(H.t("saved")); };
     $("#aiWeb").onchange = (e) => { ST.cfg.web = e.target.checked; saveState(); H.toast(H.t("saved")); };
+    $("#aiAutoLogic").onchange = (e) => { ST.cfg.autoLogic = e.target.checked; saveState(); H.toast(H.t("saved")); };
     $("#aiLoad").onclick = () => {
       if (!api() || !api().models) { out.textContent = tx("unavailable"); return; }
       out.textContent = tx("testing");
@@ -906,9 +950,17 @@
     };
   }
 
+  // 1.7.0: optional automatic "Explain the Logic" when a card's answer is revealed (once per card, then reused)
+  function onReveal(c) {
+    if (!c || c.fx || !ST.cfg.autoLogic || !api() || !online() || !keyState.has) return;
+    const th = ST.threads[tkey(c.id)];
+    if (th && th.items.some((x) => x.k === "act" && x.act === "logic" && x.status !== "error")) return;
+    boxes(c.id).forEach((b) => { const d = b.closest("details.ai"); if (d) d.open = true; });
+    run(c.id, { k: "act", act: "logic", len: null, scope: "card", sel: "" });
+  }
   window.NeftciAI = {
     init(helpers) { H = helpers; H.openCard = H.openCard || null; loadState(); return refreshKey(); },
-    block, mount, settingsHTML, bindSettings, md2html, openPanel, closePanel, togglePanel, syncPanel, chatPage, hideToolbar: () => hideTb(), panelOpen: () => !!panelCid, cardContext: (c, s, sel) => cardContext(c, s, sel), buildBody,
+    block, mount, onReveal, settingsHTML, bindSettings, md2html, openPanel, closePanel, togglePanel, syncPanel, chatPage, hideToolbar: () => hideTb(), panelOpen: () => !!panelCid, cardContext: (c, s, sel) => cardContext(c, s, sel), buildBody,
     exportState: () => snapshot(),
     importState: (s) => { const cur = snapshot(); const merged = { cfg: cur.cfg, threads: Object.assign({}, (s && s.threads) || {}, cur.threads) }; ST.threads = merged.threads; restoreItems(); return merged; },
     setOpenCard(fn) { H.openCard = fn; },

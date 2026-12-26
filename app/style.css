@@ -839,3 +839,22 @@ body.aic-open .ai:not(.ai-chat) { display: none; }
 }
 [data-theme="tradermath"] .ai-chat .ai-md { box-shadow: 0 1px 2px rgba(70,45,35,.05); }
 [data-theme="tradermath"] .aic-subj b, [data-theme="tradermath"] .aic-empty b { font-family: var(--tm-serif); font-weight: 500; font-size: 16px; }
+
+/* ---------- 1.7.0: the same topic in other books ---------- */
+.xref { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--card, var(--bg2)); }
+.xref-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }
+.xref-head h3 { margin: 0; font-size: 1rem; }
+.xref-it { border-top: 1px solid var(--line); padding: 6px 0; }
+.xref-it:first-of-type { border-top: 0; }
+.xref-it > summary { cursor: pointer; list-style: none; display: grid; gap: 3px; padding: 4px 0 4px 18px; position: relative; }
+.xref-it > summary::-webkit-details-marker { display: none; }
+.xref-it > summary::before { content: "▸"; position: absolute; left: 2px; top: 4px; color: var(--muted); transition: transform .15s; }
+.xref-it[open] > summary::before { transform: rotate(90deg); }
+.xref-where { font-size: .78rem; color: var(--accent); font-weight: 600; letter-spacing: .01em; }
+.xref-q { font-size: .93rem; line-height: 1.4; }
+.xref-tags { display: flex; flex-wrap: wrap; gap: 4px; }
+.xref-chip { font-size: .72rem; padding: 1px 7px; }
+.xref-body { padding: 6px 0 4px 18px; }
+.xref-body .answer { font-size: .93rem; }
+.xref-body .src { margin-top: 6px; }
+.xref-body .row { margin-top: 8px; }

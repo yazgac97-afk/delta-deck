@@ -546,6 +546,52 @@ async def main():
         check("phone: book title not cut off", clip)
         await ctx.close()
 
+        # 15. 1.7.0: same topic in other books, Explain the Logic, auto-explain on reveal, AI math rendering
+        ctx, pg = await fresh(browser, lang="tr", init=stub_chat)
+        await pg.evaluate("async()=>{const a=DDStore.get('ai')||{cfg:{}}; a.cfg=Object.assign(a.cfg||{},{consent:1}); await DDStore.put('ai',a);}"); await pg.reload(); await pg.wait_for_function("window.__dd !== undefined")
+        await pg.evaluate("__dd.openCard('ben','ben-02-006')"); await pg.wait_for_timeout(500)
+        xs = await pg.evaluate("[...document.querySelectorAll('.xref-it')].map(d=>d.dataset.xb)")
+        check("card shows the same topic in other books (Diğer kitaplarda)", len(xs) >= 2 and "ben" not in xs, str(xs))
+        await pg.evaluate("document.querySelector('.xref-it').open=true"); await pg.wait_for_timeout(200)
+        check("other-book card opens inline with rendered math", await pg.evaluate("document.querySelectorAll('.xref-it[open] .xref-body .katex').length") > 0 and await pg.evaluate("document.querySelectorAll('.xref .katex-error').length") == 0)
+        await pg.click("[data-xopen] >> nth=0"); await pg.wait_for_timeout(500)
+        jumped = await pg.evaluate("__dd.book()")
+        await pg.click(".xref-back"); await pg.wait_for_timeout(500)
+        check("jump to the other book and back to the same card", jumped == xs[0] and await pg.evaluate("__dd.book()") == "ben" and await pg.evaluate("!!document.querySelector('.xref-it')"))
+        first = await pg.evaluate("document.querySelector('.ai .ai-tools .ai-tool').dataset.v")
+        check("'Mantığıyla açıkla' is the first AI action on a card", first == "logic", first)
+        await pg.evaluate("document.querySelector('details.ai').open=true"); await pg.click(".ai .ai-tool[data-v='logic']"); await pg.wait_for_timeout(400)
+        b = await pg.evaluate("window.__bodies[window.__bodies.length-1]")
+        c0 = b["messages"][0]["content"]
+        check("Explain the Logic asks for a step-by-step reasoned answer with room to be thorough", "Step-by-step reasoning" in c0 and "Common mistakes" in c0 and b["max_tokens"] >= 5000)
+        check("AI context carries the other books' cards on the same topic", "<other_books" in c0 and "Bouzoubaa" in c0 and "other_books" in b["system"])
+        n0 = await pg.evaluate("window.__bodies.length")
+        await pg.click(".ai .ai-tool[data-v='logic']"); await pg.wait_for_timeout(300)
+        check("a card's logic explanation is reused, not requested again", await pg.evaluate("window.__bodies.length") == n0)
+        # auto-explain on reveal
+        await pg.evaluate("async()=>{const a=DDStore.get('ai'); a.cfg.autoLogic=true; await DDStore.put('ai',a);}"); await pg.reload(); await pg.wait_for_function("window.__dd !== undefined")
+        await pg.evaluate("__dd.switchBook('sot')"); await pg.wait_for_timeout(200); await pg.evaluate("__dd.go('today')"); await pg.wait_for_timeout(200)
+        n1 = await pg.evaluate("window.__bodies.length")
+        await pg.click("#startBtn"); await pg.wait_for_timeout(200); await pg.keyboard.press("Space"); await pg.wait_for_timeout(500)
+        nb = await pg.evaluate("window.__bodies.length"); last = await pg.evaluate("String(window.__bodies[window.__bodies.length-1].messages[0].content)")
+        check("auto-explain: revealing an answer requests its logic explanation once", nb == n1 + 1 and "Step-by-step reasoning" in last, f"{n1}->{nb}")
+        await pg.evaluate("__dd.go('read')"); await pg.wait_for_timeout(200)
+        check("auto-explain does not run outside Practice", await pg.evaluate("window.__bodies.length") == nb)
+        # AI math: common LLM habits (linear fractions, bare environments, $…$, over-escaped delimiters) render as real math
+        import json as _json
+        corpus = _json.load(open(Path(__file__).parent / "math_corpus.json"))
+        res = await pg.evaluate(r"""(corpus)=>corpus.map((src)=>{ const d=document.createElement('div'); d.className='ai-md'; d.innerHTML=NeftciAI.md2html(src); document.body.appendChild(d); window.__ddMath(d);
+            const cl=d.cloneNode(true); cl.querySelectorAll('.katex').forEach(k=>k.remove());
+            const left=(cl.textContent.match(/\\\(|\\\[|\\begin|\\frac|\\sigma/g)||[]).length;
+            const lin=[...d.querySelectorAll('.katex-mathml annotation')].map(a=>a.textContent).filter(t=>/[A-Za-z0-9}]\s*\/\s*[A-Za-z0-9\\{]/.test(t) && !/\\text\{[^}]*\/|\\mathrm\{[^}]*\//.test(t)).length;
+            const r={err:d.querySelectorAll('.katex-error').length, left, lin}; d.remove(); return r; })""", corpus)
+        bad = [i for i, r in enumerate(res) if r["err"] or r["left"] or r["lin"]]
+        check(f"AI answers always render as math ({len(corpus)} LLM-style samples, no raw LaTeX, no a/b fractions)", not bad, str([res[i] for i in bad][:3]))
+        fr = await pg.evaluate(r"""()=>{ const t=(x)=>{const d=document.createElement('div'); d.innerHTML=NeftciAI.md2html(x); const a=d.querySelector('script,annotation'); return d.innerHTML;}; return [t('\\(\\Delta S/S\\)'), t('\\(\\partial C/\\partial S\\)'), t('\\(\\ln(S/K)\\)'), t('\\(\\text{km/h}\\)')]; }""")
+        check("linear fractions become \\frac with the right numerator and denominator", "\\frac{\\Delta S}{S}" in fr[0] and "\\frac{\\partial C}{\\partial S}" in fr[1] and "\\frac{S}{K}" in fr[2] and "km/h" in fr[3], str(fr))
+        check("1.7.0 flows: no page errors", not pg.errs, "; ".join(pg.errs[:3]))
+        await ctx.close()
+
         # 9. Keyboard focus, no page errors at phone width
         ctx, pg = await fresh(browser, 390, 844)
         await pg.click("#startBtn"); await pg.keyboard.press("Space"); await pg.wait_for_timeout(200)

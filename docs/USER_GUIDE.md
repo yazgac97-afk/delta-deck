@@ -28,6 +28,10 @@ Butonların altındaki süreler, kaydedilecek aralıkların aynısıdır. Bir de
 
 **AI.** Kendi Claude API anahtarınla çalışır (Ayarlar → AI). İlk istekte neyin gönderileceği sorulur. Her cevapta hangi modelin ne zaman yazdığı görünür; cevaplar kitapla karşılaştırılmamıştır.
 
+**Diğer kitaplarda.** Cevabın altında, aynı konuyu işleyen diğer kitapların kartları listelenir; ortak konu çip olarak yazar. Birine dokununca cevabı orada açılır. Oku ekranında **O kitapta aç** ile o karta geçersin, **Geri dön** ile aynı karta dönersin.
+
+**Mantığıyla açıkla.** Kartlardaki ilk AI işlemi. Soruyu adım adım, her adımın nedeniyle açıklar: ne soruluyor, başlangıç noktası, akıl yürütme, kısa sayısal kontrol, sık yapılan hatalar, tek cümlelik özet. Diğer kitaplarda ilgili bir yaklaşım varsa onu da belirtir. Cevap kartla birlikte saklanır. İstersen Ayarlar → AI → **Cevabı açınca mantığını otomatik açıkla** ile Pratik'te açtığın her kart için kendiliğinden gelir.
+
 **Yedek.** Ayarlar → Veri → Dışa aktar. İçe aktarırken önce bir önizleme gösterilir. Son içe aktarma tek tuşla geri alınabilir.
 
 ## English
@@ -57,6 +61,10 @@ The times under the buttons are exactly what will be saved. **Ctrl + Z** undoes 
 **Formula page.** The calculator sits right under the formula. The bar above it jumps to the chart, variables, examples, source or AI. An invalid input is explained. Every chart has a **Data table**.
 
 **AI.** Runs with your own Claude API key (Settings → AI). The first request asks what will be sent. Every answer shows which model wrote it and when; answers are not checked against the book.
+
+**In other books.** Under the answer, cards from your other books on the same topic are listed, with the shared topic as a chip. Tap one to read its answer in place. In Read, **Open in that book** jumps to it and **Back to** returns to the same card.
+
+**Explain the Logic.** The first AI action on cards. It explains the question step by step with the reason for each step: what is asked, the starting point, the reasoning, a quick numerical check, common mistakes and a one-line take-away. It also says how another book approaches the idea when one does. The answer is saved with the card. Turn on Settings → AI → **Explain the logic automatically when I reveal an answer** to get it for every card you reveal in Practice.
 
 **Backup.** Settings → Data → Export. An import shows a preview first, and the last import can be undone with one button.
 

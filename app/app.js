@@ -45,7 +45,7 @@
   // ---------- i18n ----------
   const T = {
     en: {
-      today: "Dashboard", study: "Practice", read: "Read", search: "Search", formulas: "Dirty Formulas", back_formulas: "Back to the formula", stats: "Progress", method: "Method", settings: "Settings", more: "More", library: "Library",
+      today: "Dashboard", study: "Practice", read: "Read", search: "Search", formulas: "Dirty Formulas", back_formulas: "Back to the formula", xref_h: "In other books", xref_sub: "The same idea, as other books on your shelf treat it", xref_open: "Open in that book", xref_back: "Back to", xref_shared: "Shared topic", xref_ai: "Compare with AI", stats: "Progress", method: "Method", settings: "Settings", more: "More", library: "Library",
       collapse: "Collapse sidebar", expand: "Expand sidebar", skip: "Skip to content", lang: "Language", theme: "Theme",
       th_tradermath: "TraderMath", th_system: "System", th_dark: "Dark", th_light: "Light", th_contrast: "High contrast",
       books_h: "Books", book_sets: "sets", due: "due", cards: "cards", switch_q: "Switch book?", switch_p: "Your place in this session ({b}) is saved. You can resume it when you come back.", switch_ok: "Switch", cancel: "Cancel", close: "Close",
@@ -93,7 +93,7 @@
       ai_open: "AI", offline: "Offline",
     },
     tr: {
-      today: "Panel", study: "Pratik", read: "Oku", search: "Ara", formulas: "Dirty Formulas", back_formulas: "Formüle dön", stats: "İlerleme", method: "Yöntem", settings: "Ayarlar", more: "Diğer", library: "Kütüphane",
+      today: "Panel", study: "Pratik", read: "Oku", search: "Ara", formulas: "Dirty Formulas", back_formulas: "Formüle dön", xref_h: "Diğer kitaplarda", xref_sub: "Aynı fikir, raftaki başka kitaplarda nasıl işleniyor", xref_open: "O kitapta aç", xref_back: "Geri dön:", xref_shared: "Ortak konu", xref_ai: "AI ile karşılaştır", stats: "İlerleme", method: "Yöntem", settings: "Ayarlar", more: "Diğer", library: "Kütüphane",
       collapse: "Kenar çubuğunu daralt", expand: "Kenar çubuğunu genişlet", skip: "İçeriğe geç", lang: "Dil", theme: "Tema",
       th_tradermath: "TraderMath", th_system: "Sistem", th_dark: "Koyu", th_light: "Açık", th_contrast: "Yüksek kontrast",
       books_h: "Kitaplar", book_sets: "set", due: "zamanı gelen", cards: "kart", switch_q: "Kitap değiştirilsin mi?", switch_p: "Bu oturumdaki yerin ({b}) kaydedildi. Geri dönünce kaldığın yerden devam edebilirsin.", switch_ok: "Değiştir", cancel: "Vazgeç", close: "Kapat",
@@ -185,6 +185,7 @@
   }
 
   // ---------- math ----------
+  window.__ddMath = (n) => math(n); // test hook
   function math(node) {
     if (!node || !window.renderMathInElement) return;
     window.renderMathInElement(node, {
@@ -253,14 +254,14 @@
   // ---------- navigation ----------
   let route = ROUTES.includes(UI.route) ? UI.route : "today";
   if (route === "study") route = "today"; // a reopened app lands on Today; "Resume Study" continues the saved card
-  let fromSearch = false; let fromFormulas = false;
+  let fromSearch = false; let fromFormulas = false; let fromXref = null;
   const history = [];
   function go(r, opts) {
     if (!ROUTES.includes(r)) r = "today";
     if (r !== route) history.push(route);
     if (history.length > 30) history.shift();
     route = r; UI.route = r; saveUI();
-    fromSearch = !!(opts && opts.fromSearch); fromFormulas = !!(opts && opts.fromFormulas);
+    fromSearch = !!(opts && opts.fromSearch); fromFormulas = !!(opts && opts.fromFormulas); fromXref = (opts && opts.fromXref) || null;
     render({ focusMain: !(opts && opts.keepFocus) });
   }
 
@@ -711,11 +712,11 @@
     const art = document.createElement("article"); art.className = "card"; art.setAttribute("aria-label", typeLabel(card.t));
     art.innerHTML = cardHead(card) + `<div class="question" id="qText">${loc(card.q)}</div>`;
     if (!ss.shown && card.t === "diyagram") art.appendChild(sketchBlock());
-    if (ss.shown) art.appendChild(answerBlock(card, { ai: true }));
+    if (ss.shown) art.appendChild(answerBlock(card, { ai: true, session: true }));
     col.appendChild(art);
     col.appendChild(studyDock(card, ss.shown));
     math(art);
-    if (AI && ss.shown) AI.mount(art);
+    if (AI && ss.shown) { AI.mount(art); if (AI.onReveal) AI.onReveal(card); }
   }
   function cardHead(c) {
     return `<div class="card-head">${typeTag(c.t)}${c.cloze ? `<span class="tag st-note" title="${esc(t("cloze_tip"))}">${esc(t("cloze_tag", { k: c.cloze.k, n: c.cloze.n }))}</span>` : ""}<span>${esc(chLabel(c.ch))} · ${esc(chTitle(c.ch))}</span><span aria-hidden="true">·</span><span>${esc(loc(c.src))}</span></div>`;
@@ -742,6 +743,36 @@
     };
     return w;
   }
+  // ---------- 1.7.0: the same topic in other books (tools/build_xref.js) ----------
+  const XREF = window.DD_XREF || {}; const CONC = window.DD_CONCEPTS || {};
+  let XCARD = null;
+  function xcard(code, id) {
+    if (!XCARD) { XCARD = {}; BOOKS.forEach((b) => { const m = {}; b.data.chapters.forEach((ch) => ch.cards.forEach((c) => (m[c.id] = { c, ch }))); XCARD[b.code] = m; }); }
+    return XCARD[code] && XCARD[code][id];
+  }
+  const baseId = (id) => String(id).split("~")[0];
+  function xrefs(c, code) { return (XREF[(code || BOOK.code) + ":" + baseId(c.id)] || []).filter(([bk, id]) => xcard(bk, id)); }
+  const conceptName = (k) => (CONC[k] ? (L() === "tr" ? CONC[k][1] : CONC[k][0]) : k);
+  function xrefHTML(c, canOpen) {
+    const xs = xrefs(c); if (!xs.length) return "";
+    const items = xs.map(([bk, id, , ks]) => {
+      const { c: o, ch } = xcard(bk, id); const b = BOOKS.find((x) => x.code === bk);
+      const where = `${esc(b.short)} · ${esc(chLabel(ch.no, b.data))}${ch.title ? " · " + esc(loc(ch.title)) : ""}`;
+      const tags = ks.map((k) => `<span class="chip xref-chip">${esc(conceptName(k))}</span>`).join("");
+      return `<details class="xref-it" data-xb="${esc(bk)}" data-xi="${esc(id)}"><summary><span class="xref-where">${where}</span><span class="xref-q">${loc(o.q)}</span><span class="xref-tags" title="${esc(t("xref_shared"))}">${tags}</span></summary>
+        <div class="xref-body"><div class="answer">${loc(o.a)}</div><div class="src">${esc(t("source"))}: ${esc(b.cite || b.short)}, ${esc(loc(o.src))}</div>
+        ${canOpen ? `<div class="row"><button class="btn small" data-xopen="${esc(bk)}|${esc(id)}">${esc(t("xref_open"))} →</button></div>` : ""}</div></details>`;
+    }).join("");
+    return `<section class="xref" aria-label="${esc(t("xref_h"))}"><div class="xref-head"><h3>${esc(t("xref_h"))}</h3><span class="hint small">${esc(t("xref_sub"))}</span></div>${items}</section>`;
+  }
+  async function openXref(code, id, from) {
+    if (code !== BOOK.code) await switchBook(code);
+    if (BOOK.code !== code) return;
+    const c = DECK.byId[id]; if (!c) return;
+    const ch = chOf(DECK, c.ch);
+    S.learnPos.test = false; setReadPos(ch, c.idx);
+    go("read", from ? { fromXref: from } : {});
+  }
   const DEEP_KEYS = ["intu", "simple", "sym", "steps", "real", "use", "hook"];
   function answerBlock(c, o) {
     const wrap = document.createElement("div"); wrap.className = "answer-wrap";
@@ -763,8 +794,11 @@
     if (ex) html += `<details class="note-panel" style="--c:var(--note)" open><summary><span class="tag st-note">${esc(t("note_h"))}</span></summary><div class="nb">${ex}</div></details>`;
     const ch = chOf(DECK, c.ch);
     html += `<div class="src">${esc(t("source"))}: ${esc(BOOK.meta.author)}, <i>${esc(BOOK.meta.title)}</i>, ${esc(loc(BOOK.meta.edition))} — ${esc(chLabel(c.ch))}${ch && ch.title ? " (" + esc(loc(ch.title)) + ")" : ""}, ${esc(loc(c.src))}</div>`;
+    html += xrefHTML(c, !(o && o.session));
     if (o && o.ai && AI) html += AI.block(c);
     wrap.innerHTML = html;
+    $$(".xref-it", wrap).forEach((d) => d.addEventListener("toggle", () => { if (d.open && !d.dataset.m) { d.dataset.m = "1"; math(d.querySelector(".xref-body")); } }));
+    $$("[data-xopen]", wrap).forEach((b) => (b.onclick = () => { const [bk, id] = b.dataset.xopen.split("|"); openXref(bk, id, { code: BOOK.code, id: baseId(c.id) }); }));
     $$("[data-deep]", wrap).forEach((b) => (b.onclick = () => { const open = b.dataset.deep === "open"; $$(".deep-sec", wrap).forEach((x) => (x.open = open)); S.settings.deepOpen = open; saveSoon(); }));
     $$(".fig-expand", wrap).forEach((b) => (b.onclick = () => expandFigure(c, b)));
     $$(".fig-table", wrap).forEach((b) => (b.onclick = () => { const tb = b.closest("figure").querySelector(".fig-vals"); tb.hidden = !tb.hidden; b.textContent = tb.hidden ? t("show_table") : t("hide_table"); b.setAttribute("aria-expanded", String(!tb.hidden)); }));
@@ -871,6 +905,7 @@
     col.appendChild(bar);
     if (fromSearch) { const b = document.createElement("button"); b.className = "btn small"; b.style.marginBottom = "8px"; b.textContent = "← " + t("back_search"); b.onclick = () => go("search", { keepFocus: true }); col.appendChild(b); }
     if (fromFormulas) { const b = document.createElement("button"); b.className = "btn small"; b.style.marginBottom = "8px"; b.textContent = "← " + t("back_formulas"); b.onclick = () => go("formulas"); col.appendChild(b); }
+    if (fromXref) { const bk = BOOKS.find((x) => x.code === fromXref.code); const back = fromXref; const b = document.createElement("button"); b.className = "btn small xref-back"; b.style.marginBottom = "8px"; b.textContent = "← " + t("xref_back") + " " + (bk ? bk.short : back.code); b.onclick = () => openXref(back.code, back.id, null); col.appendChild(b); }
     const hidden = S.learnPos.test && !S.learnPos.revealed;
     if (S.learnPos.test) { const bn = document.createElement("div"); bn.className = "banner"; bn.style.setProperty("--c", "var(--note)"); bn.textContent = t("selftest_on"); col.appendChild(bn); }
     const art = document.createElement("article"); art.className = "card" + (S.learnPos.test ? " selftest" : "");
@@ -1331,10 +1366,10 @@
   window.addEventListener("pagehide", flush);
 
   // test hooks (no effect in normal use)
-  window.__dd = { state: () => S, deck: () => DECK, book: () => BOOK.code, route: () => route, go, switchBook, undoDepth: () => undoStack.length, persist: () => persist(BOOK.code) };
+  window.__dd = { state: () => S, deck: () => DECK, book: () => BOOK.code, route: () => route, go, switchBook, undoDepth: () => undoStack.length, persist: () => persist(BOOK.code), openCard: (code, id) => openXref(code, id, null), xrefs: (id) => xrefs({ id }) };
 
   if (FXM) FXM.init({ L, UI: () => UI, saveUI, route: () => route, go, rerender: (o) => render(Object.assign({ keepScroll: true, keepFocus: true, noScroll: true }, o || {})), math, toast, BOOKS: () => BOOKS, BOOK: () => BOOK, AI: () => AI, openCard: openCardFromFormula, storeGet: Store.get, storePut: Store.put, platform: P.kind, saveFile: P.saveFile, esc });
-  const aiReady = AI ? AI.init({ L, t, loc, DATA: BOOK.data, bookByCode: (code) => BOOKS.find((b) => b.code === code), get BOOK() { return BOOK; }, get DECK() { return DECK; }, BY_ID: () => DECK.byId, chTitle, chLabel, math, toast, esc, confirmDialog, goSettings: () => { setTab = "ai"; go("settings"); }, goChat: () => go("chat"), rerender: () => render({ keepScroll: true }),
+  const aiReady = AI ? AI.init({ L, t, loc, DATA: BOOK.data, bookByCode: (code) => BOOKS.find((b) => b.code === code), xrefs: (c) => (c && !c.fx && !c.chat ? xrefs(c) : []).map(([bk, id, , ks]) => { const { c: o, ch } = xcard(bk, id); const b = BOOKS.find((x) => x.code === bk); return { book: b.short, where: chLabel(ch.no, b.data) + (ch.title ? " · " + loc(ch.title) : ""), shared: ks.map(conceptName).join(", "), q: loc(o.q), a: loc(o.a) }; }), get BOOK() { return BOOK; }, get DECK() { return DECK; }, BY_ID: () => DECK.byId, chTitle, chLabel, math, toast, esc, confirmDialog, goSettings: () => { setTab = "ai"; go("settings"); }, goChat: () => go("chat"), rerender: () => render({ keepScroll: true }),
     subject: () => (route === "formulas" && FXM && FXM.openId && FXM.openId() ? "fx:" + FXM.openId() : route === "study" && S.session && S.session.cur && curCard() ? S.session.cur : route === "read" ? readCard().id : null),
     booksList: () => BOOKS.map((b) => `${b.meta.author}, ${b.meta.title}`).join("; "), switchBook: (code) => switchBook(code), cardIn: (code, id) => (DECKS[code] ? DECKS[code].byId[id] : null), typeOf: (c) => c.t, storeGet: Store.get, storePut: Store.put, META, bookOf: (id) => { const b = BOOKS.find((x) => KNOWN[x.code].has(id)); return b ? b.code : null; } }) : null;
   if (AI && AI.setOpenCard) AI.setOpenCard((id) => openResult(BOOK.code, id));
