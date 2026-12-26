@@ -1,0 +1,7 @@
+clean install v1 (airplane mode on)
+tapped start study: Çalışmaya başla 20 kart
+tapped reveal: Cevabı göster Space
+tapped grade good: İyi — sonraki tekrar 10 dk (3)
+in-place upgrade to v2
+progress after upgrade: NOT FOUND
+installed versionCode 10800
