@@ -45,7 +45,7 @@
   // ---------- i18n ----------
   const T = {
     en: {
-      today: "Dashboard", study: "Practice", read: "Read", search: "Search", formulas: "Dirty Formulas", back_formulas: "Back to the formula", xref_h: "In other books", xref_sub: "The same idea, as other books on your shelf treat it", xref_open: "Open in that book", xref_back: "Back to", xref_shared: "Shared topic", xref_ai: "Compare with AI", stats: "Progress", method: "Method", settings: "Settings", more: "More", library: "Library",
+      today: "Dashboard", study: "Practice", read: "Read", search: "Search", formulas: "Dirty Formulas", back_formulas: "Back to the formula", xref_h: "In other books", xref_sub: "The same idea, as other books on your shelf treat it", xref_open: "Open in that book", xref_back: "Back to", xref_shared: "Shared topic", xref_ai: "Compare with AI", logic_btn: "Explain the Logic", logic_show: "Show the logic explanation", logic_sub: "step by step, with the reason for each step", recall_ph: "Type your answer first (optional). Ctrl+Enter shows the answer.", recall_lbl: "Your answer", recall_cmp: "Compare with AI", lapse_note: "You missed this one last time. Start with the intuition and the simple version below.", fx_h: "Formula on this card", fx_hn: "Formulas on this card", fx_exact: "Exact form", fx_open: "Formula and calculator", fx_dirty: "≈ dirty approximation", fx_exactk: "= exact", bullets_lbl: "Show long answers as bullet points", recall_set: "Show a box to type my answer before revealing it", fxq_set: "Ask a formula question now and then in Practice (does not change card schedules)", concepts: "Concepts", concepts_sub: "{n} finance concepts, each with the cards that cover it in every book", c_cards: "{n} cards · {b} books", c_study: "Study these {n} cards", c_only: "Studying one concept only: {c}", c_clear: "Back to the normal queue", c_back: "All concepts", c_find: "Find a concept…", c_none: "No concept matches.", c_page: "Concept page", c_back_to: "Back to the concept", notebook: "Notebook", nb_save: "Save to notebook", nb_saved: "Saved to your notebook", nb_already: "Already in your notebook", nb_imp: "Important", nb_meth: "Method", nb_plain: "Note", nb_all: "All", nb_sub: "What you saved while studying: cards, AI explanations and formulas. Copy them to OneNote whenever you like.", nb_empty: "Nothing saved yet. Use \u201cSave to notebook\u201d under an answer, an AI explanation or a formula.", nb_find: "Search the notebook…", nb_on: "Copy for OneNote", nb_on_all: "Copy all shown for OneNote", nb_copied: "Copied. Paste it into OneNote (formulas come as LaTeX; in OneNote: Draw → Ink to Math, or Insert → Equation → LaTeX).", nb_md: "Download as Markdown", nb_del: "Remove", nb_del_q: "Remove this from your notebook?", nb_open: "Open the card", nb_tag: "Label", nb_kind_card: "Card", nb_kind_ai: "AI explanation", nb_kind_fx: "Formula", nb_pick: "Save as", nb_mynote: "Your note (optional)", stats: "Progress", method: "Method", settings: "Settings", more: "More", library: "Library",
       collapse: "Collapse sidebar", expand: "Expand sidebar", skip: "Skip to content", lang: "Language", theme: "Theme",
       th_tradermath: "TraderMath", th_system: "System", th_dark: "Dark", th_light: "Light", th_contrast: "High contrast",
       books_h: "Books", book_sets: "sets", due: "due", cards: "cards", switch_q: "Switch book?", switch_p: "Your place in this session ({b}) is saved. You can resume it when you come back.", switch_ok: "Switch", cancel: "Cancel", close: "Close",
@@ -93,7 +93,7 @@
       ai_open: "AI", offline: "Offline",
     },
     tr: {
-      today: "Panel", study: "Pratik", read: "Oku", search: "Ara", formulas: "Dirty Formulas", back_formulas: "Formüle dön", xref_h: "Diğer kitaplarda", xref_sub: "Aynı fikir, raftaki başka kitaplarda nasıl işleniyor", xref_open: "O kitapta aç", xref_back: "Geri dön:", xref_shared: "Ortak konu", xref_ai: "AI ile karşılaştır", stats: "İlerleme", method: "Yöntem", settings: "Ayarlar", more: "Diğer", library: "Kütüphane",
+      today: "Panel", study: "Pratik", read: "Oku", search: "Ara", formulas: "Dirty Formulas", back_formulas: "Formüle dön", xref_h: "Diğer kitaplarda", xref_sub: "Aynı fikir, raftaki başka kitaplarda nasıl işleniyor", xref_open: "O kitapta aç", xref_back: "Geri dön:", xref_shared: "Ortak konu", xref_ai: "AI ile karşılaştır", logic_btn: "Mantığıyla açıkla", logic_show: "Mantık açıklamasını göster", logic_sub: "adım adım, her adımın nedeniyle", recall_ph: "Önce kendi cevabını yaz (isteğe bağlı). Ctrl+Enter cevabı gösterir.", recall_lbl: "Senin cevabın", recall_cmp: "AI ile karşılaştır", lapse_note: "Bunu geçen sefer bilemedin. Aşağıdaki sezgi ve basit anlatımla başla.", fx_h: "Bu kartın formülü", fx_hn: "Bu kartın formülleri", fx_exact: "Tam hali", fx_open: "Formül ve hesaplayıcı", fx_dirty: "≈ kirli yaklaşım", fx_exactk: "= tam", bullets_lbl: "Uzun cevapları madde madde göster", recall_set: "Cevabı açmadan önce yazmam için kutu göster", fxq_set: "Pratik'te ara ara formül sorusu sor (kart takvimini değiştirmez)", concepts: "Kavramlar", concepts_sub: "{n} finans kavramı; her biri için onu işleyen kartlar, bütün kitaplarda", c_cards: "{n} kart · {b} kitap", c_study: "Bu {n} kartı çalış", c_only: "Sadece bir kavram çalışılıyor: {c}", c_clear: "Normal sıraya dön", c_back: "Tüm kavramlar", c_find: "Kavram ara…", c_none: "Eşleşen kavram yok.", c_page: "Kavram sayfası", c_back_to: "Kavrama dön", notebook: "Defter", nb_save: "Deftere kaydet", nb_saved: "Defterine kaydedildi", nb_already: "Zaten defterinde", nb_imp: "Önemli", nb_meth: "Yöntem", nb_plain: "Not", nb_all: "Tümü", nb_sub: "Çalışırken kaydettiklerin: kartlar, AI açıklamaları ve formüller. İstediğin zaman OneNote'a kopyalayabilirsin.", nb_empty: "Henüz kayıt yok. Bir cevabın, AI açıklamasının ya da formülün altındaki \u201cDeftere kaydet\u201d ile ekleyebilirsin.", nb_find: "Defterde ara…", nb_on: "OneNote için kopyala", nb_on_all: "Gösterilenlerin hepsini OneNote için kopyala", nb_copied: "Kopyalandı. OneNote'a yapıştır (formüller LaTeX olarak gelir; OneNote'ta Çiz → Mürekkepten Matematiğe ya da Ekle → Denklem → LaTeX).", nb_md: "Markdown olarak indir", nb_del: "Kaldır", nb_del_q: "Bu kayıt defterinden kaldırılsın mı?", nb_open: "Kartı aç", nb_tag: "Etiket", nb_kind_card: "Kart", nb_kind_ai: "AI açıklaması", nb_kind_fx: "Formül", nb_pick: "Şöyle kaydet", nb_mynote: "Kendi notun (isteğe bağlı)", stats: "İlerleme", method: "Yöntem", settings: "Ayarlar", more: "Diğer", library: "Kütüphane",
       collapse: "Kenar çubuğunu daralt", expand: "Kenar çubuğunu genişlet", skip: "İçeriğe geç", lang: "Dil", theme: "Tema",
       th_tradermath: "TraderMath", th_system: "Sistem", th_dark: "Koyu", th_light: "Açık", th_contrast: "Yüksek kontrast",
       books_h: "Kitaplar", book_sets: "set", due: "zamanı gelen", cards: "kart", switch_q: "Kitap değiştirilsin mi?", switch_p: "Bu oturumdaki yerin ({b}) kaydedildi. Geri dönünce kaldığın yerden devam edebilirsin.", switch_ok: "Değiştir", cancel: "Vazgeç", close: "Kapat",
@@ -168,6 +168,8 @@
     rail: '<svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></svg>',
     book: '<svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3z"/><path d="M5 17a3 3 0 0 1 3-3h11"/></svg>',
     library: '<svg viewBox="0 0 24 24"><path d="M4 4v15M8 4v15M12.5 5.2l4.3 14M3 20h18"/></svg>',
+    concepts: '<svg viewBox="0 0 24 24"><circle cx="6" cy="7" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="12" cy="17" r="2.5"/><path d="M8.3 8.2l2.6 6.6M15.8 7.6l-2.7 7.1M8.5 7l7-.8"/></svg>',
+    notebook: '<svg viewBox="0 0 24 24"><path d="M6 3h11a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6z"/><path d="M9 3v18M12 8h4M12 12h4"/></svg>',
     chat: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>',
     theme: '<svg viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 9 9 7 7 0 0 1-9-9z"/></svg>',
     ai: '<svg viewBox="0 0 24 24"><path d="M12 3l1.8 4.2L18 9l-4.2 1.8L12 15l-1.8-4.2L6 9l4.2-1.8zM18 15l.9 2.1L21 18l-2.1.9L18 21l-.9-2.1L15 18l2.1-.9z"/></svg>',
@@ -175,7 +177,7 @@
     expand: '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
   };
   const ico = (k) => `<span class="ico nav-ico" aria-hidden="true">${ICONS[k] || ""}</span>`;
-  const ROUTES = ["today", "study", "library", "read", "search", "formulas", "stats", "chat", "method", "settings"];
+  const ROUTES = ["today", "study", "library", "read", "search", "formulas", "concepts", "notebook", "stats", "chat", "method", "settings"];
 
   // ---------- toast ----------
   let toastTimer;
@@ -254,28 +256,28 @@
   // ---------- navigation ----------
   let route = ROUTES.includes(UI.route) ? UI.route : "today";
   if (route === "study") route = "today"; // a reopened app lands on Today; "Resume Study" continues the saved card
-  let fromSearch = false; let fromFormulas = false; let fromXref = null;
+  let fromSearch = false; let fromFormulas = false; let fromXref = null; let fromConcept = null;
   const history = [];
   function go(r, opts) {
     if (!ROUTES.includes(r)) r = "today";
     if (r !== route) history.push(route);
     if (history.length > 30) history.shift();
     route = r; UI.route = r; saveUI();
-    fromSearch = !!(opts && opts.fromSearch); fromFormulas = !!(opts && opts.fromFormulas); fromXref = (opts && opts.fromXref) || null;
+    fromSearch = !!(opts && opts.fromSearch); fromFormulas = !!(opts && opts.fromFormulas); fromXref = (opts && opts.fromXref) || null; fromConcept = (opts && opts.fromConcept) || null;
     render({ focusMain: !(opts && opts.keepFocus) });
   }
 
   // ---------- shell rendering ----------
   function renderShell() {
     // 1.5.0 TraderMath layout: Dashboard, Practice, Library (books, reading, formulas, search), Progress
-    const NAV = [["today"], ["study"], ["grp", "library"], ["library", "books_h"], ["read"]].concat(FXM ? [["formulas"]] : []).concat([["search"], ["grp", "nav_you"], ["stats"]]).concat(AI ? [["chat"]] : []).concat([["sep"], ["method"], ["settings"]]);
+    const NAV = [["today"], ["study"], ["grp", "library"], ["library", "books_h"], ["read"]].concat(FXM ? [["formulas"]] : []).concat(CONC_N ? [["concepts"]] : []).concat([["search"], ["grp", "nav_you"], ["stats"], ["notebook"]]).concat(AI ? [["chat"]] : []).concat([["sep"], ["method"], ["settings"]]);
     $("#nav").innerHTML = NAV.map(([r, lab]) => r === "sep" ? '<div class="nav-sep" role="separator"></div>' : r === "grp" ? `<div class="nav-group" role="presentation">${esc(t(lab))}</div>`
       : `<button class="nav-btn${lab ? " nav-sub" : ""}" data-go="${r}" ${route === r ? 'aria-current="page"' : ""} aria-label="${esc(t(lab || r))}" title="${esc(t(lab || r))}">${ico(r)}<span class="nav-l">${esc(t(lab || r))}</span></button>`).join("");
     const rb = $("#railBtn"); rb.innerHTML = `<span class="ico" aria-hidden="true">${ICONS.rail}</span>`; rb.setAttribute("aria-label", G.rail ? t("expand") : t("collapse")); rb.title = rb.getAttribute("aria-label"); rb.setAttribute("aria-pressed", G.rail ? "true" : "false");
     $("#skip").textContent = t("skip");
     $("#sideFoot").innerHTML = `<div class="muted small lbl" style="padding:0 8px">v${esc(P.appVersion())}${navigator.onLine === false ? " · " + esc(t("offline")) : ""}</div>`;
     const BN = ["today", "study", "library", "stats", "more"];
-    const moreActive = ["read", "search", "formulas", "chat", "method", "settings"].includes(route);
+    const moreActive = ["read", "search", "formulas", "concepts", "notebook", "chat", "method", "settings"].includes(route);
     $("#bottomnav").innerHTML = BN.map((r) => `<button data-go="${r}" ${route === r || (r === "more" && moreActive) ? 'aria-current="page"' : ""} aria-label="${esc(t(r))}">${ico(r)}<span>${esc(t(r))}</span></button>`).join("");
     const sum = C.summary(DECK, S, now());
     const crumbs = [`<b>${esc(t(route))}</b>`];
@@ -292,9 +294,7 @@
       ${route === "study" && curCard() ? `<button class="btn small session-exit" data-go="today" title="${esc(t("session_hint"))}">${esc(t("exit"))}</button>` : ""}
       <button class="icon-btn" id="palBtn" aria-label="${esc(t("pal_h"))} (Ctrl+K)" title="${esc(t("pal_h"))} (Ctrl+K)"><span class="ico">${ICONS.search}</span><span class="top-wide"><kbd>Ctrl K</kbd></span></button>
       ${AI ? `<button class="icon-btn" id="aiJump" aria-label="${esc(t("ai_panel"))} (Ctrl+J)" title="${esc(t("ai_panel"))} (Ctrl+J)" aria-pressed="${!!(AI.panelOpen && AI.panelOpen())}"><span class="ico">${ICONS.ai}</span><span class="top-wide">AI</span></button>` : ""}
-      <div class="seg" role="group" aria-label="${esc(t("lang"))}"><button data-lang="tr" aria-pressed="${L() === "tr"}">TR</button><button data-lang="en" aria-pressed="${L() === "en"}">EN</button></div>
-      <label class="sr-only" for="themeSel">${esc(t("theme"))}</label>
-      <select id="themeSel" class="top-wide" style="min-height:32px;font-size:13px" title="${esc(t("theme"))}">${["tradermath", "system", "dark", "light", "contrast"].map((k) => `<option value="${k}" ${G.theme === k ? "selected" : ""}>${esc(t("th_" + k))}</option>`).join("")}</select>`;
+      <div class="seg" role="group" aria-label="${esc(t("lang"))}"><button data-lang="tr" aria-pressed="${L() === "tr"}">TR</button><button data-lang="en" aria-pressed="${L() === "en"}">EN</button></div>`;
     document.body.classList.toggle("in-session", route === "study" && !!curCard());
   }
 
@@ -308,7 +308,7 @@
     renderShell();
     main.innerHTML = "";
     main.setAttribute("aria-label", t(route));
-    ({ today: viewToday, study: viewStudy, library: viewLibrary, chat: (m) => (AI ? AI.chatPage(m) : viewToday(m)), read: viewRead, search: viewSearch, formulas: viewFormulas, stats: viewStats, method: viewMethod, settings: viewSettings })[route](main);
+    ({ today: viewToday, study: viewStudy, library: viewLibrary, concepts: viewConcepts, notebook: viewNotebook, chat: (m) => (AI ? AI.chatPage(m) : viewToday(m)), read: viewRead, search: viewSearch, formulas: viewFormulas, stats: viewStats, method: viewMethod, settings: viewSettings })[route](main);
     if (route === "study") renderShell(); // the study view may have picked the card just now: top bar needs its Exit button
     if (AI && AI.syncPanel) AI.syncPanel();
     document.body.classList.toggle("in-session", route === "study" && !!curCard() && !document.getElementById("goalDone"));
@@ -325,7 +325,7 @@
   function paletteItems() {
     const items = [];
     const add = (group, label, run, kw) => items.push({ group, label, run, key: pfold(label + " " + (kw || "")) });
-    ["today", "study", "library", "read", "search", "formulas", "stats", "chat", "method", "settings"].filter((r) => (r !== "formulas" || FXM) && (r !== "chat" || AI)).forEach((r) => add(t("pal_go"), t(r), () => go(r), r));
+    ["today", "study", "library", "read", "search", "formulas", "concepts", "notebook", "stats", "chat", "method", "settings"].filter((r) => (r !== "formulas" || FXM) && (r !== "chat" || AI) && (r !== "concepts" || CONC_N)).forEach((r) => add(t("pal_go"), t(r), () => go(r), r));
     [5, 10, 15].forEach((m) => add(t("pal_act"), t("quick_h") + " · " + t("quick_n", { m }), () => { const sm = C.summary(DECK, effScopeState(), now()); const ss = ensureSession(); ss.goal = { n: quickCards(m, sm, paceOf(S)), done: 0, min: m }; saveSoon(); go("study"); }, "quick short session kısa oturum"));
     add(t("pal_go"), t("library") + " · " + t("books_h"), () => go("library"), "books kitaplar library kütüphane");
     add(t("pal_act"), t("books_switch"), openLibrary, "books kitaplar switch değiştir");
@@ -334,6 +334,7 @@
     [["tr", "Türkçe"], ["en", "English"]].forEach(([k, n]) => add(t("pal_set"), t("lang") + ": " + n, () => setLang(k), "language dil"));
     BOOKS.forEach((b) => add(t("pal_book"), b.meta.title, () => switchBook(b.code), b.meta.author + " " + b.code));
     if (FXM) (window.DD_FX.items || []).forEach((it) => add(t("formulas"), (it.n[L()] || it.n.en) + (it.k === "dirty" ? " ≈" : ""), () => FXM.open(it.id), (it.n.en || "") + " " + (it.n.tr || "") + " " + it.id + " " + it.f));
+    Object.keys(CONC_CARDS).forEach((k) => add(t("concepts"), conceptName(k), () => { UI.concept = k; saveUI(); go("concepts"); }, (CONC[k] || []).slice(0, 2).join(" ")));
     return items;
   }
   function openPalette() {
@@ -389,7 +390,8 @@
   }
 
   // ---------- TODAY ----------
-  const effScopeState = () => (S.session && S.session.scopeOverride ? Object.assign({}, S, { settings: Object.assign({}, S.settings, { scope: S.session.scopeOverride }) }) : S);
+  const effScopeState = () => (S.session && S.session.only ? Object.assign({}, S, { settings: Object.assign({}, S.settings, { only: S.session.only }) })
+    : S.session && S.session.scopeOverride ? Object.assign({}, S, { settings: Object.assign({}, S.settings, { scope: S.session.scopeOverride }) }) : S);
   function viewToday(main) {
     const col = document.createElement("div"); col.className = "col"; main.appendChild(col);
     const n = now(); const ES = effScopeState(); const sm = C.summary(DECK, ES, n);
@@ -414,7 +416,7 @@
         ${countBox("studied_today", sm.studiedToday, "", "")}
       </div>`;
     statP.insertAdjacentHTML("beforeend", countsHTML + bookProgressHTML(BOOK.code));
-    head.innerHTML = `<h2 class="panel-h">${esc(t("tm_how"))}</h2>`;
+    head.innerHTML = `<details class="tm-how-d"><summary><h2 class="panel-h">${esc(t("tm_how"))}</h2></summary></details>`;
     const startRow = document.createElement("div"); startRow.className = "row";
     if (queued > 0 || resumable) {
       const b = document.createElement("button"); b.className = "btn primary big"; b.id = "startBtn";
@@ -442,9 +444,10 @@
     if (sm.learnDue > sm.learnNow) lines.push(t("q_later", { n: nf(sm.learnDue - sm.learnNow) }));
     if (sm.nextDue) lines.push(t("q_next", { t: fmtTime(sm.nextDue) }));
     detail.innerHTML = lines.map((x) => `<li>${esc(x)}</li>`).join("");
-    head.appendChild(detail);
+    $("details", head).appendChild(detail);
     if (!queued && !resumable) setP.appendChild(emptyState(C.nextCard(DECK, ES, n, { seed: sessionSeed() })));
     if (S.session && S.session.scopeOverride) setP.appendChild(overrideBanner());
+    if (S.session && S.session.only) setP.appendChild(onlyBanner());
     const sc = scopeSummary(); sc.classList.add("tm-scope"); setP.appendChild(sc);
     grid.appendChild(setP); grid.appendChild(statP);
     col.appendChild(head);
@@ -598,6 +601,12 @@
     box.appendChild(row);
     return box;
   }
+  function onlyBanner() {
+    const b = document.createElement("div"); b.className = "banner only-banner"; b.style.setProperty("--c", "var(--primary)");
+    b.innerHTML = `<div class="row between"><span>${esc(t("c_only", { c: conceptName(S.session.onlyC || "") }))}</span><button class="btn small">${esc(t("c_clear"))}</button></div>`;
+    $("button", b).onclick = () => { S.session.only = null; S.session.onlyC = null; S.session.extraNew = false; S.session.cur = null; S.session.shown = false; saveSoon(); render({ keepScroll: true }); };
+    return b;
+  }
   function overrideBanner() {
     const b = document.createElement("div"); b.className = "banner"; b.style.setProperty("--c", "var(--note)");
     const chs = S.session.scopeOverride.map((no) => chLabel(no)).join(", ");
@@ -677,6 +686,13 @@
     const card = curCard();
     const col = document.createElement("div"); col.className = "col"; main.appendChild(col);
     if (ss.scopeOverride) col.appendChild(overrideBanner());
+    if (ss.only) col.appendChild(onlyBanner());
+    if (ss.fxq && FXM && window.DDFxQuiz && window.DDFxQuiz.mini) {
+      const box = document.createElement("section"); box.className = "panel fxq-panel"; box.id = "fxqPanel"; col.appendChild(box);
+      const ok = window.DDFxQuiz.mini(box, ss.fxq, FXM.api, () => { ss.fxq = null; saveSoon(); render({ focusMain: false }); const rb = $("#revealBtn"); if (rb) rb.focus({ preventScroll: true }); });
+      if (ok) { renderShell(); return; }
+      box.remove(); ss.fxq = null; saveSoon();
+    }
     if (ss.goal && ss.goal.done >= ss.goal.n && card && !ss.shown) {
       const p = document.createElement("section"); p.className = "panel goal-done tm-results"; p.id = "goalDone";
       p.innerHTML = `<h2>${esc(t("quick_done", { n: nf(ss.goal.done) }))}</h2>${resultsHTML(ss.goal.from, ss.goal.t0)}<p class="muted">${esc(t("quick_done_p"))}</p><div class="row"><button class="btn primary" id="goalMore">${esc(t("quick_more"))}</button><button class="btn" data-go="today">${esc(t("today"))}</button></div>`;
@@ -712,6 +728,14 @@
     const art = document.createElement("article"); art.className = "card"; art.setAttribute("aria-label", typeLabel(card.t));
     art.innerHTML = cardHead(card) + `<div class="question" id="qText">${loc(card.q)}</div>`;
     if (!ss.shown && card.t === "diyagram") art.appendChild(sketchBlock());
+    if (!ss.shown && G.recall !== false) {
+      const rc = document.createElement("div"); rc.className = "recall";
+      rc.innerHTML = `<label class="sr-only" for="recallIn">${esc(t("recall_lbl"))}</label><textarea id="recallIn" rows="2" placeholder="${esc(t("recall_ph"))}">${esc(ss.recall && ss.recall.id === card.id ? ss.recall.text : "")}</textarea>`;
+      const ta = $("textarea", rc);
+      ta.oninput = () => { ss.recall = { id: card.id, text: ta.value }; saveSoon(); ta.style.height = "auto"; ta.style.height = Math.min(320, ta.scrollHeight + 2) + "px"; };
+      ta.onkeydown = (e) => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)) { e.preventDefault(); ss.recall = { id: card.id, text: ta.value }; reveal(); } };
+      art.appendChild(rc);
+    }
     if (ss.shown) art.appendChild(answerBlock(card, { ai: true, session: true }));
     col.appendChild(art);
     col.appendChild(studyDock(card, ss.shown));
@@ -745,6 +769,7 @@
   }
   // ---------- 1.7.0: the same topic in other books (tools/build_xref.js) ----------
   const XREF = window.DD_XREF || {}; const CONC = window.DD_CONCEPTS || {};
+  const CONC_CARDS = window.DD_CONCEPT_CARDS || {}; const CONC_N = Object.keys(CONC_CARDS).length;
   let XCARD = null;
   function xcard(code, id) {
     if (!XCARD) { XCARD = {}; BOOKS.forEach((b) => { const m = {}; b.data.chapters.forEach((ch) => ch.cards.forEach((c) => (m[c.id] = { c, ch }))); XCARD[b.code] = m; }); }
@@ -752,13 +777,13 @@
   }
   const baseId = (id) => String(id).split("~")[0];
   function xrefs(c, code) { return (XREF[(code || BOOK.code) + ":" + baseId(c.id)] || []).filter(([bk, id]) => xcard(bk, id)); }
-  const conceptName = (k) => (CONC[k] ? (L() === "tr" ? CONC[k][1] : CONC[k][0]) : k);
+  const conceptName = (k) => { const n = CONC[k] ? (L() === "tr" ? CONC[k][1] : CONC[k][0]) : k; return n.charAt(0).toLocaleUpperCase(L() === "tr" ? "tr" : "en") + n.slice(1); };
   function xrefHTML(c, canOpen) {
     const xs = xrefs(c); if (!xs.length) return "";
     const items = xs.map(([bk, id, , ks]) => {
       const { c: o, ch } = xcard(bk, id); const b = BOOKS.find((x) => x.code === bk);
       const where = `${esc(b.short)} · ${esc(chLabel(ch.no, b.data))}${ch.title ? " · " + esc(loc(ch.title)) : ""}`;
-      const tags = ks.map((k) => `<span class="chip xref-chip">${esc(conceptName(k))}</span>`).join("");
+      const tags = ks.map((k) => CONC_CARDS[k] ? `<button class="chip xref-chip" data-concept="${esc(k)}" title="${esc(t("c_page"))}">${esc(conceptName(k))}</button>` : `<span class="chip xref-chip">${esc(conceptName(k))}</span>`).join("");
       return `<details class="xref-it" data-xb="${esc(bk)}" data-xi="${esc(id)}"><summary><span class="xref-where">${where}</span><span class="xref-q">${loc(o.q)}</span><span class="xref-tags" title="${esc(t("xref_shared"))}">${tags}</span></summary>
         <div class="xref-body"><div class="answer">${loc(o.a)}</div><div class="src">${esc(t("source"))}: ${esc(b.cite || b.short)}, ${esc(loc(o.src))}</div>
         ${canOpen ? `<div class="row"><button class="btn small" data-xopen="${esc(bk)}|${esc(id)}">${esc(t("xref_open"))} →</button></div>` : ""}</div></details>`;
@@ -774,10 +799,166 @@
     go("read", from ? { fromXref: from } : {});
   }
   const DEEP_KEYS = ["intu", "simple", "sym", "steps", "real", "use", "hook"];
+  // ---------- 1.8.0: concept pages ----------
+  function conceptCards(k) { return (CONC_CARDS[k] || []).map((x) => { const i = x.indexOf(":"); return [x.slice(0, i), x.slice(i + 1)]; }).filter(([bk, id]) => xcard(bk, id)); }
+  function viewConcepts(main) {
+    const col = document.createElement("div"); col.className = "col wide concepts"; main.appendChild(col);
+    const k = UI.concept && CONC_CARDS[UI.concept] ? UI.concept : null;
+    if (!k) {
+      const q = (UI.cq || "").toLowerCase();
+      const groups = {}; Object.keys(CONC_CARDS).forEach((id) => { const c = CONC[id]; if (!c) return; if (q && !(c[0] + " " + c[1]).toLowerCase().includes(q)) return; const g = L() === "tr" ? c[3] || c[2] : c[2]; (groups[g] = groups[g] || []).push(id); });
+      const gs = Object.keys(groups);
+      col.innerHTML = `<header class="page-h"><h1>${esc(t("concepts"))}</h1><p class="muted">${esc(t("concepts_sub", { n: nf(CONC_N) }))}</p></header>
+        <input type="search" id="cFind" class="c-find" placeholder="${esc(t("c_find"))}" value="${esc(UI.cq || "")}" aria-label="${esc(t("c_find"))}">
+        ${gs.length ? gs.map((g) => `<section class="c-group"><h2 class="lbl">${esc(g)}</h2><div class="c-grid">${groups[g].sort((a, b) => conceptName(a).localeCompare(conceptName(b), L())).map((id) => { const cs = conceptCards(id); const nb = new Set(cs.map((x) => x[0])).size; return `<button class="c-item" data-c="${esc(id)}"><span class="c-name">${esc(conceptName(id))}</span><span class="c-meta">${esc(t("c_cards", { n: nf(cs.length), b: nf(nb) }))}</span></button>`; }).join("")}</div></section>`).join("") : `<p class="muted">${esc(t("c_none"))}</p>`}`;
+      const f = $("#cFind", col); let tm; f.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { UI.cq = f.value; saveUI(); const pos = f.selectionStart; render({ keepScroll: true }); const nf2 = $("#cFind"); if (nf2) { nf2.focus(); try { nf2.setSelectionRange(pos, pos); } catch (e) {} } }, 200); };
+      $$("[data-c]", col).forEach((b) => (b.onclick = () => { UI.concept = b.dataset.c; saveUI(); render(); }));
+      return;
+    }
+    const cs = conceptCards(k); const byBook = {}; cs.forEach(([bk, id]) => (byBook[bk] = byBook[bk] || []).push(id));
+    const books = BOOKS.filter((b) => byBook[b.code]);
+    col.innerHTML = `<button class="btn small" id="cBack">← ${esc(t("c_back"))}</button>
+      <header class="page-h"><h1>${esc(conceptName(k))}</h1><p class="muted">${esc(t("c_cards", { n: nf(cs.length), b: nf(books.length) }))}</p></header>
+      ${books.map((b) => `<section class="panel c-book"><div class="c-book-h"><div><h2>${esc(b.meta.title)}</h2><span class="muted small">${esc(b.meta.author)}</span></div><button class="btn primary small" data-cstudy="${esc(b.code)}">${esc(t("c_study", { n: nf(byBook[b.code].length) }))}</button></div>
+        ${byBook[b.code].map((id) => { const { c: o, ch } = xcard(b.code, id); return `<details class="xref-it c-card"><summary><span class="xref-where">${esc(chLabel(ch.no, b.data))}${ch.title ? " · " + esc(loc(ch.title)) : ""} · ${esc(loc(o.src))}</span><span class="xref-q">${loc(o.q)}</span></summary><div class="xref-body"><div class="answer">${bulletize(loc(o.a))}</div><div class="row"><button class="btn small" data-copen="${esc(b.code)}|${esc(id)}">${esc(t("xref_open"))} →</button></div></div></details>`; }).join("")}</section>`).join("")}`;
+    math(col);
+    $("#cBack", col).onclick = () => { UI.concept = null; saveUI(); render(); };
+    $$("[data-copen]", col).forEach((b) => (b.onclick = async () => { const [bk, id] = b.dataset.copen.split("|"); if (bk !== BOOK.code) await switchBook(bk); if (BOOK.code !== bk || !DECK.byId[id]) return; const c = DECK.byId[id]; S.learnPos.test = false; setReadPos(chOf(DECK, c.ch), c.idx); go("read", { fromConcept: k }); }));
+    $$("[data-cstudy]", col).forEach((b) => (b.onclick = async () => { const bk = b.dataset.cstudy; if (bk !== BOOK.code) await switchBook(bk); if (BOOK.code !== bk) return; const ss = ensureSession(); Object.assign(ss, { only: byBook[bk].slice(), onlyC: k, extraNew: true, scopeOverride: null, cur: null, shown: false }); saveSoon(); go("study"); }));
+  }
+  // ---------- 1.8.0: notebook ("Defter") and copy for OneNote ----------
+  const NB = () => { let x = Store.get("nb"); if (!x || !Array.isArray(x.items)) x = { items: [] }; return x; };
+  const saveNb = (x) => Store.put("nb", x).catch(() => toast(t("save_err"), true));
+  const nbKey = (kind, ref) => kind + ":" + (kind === "ai" ? ref : BOOK.code + ":" + baseId(ref));
+  function nbButtonsHTML(kind, ref) {
+    const has = NB().items.some((x) => x.key === nbKey(kind, ref));
+    return `<button class="btn small ghost nb-save" data-nb="${esc(kind)}|${esc(ref)}" aria-pressed="${has}">📓 ${esc(t(has ? "nb_already" : "nb_save"))}</button><button class="btn small ghost nb-on" data-on="${esc(kind)}|${esc(ref)}">⧉ ${esc(t("nb_on"))}</button>`;
+  }
+  // a snapshot of what is saved, so the notebook keeps it even if the AI thread is cleared later
+  function nbEntry(kind, ref, c) {
+    const base = { key: nbKey(kind, ref), kind, book: BOOK.code, at: Date.now() };
+    if (kind === "card") { const card = DECK.byId[ref] || c; if (!card) return null; const ch = chOf(DECK, card.ch); return Object.assign(base, { ref: baseId(card.id), title: plain(loc(card.q)), html: loc(card.a), src: `${BOOK.meta.title} — ${chLabel(card.ch)}${ch && ch.title ? " (" + loc(ch.title) + ")" : ""}, ${loc(card.src)}` }); }
+    if (kind === "fx") { const it = (window.DD_FX.items || []).find((x) => x.id === ref); if (!it) return null; const b = BOOKS.find((x) => x.code === it.b); return Object.assign(base, { ref, book: it.b, title: loc(it.n), html: `<p>\\[${esc(it.f)}\\]</p>${it.fx ? `<p><b>${esc(t("fx_exact"))}:</b> \\[${esc(it.fx)}\\]</p>` : ""}${it.w ? `<p>${esc(fxText(it.w))}</p>` : ""}${it.x ? `<p>${esc(fxText(it.x))}</p>` : ""}`, src: `${b ? b.meta.title + " — " + chLabel(it.ch, b.data) : it.b + " — " + it.ch}, ${it.pg}` }); }
+    if (kind === "ai") { const a = AI && AI.itemFor ? AI.itemFor(ref) : null; if (!a) return null; return Object.assign(base, { ref, card: a.cid, title: a.title, html: a.html, src: a.src }); }
+    return null;
+  }
+  function pickTag(cb) {
+    openLayer({ title: t("nb_pick"), body: `<div class="seg nb-tags" role="group">${[["imp", "nb_imp"], ["meth", "nb_meth"], ["", "nb_plain"]].map(([k, l], i) => `<button data-tag="${k}" aria-pressed="${i === 0}">${esc(t(l))}</button>`).join("")}</div><label class="field" style="margin-top:12px"><span>${esc(t("nb_mynote"))}</span><textarea id="nbNote" rows="3"></textarea></label>`,
+      foot: `<button class="btn" data-close>${esc(t("cancel"))}</button><button class="btn primary" id="nbOk">${esc(t("nb_save"))}</button>`,
+      init: (ov, layer) => { let tag = "imp"; $$("[data-tag]", ov).forEach((b) => (b.onclick = () => { tag = b.dataset.tag; $$("[data-tag]", ov).forEach((x) => x.setAttribute("aria-pressed", String(x === b))); })); $("#nbOk", ov).onclick = () => { const note = $("#nbNote", ov).value.trim(); layer.close(); cb(tag, note); }; } });
+  }
+  function nbSave(kind, ref, c, btn) {
+    const nb = NB(); const key = nbKey(kind, ref);
+    if (nb.items.some((x) => x.key === key)) { toast(t("nb_already")); return; }
+    const e = nbEntry(kind, ref, c); if (!e) return;
+    pickTag((tag, note) => { e.tag = tag; if (note) e.note = note; e.id = "n" + e.at.toString(36) + Math.random().toString(36).slice(2, 6); nb.items.unshift(e); saveNb(nb); toast(t("nb_saved")); if (btn && document.contains(btn)) { btn.setAttribute("aria-pressed", "true"); btn.textContent = "📓 " + t("nb_already"); } });
+  }
+  // OneNote takes HTML from the clipboard; math goes as LaTeX ($…$), which OneNote can turn into equations
+  function texify(html) {
+    const d = document.createElement("div"); d.innerHTML = html;
+    d.querySelectorAll(".katex-display").forEach((k) => { const a = k.querySelector("annotation"); k.replaceWith(document.createTextNode(a ? "$$" + a.textContent + "$$" : k.textContent)); });
+    d.querySelectorAll(".katex").forEach((k) => { const a = k.querySelector("annotation"); k.replaceWith(document.createTextNode(a ? "$" + a.textContent + "$" : k.textContent)); });
+    d.querySelectorAll("button, .ai-tools, .ai-item-h, .ai-sub-tools").forEach((x) => x.remove());
+    return d.innerHTML.replace(/\\\[([\s\S]*?)\\\]/g, (_, x) => "$$" + x + "$$").replace(/\\\(([\s\S]*?)\\\)/g, (_, x) => "$" + x + "$");
+  }
+  const TAGN = { imp: "nb_imp", meth: "nb_meth", "": "nb_plain" };
+  function oneNoteHTML(list) {
+    return list.map((e) => `<h2>${esc(e.title)}</h2><p style="color:#555"><i>${esc(t("nb_kind_" + e.kind))}${e.tag !== undefined ? " · " + esc(t(TAGN[e.tag || ""])) : ""} · ${esc(e.src || "")}</i></p>${e.note ? `<p><b>${esc(t("nb_mynote"))}:</b> ${esc(e.note)}</p>` : ""}${texify(e.html)}`).join("<hr>");
+  }
+  async function copyOneNote(list) {
+    const html = `<div style="font-family:Calibri,Arial,sans-serif">${oneNoteHTML(list)}</div>`;
+    const d = document.createElement("div"); d.innerHTML = html; const txt = d.innerText || d.textContent;
+    try {
+      if (window.ClipboardItem && navigator.clipboard && navigator.clipboard.write) await navigator.clipboard.write([new ClipboardItem({ "text/html": new Blob([html], { type: "text/html" }), "text/plain": new Blob([txt], { type: "text/plain" }) })]);
+      else await navigator.clipboard.writeText(txt);
+      toast(t("nb_copied"));
+    } catch (e) {
+      try { await navigator.clipboard.writeText(txt); toast(t("nb_copied")); } catch (e2) { toast(t("save_err") + " " + (e2 && e2.message), true); }
+    }
+  }
+  function bindNb() {} // buttons are handled by one delegated listener (AI answers repaint while streaming)
+  document.addEventListener("click", (ev) => {
+    const b = ev.target.closest && ev.target.closest("[data-nb], [data-on]"); if (!b) return;
+    ev.preventDefault(); ev.stopPropagation();
+    const [kind, ref] = (b.dataset.nb || b.dataset.on).split(/\|(.*)/s);
+    if (b.dataset.nb) return nbSave(kind, ref, null, b);
+    const saved = NB().items.find((x) => x.key === nbKey(kind, ref)); const e = saved || nbEntry(kind, ref, null); if (e) copyOneNote([e]);
+  }, true);
+  function viewNotebook(main) {
+    const col = document.createElement("div"); col.className = "col wide notebook"; main.appendChild(col);
+    const nb = NB(); const f = UI.nbf || ""; const q = (UI.nbq || "").toLowerCase();
+    const list = nb.items.filter((e) => (f === "" || (f === "plain" ? !e.tag : e.tag === f)) && (!q || (e.title + " " + plain(e.html) + " " + (e.note || "")).toLowerCase().includes(q)));
+    const count = (k) => nb.items.filter((e) => (k === "plain" ? !e.tag : e.tag === k)).length;
+    col.innerHTML = `<header class="page-h"><h1>${esc(t("notebook"))}</h1><p class="muted">${esc(t("nb_sub"))}</p></header>
+      <div class="nb-bar"><div class="seg" role="group">${[["", "nb_all", nb.items.length], ["imp", "nb_imp", count("imp")], ["meth", "nb_meth", count("meth")], ["plain", "nb_plain", count("plain")]].map(([k, l, n]) => `<button data-nbf="${k}" aria-pressed="${f === k}">${esc(t(l))} <span class="muted">${nf(n)}</span></button>`).join("")}</div>
+        <input type="search" id="nbFind" placeholder="${esc(t("nb_find"))}" value="${esc(UI.nbq || "")}" aria-label="${esc(t("nb_find"))}">
+        <span class="top-sp"></span>${list.length ? `<button class="btn small" id="nbAll">⧉ ${esc(t("nb_on_all"))}</button><button class="btn small ghost" id="nbMd">${esc(t("nb_md"))}</button>` : ""}</div>
+      ${list.length ? list.map((e) => { const b = BOOKS.find((x) => x.code === e.book); return `<article class="panel nb-item" data-id="${esc(e.id)}"><div class="nb-h"><span class="tag ${e.tag === "imp" ? "st-learn" : e.tag === "meth" ? "st-rev" : "st-note"}">${esc(t(TAGN[e.tag || ""]))}</span><span class="muted small">${esc(t("nb_kind_" + e.kind))} · ${esc(b ? b.short : e.book)} · ${esc(fmtTime(e.at))}</span></div>
+        <h3>${esc(e.title)}</h3>${e.note ? `<p class="nb-note">${esc(e.note)}</p>` : ""}<div class="answer nb-body ai-md">${e.html}</div><div class="src">${esc(e.src || "")}</div>
+        <div class="row"><button class="btn small" data-on1="${esc(e.id)}">⧉ ${esc(t("nb_on"))}</button>${e.kind !== "ai" || e.card ? `<button class="btn small ghost" data-nbopen="${esc(e.id)}">${esc(t(e.kind === "fx" ? "fx_open" : "nb_open"))} →</button>` : ""}<select data-nbtag="${esc(e.id)}" aria-label="${esc(t("nb_tag"))}">${[["imp", "nb_imp"], ["meth", "nb_meth"], ["", "nb_plain"]].map(([k, l]) => `<option value="${k}" ${(e.tag || "") === k ? "selected" : ""}>${esc(t(l))}</option>`).join("")}</select><button class="btn small ghost danger" data-nbdel="${esc(e.id)}">${esc(t("nb_del"))}</button></div></article>`; }).join("") : `<p class="muted nb-empty">${esc(t("nb_empty"))}</p>`}`;
+    math(col);
+    $$("[data-nbf]", col).forEach((b) => (b.onclick = () => { UI.nbf = b.dataset.nbf; saveUI(); render({ keepScroll: true }); }));
+    const fi = $("#nbFind", col); let tm; fi.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { UI.nbq = fi.value; saveUI(); const pos = fi.selectionStart; render({ keepScroll: true }); const n2 = $("#nbFind"); if (n2) { n2.focus(); try { n2.setSelectionRange(pos, pos); } catch (e) {} } }, 200); };
+    const byId = (id) => nb.items.find((x) => x.id === id);
+    const all = $("#nbAll", col); if (all) all.onclick = () => copyOneNote(list);
+    const md = $("#nbMd", col); if (md) md.onclick = async () => { const d = document.createElement("div"); const out = list.map((e) => { d.innerHTML = texify(e.html); return `## ${e.title}\n\n*${t("nb_kind_" + e.kind)} · ${t(TAGN[e.tag || ""])} · ${e.src || ""}*\n\n${e.note ? "> " + e.note + "\n\n" : ""}${(d.innerText || d.textContent).trim()}\n`; }).join("\n---\n\n"); try { const r = await P.saveFile(`delta-deck-defter-${SRS.dayKey(now())}.md`, `# ${t("notebook")}\n\n` + out); if (r && r.ok !== false) toast(t("exp_done") + (r.where ? ": " + r.where : "")); } catch (e) { toast(t("save_err") + " " + e.message, true); } };
+    $$("[data-on1]", col).forEach((b) => (b.onclick = () => copyOneNote([byId(b.dataset.on1)])));
+    $$("[data-nbtag]", col).forEach((sel) => (sel.onchange = () => { const e = byId(sel.dataset.nbtag); e.tag = sel.value; saveNb(nb); render({ keepScroll: true }); }));
+    $$("[data-nbdel]", col).forEach((b) => (b.onclick = async () => { const ok = await confirmDialog(t("nb_del"), t("nb_del_q"), t("nb_del"), true); if (!ok) return; nb.items = nb.items.filter((x) => x.id !== b.dataset.nbdel); saveNb(nb); render({ keepScroll: true }); }));
+    $$("[data-nbopen]", col).forEach((b) => (b.onclick = async () => { const e = byId(b.dataset.nbopen); if (e.kind === "fx") { if (FXM) FXM.open(e.ref); return; } const id = e.kind === "ai" ? String(e.card).split(":").pop() : e.ref; const bk = e.kind === "ai" && String(e.card).includes(":") ? String(e.card).split(":")[0] : e.book; if (bk && bk !== "fx" && bk !== "chat") openXref(bk, id, null); }));
+  }
+  // 1.8.0: a long one-paragraph answer is shown as bullet points (display only; the card text is unchanged)
+  const ABBR = /(?:\b(?:e\.g|i\.e|vs|etc|cf|approx|örn|bkz|vb|vd|yy|yak|s|ss|p|pp|no|nr|dr|mr|ms|inc|ltd|co|corp|st|fig|eq|ch|bl|sec|vol|max|min)|\b[A-Z]|\d)\.$/i;
+  function bulletize(html) {
+    if (G.bullets === false || !html) return html;
+    let h = String(html).trim();
+    if (/<(ul|ol|table|pre|br|figure|div|h\d|blockquote|img|svg)\b/i.test(h) || /\\\[|\$\$/.test(h)) return html;
+    if ((h.match(/<p\b/gi) || []).length > 1) return html;
+    h = h.replace(/^<p[^>]*>/i, "").replace(/<\/p>$/i, "");
+    if (plain(h).length < 220) return html;
+    const keep = [];
+    const prot = h.replace(/\\\([\s\S]*?\\\)|<(b|i|em|strong|a|span|sup|sub|code|u|mark|small)\b[^>]*>[\s\S]*?<\/\1>|<[^>]+>|\([^()]*\)|"[^"]*"|“[^”]*”/g, (m) => { keep.push(m); return "\u0000" + (keep.length - 1) + "\u0001"; });
+    const raw = prot.split(/(?<=[.!?;])\s+(?=[A-ZÇĞİÖŞÜ0-9'‘\u0000])/);
+    const segs = [];
+    raw.forEach((x) => { const prev = segs[segs.length - 1]; if (prev !== undefined && (ABBR.test(prev) || plain(x.replace(/\u0000\d+\u0001/g, "x")).length < 14)) segs[segs.length - 1] = prev + " " + x; else segs.push(x); });
+    if (segs.length < 3) return html;
+    const back = (x) => x.replace(/\u0000(\d+)\u0001/g, (_, i) => keep[Number(i)]).replace(/;\s*$/, "");
+    let lead = "";
+    if (/:\s*$/.test(segs[0])) lead = `<p class="ans-lead">${back(segs.shift())}</p>`;
+    return lead + `<ul class="ans-list">${segs.map((x) => `<li>${back(x)}</li>`).join("")}</ul>`;
+  }
+  let FXBYCARD = null;
+  function fxFor(c) {
+    if (!FXM || !window.DD_FX || !c || c.fx || c.chat) return [];
+    if (!FXBYCARD) { FXBYCARD = {}; (window.DD_FX.items || []).forEach((it) => (it.cards || []).forEach((id) => { const k = it.b + ":" + id; (FXBYCARD[k] = FXBYCARD[k] || []).push(it); })); }
+    return FXBYCARD[BOOK.code + ":" + baseId(c.id)] || [];
+  }
+  const fxText = (x) => String(x ? loc(x) : "").replace(/^\[book\]\s*/, "");
+  function fxBoxHTML(c) {
+    const xs = fxFor(c).slice(0, 3); if (!xs.length) return "";
+    return `<section class="fxbox" aria-label="${esc(t(xs.length > 1 ? "fx_hn" : "fx_h"))}"><h3 class="fxbox-h">${esc(t(xs.length > 1 ? "fx_hn" : "fx_h"))}</h3>${xs.map((it) => `<div class="fxbox-it">
+        <div class="fxbox-top"><b>${esc(loc(it.n))}</b><span class="tag ${it.k === "dirty" ? "st-learn" : "st-rev"}">${esc(t(it.k === "dirty" ? "fx_dirty" : "fx_exactk"))}</span></div>
+        <div class="fx-formula sm">\\[${esc(it.f)}\\]</div>
+        ${it.k === "dirty" && it.fx ? `<div class="fxbox-ex"><span class="lbl">${esc(t("fx_exact"))}</span><div class="fx-formula sm">\\[${esc(it.fx)}\\]</div></div>` : ""}
+        ${it.w ? `<p class="small fxbox-w">${esc(fxText(it.w))}</p>` : ""}
+        <div class="row"><button class="btn small" data-fxopen="${esc(it.id)}">${esc(t("fx_open"))} →</button>${nbButtonsHTML("fx", it.id)}</div></div>`).join("")}</section>`;
+  }
+  // the formula entries in words, for the AI's context
+  function fxForAI(c) {
+    return fxFor(c).slice(0, 3).map((it) => [`${it.n.en} (${it.k === "dirty" ? "dirty approximation" : "exact calculation formula"})`, "Formula: " + it.f, it.fx ? "Exact form: " + it.fx : "", it.w ? "What it shows: " + plain(it.w.en || "") : "", it.x ? "When it breaks: " + plain(it.x.en || "") : ""].filter(Boolean).join("\n"));
+  }
   function answerBlock(c, o) {
     const wrap = document.createElement("div"); wrap.className = "answer-wrap";
-    let html = `<div class="answer">${loc(c.a)}</div>`;
+    const ss = o && o.session ? S.session : null;
+    const mine = ss && ss.recall && ss.recall.id === c.id && ss.recall.text.trim() ? ss.recall.text.trim() : "";
+    const lapsed = !!(ss && ss.lapsed && ss.lapsed[c.id]);
+    let html = mine ? `<div class="recall-show"><div class="lbl">${esc(t("recall_lbl"))}</div><div class="recall-txt">${esc(mine)}</div>${AI ? `<button class="btn small" data-cmp>✦ ${esc(t("recall_cmp"))}</button>` : ""}</div>` : "";
+    html += `<div class="answer">${bulletize(loc(c.a))}</div>`;
+    if (o && o.ai && AI && AI.explain) { const has = AI.hasLogic && AI.hasLogic(c); html += `<div class="logic-row"><button class="btn logic-btn" data-logic>✦ ${esc(t(has ? "logic_show" : "logic_btn"))}</button><span class="muted small">${esc(t("logic_sub"))}</span></div>`; }
+    html += `<div class="nb-row">${nbButtonsHTML("card", c.id)}</div>`;
     if (c.img) html += figureHTML(c);
+    html += fxBoxHTML(c);
+    if (lapsed) html += `<div class="banner lapse-note" style="--c:var(--learn, var(--note))">${esc(t("lapse_note"))}</div>`;
     const d = c.d && (c.d[L()] || c.d.tr || c.d.en);
     if (d) {
       const parts = DEEP_KEYS.filter((k) => d[k] && d[k].length).map((k) => {
@@ -785,7 +966,7 @@
         if (k === "sym") body = `<ul class="sym">${d.sym.map((x) => `<li><span class="sym-s">\\(${x[0]}\\)</span><span>${x[1]}</span></li>`).join("")}</ul>`;
         else if (k === "steps") body = `<ol>${d.steps.map((x) => `<li>${x}</li>`).join("")}</ol>`;
         else body = `<p>${d[k]}</p>` + (k === "hook" ? `<div class="cond">${esc(t("hook_cond"))}</div>` : "");
-        const open = S.settings.deepOpen !== false;
+        const open = S.settings.deepOpen !== false || (lapsed && (k === "intu" || k === "simple"));
         return `<details class="deep-sec deep-${k}" ${open ? "open" : ""}><summary>${esc(t("d_" + k))}</summary><div class="deep-body">${body}</div></details>`;
       });
       if (parts.length) html += `<section class="deep" aria-label="${esc(t("deep"))}"><div class="deep-head"><h3>${esc(t("deep"))}</h3><span class="top-sp"></span><button class="btn small ghost" data-deep="open">${esc(t("expand_all"))}</button><button class="btn small ghost" data-deep="close">${esc(t("collapse_all"))}</button></div>${parts.join("")}</section>`;
@@ -799,6 +980,11 @@
     wrap.innerHTML = html;
     $$(".xref-it", wrap).forEach((d) => d.addEventListener("toggle", () => { if (d.open && !d.dataset.m) { d.dataset.m = "1"; math(d.querySelector(".xref-body")); } }));
     $$("[data-xopen]", wrap).forEach((b) => (b.onclick = () => { const [bk, id] = b.dataset.xopen.split("|"); openXref(bk, id, { code: BOOK.code, id: baseId(c.id) }); }));
+    $$("[data-concept]", wrap).forEach((b) => (b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); UI.concept = b.dataset.concept; saveUI(); go("concepts"); }));
+    $$("[data-fxopen]", wrap).forEach((b) => (b.onclick = () => FXM.open(b.dataset.fxopen)));
+    const lb = $("[data-logic]", wrap); if (lb) lb.onclick = () => { AI.explain(c); lb.textContent = "✦ " + t("logic_show"); };
+    bindNb(wrap, c);
+    const cb = $("[data-cmp]", wrap); if (cb) cb.onclick = () => AI.compare(c, mine);
     $$("[data-deep]", wrap).forEach((b) => (b.onclick = () => { const open = b.dataset.deep === "open"; $$(".deep-sec", wrap).forEach((x) => (x.open = open)); S.settings.deepOpen = open; saveSoon(); }));
     $$(".fig-expand", wrap).forEach((b) => (b.onclick = () => expandFigure(c, b)));
     $$(".fig-table", wrap).forEach((b) => (b.onclick = () => { const tb = b.closest("figure").querySelector(".fig-vals"); tb.hidden = !tb.hidden; b.textContent = tb.hidden ? t("show_table") : t("hide_table"); b.setAttribute("aria-expanded", String(!tb.hidden)); }));
@@ -867,7 +1053,13 @@
     $$(".grade").forEach((b) => (b.disabled = true));
     const n = now();
     const { state, undo: u } = C.applyGrade(S, card.id, g, n);
-    const next = Object.assign({}, state, { session: Object.assign({}, S.session, { cur: null, shown: false }, S.session.goal ? { goal: Object.assign({}, S.session.goal, { done: S.session.goal.done + 1 }) } : {}) });
+    const extra = { cur: null, shown: false, recall: null };
+    if (g === 1) extra.lapsed = Object.assign({}, S.session.lapsed || {}, { [card.id]: 1 });
+    if (G.fxq !== false && FXM && window.DDFxQuiz && window.DDFxQuiz.mini) { // a formula question at most every 4th card, each formula once a session
+      const asked = S.session.fxAsked || []; const cand = fxFor(card).filter((it) => !asked.includes(it.id)); const since = (S.session.fxSince || 0) + 1;
+      if (cand.length && since >= 4) Object.assign(extra, { fxq: cand[0].id, fxSince: 0, fxAsked: asked.concat(cand[0].id) }); else extra.fxSince = since;
+    }
+    const next = Object.assign({}, state, { session: Object.assign({}, S.session, extra, S.session.goal ? { goal: Object.assign({}, S.session.goal, { done: S.session.goal.done + 1 }) } : {}) });
     try {
       await persist(BOOK.code, next); // one atomic write: card state + event + day counter + cursor
       STATES[BOOK.code] = S = next;
@@ -905,6 +1097,7 @@
     col.appendChild(bar);
     if (fromSearch) { const b = document.createElement("button"); b.className = "btn small"; b.style.marginBottom = "8px"; b.textContent = "← " + t("back_search"); b.onclick = () => go("search", { keepFocus: true }); col.appendChild(b); }
     if (fromFormulas) { const b = document.createElement("button"); b.className = "btn small"; b.style.marginBottom = "8px"; b.textContent = "← " + t("back_formulas"); b.onclick = () => go("formulas"); col.appendChild(b); }
+    if (fromConcept) { const k = fromConcept; const b = document.createElement("button"); b.className = "btn small c-back"; b.style.marginBottom = "8px"; b.textContent = "← " + t("c_back_to") + ": " + conceptName(k); b.onclick = () => { UI.concept = k; saveUI(); go("concepts"); }; col.appendChild(b); }
     if (fromXref) { const bk = BOOKS.find((x) => x.code === fromXref.code); const back = fromXref; const b = document.createElement("button"); b.className = "btn small xref-back"; b.style.marginBottom = "8px"; b.textContent = "← " + t("xref_back") + " " + (bk ? bk.short : back.code); b.onclick = () => openXref(back.code, back.id, null); col.appendChild(b); }
     const hidden = S.learnPos.test && !S.learnPos.revealed;
     if (S.learnPos.test) { const bn = document.createElement("div"); bn.className = "banner"; bn.style.setProperty("--c", "var(--note)"); bn.textContent = t("selftest_on"); col.appendChild(bn); }
@@ -1202,12 +1395,18 @@
         <div class="field"><label for="sRev">${esc(t("max_rev"))}</label><input id="sRev" type="number" min="0" max="5000" value="${S.settings.maxReviews}"></div>
         <label class="check"><input type="checkbox" id="sInt" ${S.settings.interleave ? "checked" : ""}><span>${esc(t("interleave"))}</span></label>
         <label class="check"><input type="checkbox" id="sSplit" ${S.settings.split !== false ? "checked" : ""}><span>${esc(t("split_lbl"))}</span></label>
-        <label class="check"><input type="checkbox" id="sDeep" ${S.settings.deepOpen !== false ? "checked" : ""}><span>${esc(t("deep_open"))}</span></label>`;
+        <label class="check"><input type="checkbox" id="sDeep" ${S.settings.deepOpen !== false ? "checked" : ""}><span>${esc(t("deep_open"))}</span></label>
+        <label class="check"><input type="checkbox" id="sBul" ${G.bullets !== false ? "checked" : ""}><span>${esc(t("bullets_lbl"))}</span></label>
+        <label class="check"><input type="checkbox" id="sRec" ${G.recall !== false ? "checked" : ""}><span>${esc(t("recall_set"))}</span></label>
+        ${FXM ? `<label class="check"><input type="checkbox" id="sFxq" ${G.fxq !== false ? "checked" : ""}><span>${esc(t("fxq_set"))}</span></label>` : ""}`;
       const num = (id, k) => ($(id, tp).onchange = (e) => { S.settings[k] = Math.max(0, parseInt(e.target.value || "0", 10)); saveSoon(); toast(t("saved")); });
       num("#sNew", "newPerDay"); num("#sRev", "maxReviews");
       $("#sSplit", tp).onchange = (e) => { S.settings.split = e.target.checked; if (S.session && !S.session.shown) S.session.cur = null; saveSoon(); };
       $("#sInt", tp).onchange = (e) => { S.settings.interleave = e.target.checked; if (S.session) S.session.cur = S.session.shown ? S.session.cur : null; saveSoon(); toast(t("saved")); };
       $("#sDeep", tp).onchange = (e) => { S.settings.deepOpen = e.target.checked; saveSoon(); toast(t("saved")); };
+      $("#sBul", tp).onchange = (e) => { G.bullets = e.target.checked; saveG(); toast(t("saved")); };
+      $("#sRec", tp).onchange = (e) => { G.recall = e.target.checked; saveG(); toast(t("saved")); };
+      const fq = $("#sFxq", tp); if (fq) fq.onchange = (e) => { G.fxq = e.target.checked; saveG(); toast(t("saved")); };
     } else if (setTab === "data") {
       tp.innerHTML = `<div class="row"><button class="btn primary" id="expAll">${esc(t("exp_all"))}</button><button class="btn" id="expBook">${esc(t("exp_book"))}</button><button class="btn" id="impBtn">${esc(t("imp"))}</button><button class="btn danger" id="resetBtn">${esc(t("reset"))}</button></div>
         <h3>${esc(t("transfer_h"))}</h3><p class="hint">${esc(t("transfer_p"))}</p>
@@ -1237,7 +1436,8 @@
     const books = {}; codes.forEach((c) => (books[c] = bookState(c)));
     const aiState = AI && AI.exportState ? AI.exportState() : null;
     const fxUser = FXM && FXM.exportUser ? FXM.exportUser() : null;
-    const obj = C.makeBackup(books, G, aiState || fxUser ? { ai: aiState, fx: fxUser } : null, P.appVersion(), now());
+    const nbS = Store.get("nb");
+    const obj = C.makeBackup(books, G, aiState || fxUser || nbS ? { ai: aiState, fx: fxUser, nb: nbS } : null, P.appVersion(), now());
     const name = `delta-deck-backup-${codes.length === 1 ? codes[0] + "-" : ""}${SRS.dayKey(now())}.json`;
     try { const r = await P.saveFile(name, JSON.stringify(obj, null, 1)); if (r && r.ok !== false) toast(t("exp_done") + (r.where ? ": " + r.where : "")); }
     catch (e) { toast(t("save_err") + " " + e.message, true); }
@@ -1260,6 +1460,7 @@
           const put = {}; Object.entries(plan.result).forEach(([code, st]) => (put["book:" + code] = st));
           if (parsed.ai && AI && AI.importState) put.ai = AI.importState(parsed.ai);
           if (parsed.fx && FXM && FXM.importUser) put.fxuser = FXM.importUser(parsed.fx);
+          if (parsed.nb) put.nb = C.mergeNotebook(Store.get("nb"), parsed.nb);
           // restore point (audit A-12): the previous value of every key this import writes, in the same transaction
           const prev = {}; Object.keys(put).forEach((k) => { const v = Store.get(k); prev[k] = v === undefined ? null : v; });
           put.preimport = { at: now(), file: f.name || "", prev };
@@ -1325,7 +1526,7 @@
   });
   document.addEventListener("change", (e) => { if (e.target && e.target.id === "themeSel") { G.theme = e.target.value; saveG(); render({ keepScroll: true, keepFocus: true, noScroll: true }); } });
   function openMore() {
-    const items = ["read", "search"].concat(FXM ? ["formulas"] : []).concat(AI ? ["chat"] : []).concat(["method", "settings"]).map((r) => `<button class="lib-item" data-go="${r}" style="grid-template-columns:auto 1fr">${ico(r)}<span class="lt">${esc(t(r))}</span></button>`).join("") +
+    const items = ["read", "search"].concat(FXM ? ["formulas"] : []).concat(CONC_N ? ["concepts"] : []).concat(["notebook"]).concat(AI ? ["chat"] : []).concat(["method", "settings"]).map((r) => `<button class="lib-item" data-go="${r}" style="grid-template-columns:auto 1fr">${ico(r)}<span class="lt">${esc(t(r))}</span></button>`).join("") +
       `<button class="lib-item" id="moreLib" style="grid-template-columns:auto 1fr">${ico("book")}<span class="lt">${esc(t("library"))}</span></button>`;
     openLayer({ title: t("more"), cls: "bottom", body: `<div class="lib">${items}</div>`, init: (ov, layer) => { $$("[data-go]", ov).forEach((b) => b.addEventListener("click", () => layer.close())); $("#moreLib", ov).onclick = () => { layer.close(); openLibrary(); }; } });
   }
@@ -1339,6 +1540,7 @@
     if (e.key === "/" && !e.ctrlKey && !e.metaKey) { e.preventDefault(); go("search"); return; }
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { if (undoStack.length) { e.preventDefault(); undo(); } return; }
     if (e.ctrlKey || e.metaKey || e.altKey) return;
+    if (route === "study" && S.session && S.session.fxq && $("#fxqPanel")) return; // the formula check handles 1–4 and Enter itself
     if (route === "study" && curCard()) {
       if (!S.session.shown && (e.code === "Space" || e.key === "Enter") && !sel) { if (e.target.tagName === "BUTTON" && e.target.id !== "revealBtn" && e.key === "Enter") return; e.preventDefault(); reveal(); return; }
       if (S.session.shown && ["1", "2", "3", "4"].includes(e.key)) { e.preventDefault(); grade(Number(e.key)); return; }
@@ -1366,10 +1568,10 @@
   window.addEventListener("pagehide", flush);
 
   // test hooks (no effect in normal use)
-  window.__dd = { state: () => S, deck: () => DECK, book: () => BOOK.code, route: () => route, go, switchBook, undoDepth: () => undoStack.length, persist: () => persist(BOOK.code), openCard: (code, id) => openXref(code, id, null), xrefs: (id) => xrefs({ id }) };
+  window.__dd = { state: () => S, deck: () => DECK, book: () => BOOK.code, route: () => route, go, switchBook, undoDepth: () => undoStack.length, persist: () => persist(BOOK.code), openCard: (code, id) => openXref(code, id, null), xrefs: (id) => xrefs({ id }), bulletize: (h) => bulletize(h), fxFor: (id) => fxFor({ id }).map((x) => x.id), nb: () => NB() };
 
   if (FXM) FXM.init({ L, UI: () => UI, saveUI, route: () => route, go, rerender: (o) => render(Object.assign({ keepScroll: true, keepFocus: true, noScroll: true }, o || {})), math, toast, BOOKS: () => BOOKS, BOOK: () => BOOK, AI: () => AI, openCard: openCardFromFormula, storeGet: Store.get, storePut: Store.put, platform: P.kind, saveFile: P.saveFile, esc });
-  const aiReady = AI ? AI.init({ L, t, loc, DATA: BOOK.data, bookByCode: (code) => BOOKS.find((b) => b.code === code), xrefs: (c) => (c && !c.fx && !c.chat ? xrefs(c) : []).map(([bk, id, , ks]) => { const { c: o, ch } = xcard(bk, id); const b = BOOKS.find((x) => x.code === bk); return { book: b.short, where: chLabel(ch.no, b.data) + (ch.title ? " · " + loc(ch.title) : ""), shared: ks.map(conceptName).join(", "), q: loc(o.q), a: loc(o.a) }; }), get BOOK() { return BOOK; }, get DECK() { return DECK; }, BY_ID: () => DECK.byId, chTitle, chLabel, math, toast, esc, confirmDialog, goSettings: () => { setTab = "ai"; go("settings"); }, goChat: () => go("chat"), rerender: () => render({ keepScroll: true }),
+  const aiReady = AI ? AI.init({ L, t, loc, DATA: BOOK.data, bookByCode: (code) => BOOKS.find((b) => b.code === code), fxFor: (c) => fxForAI(c), nbButtons: (cid, i) => nbButtonsHTML("ai", cid + "#" + i), bindNb: (root, c) => bindNb(root, c), xrefs: (c) => (c && !c.fx && !c.chat ? xrefs(c) : []).map(([bk, id, , ks]) => { const { c: o, ch } = xcard(bk, id); const b = BOOKS.find((x) => x.code === bk); return { book: b.short, where: chLabel(ch.no, b.data) + (ch.title ? " · " + loc(ch.title) : ""), shared: ks.map(conceptName).join(", "), q: loc(o.q), a: loc(o.a) }; }), get BOOK() { return BOOK; }, get DECK() { return DECK; }, BY_ID: () => DECK.byId, chTitle, chLabel, math, toast, esc, confirmDialog, goSettings: () => { setTab = "ai"; go("settings"); }, goChat: () => go("chat"), rerender: () => render({ keepScroll: true }),
     subject: () => (route === "formulas" && FXM && FXM.openId && FXM.openId() ? "fx:" + FXM.openId() : route === "study" && S.session && S.session.cur && curCard() ? S.session.cur : route === "read" ? readCard().id : null),
     booksList: () => BOOKS.map((b) => `${b.meta.author}, ${b.meta.title}`).join("; "), switchBook: (code) => switchBook(code), cardIn: (code, id) => (DECKS[code] ? DECKS[code].byId[id] : null), typeOf: (c) => c.t, storeGet: Store.get, storePut: Store.put, META, bookOf: (id) => { const b = BOOKS.find((x) => KNOWN[x.code].has(id)); return b ? b.code : null; } }) : null;
   if (AI && AI.setOpenCard) AI.setOpenCard((id) => openResult(BOOK.code, id));

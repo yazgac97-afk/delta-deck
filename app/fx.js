@@ -20,7 +20,7 @@
       dirty: "≈ Dirty", exact: "= Exact", dirty_l: "Dirty approximation", exact_l: "Calculation formula",
       guide: "Deep dive", guide_asset: "Overview", none: "No formula matches these filters.", clear: "Clear filters", results: "{n} formulas",
       back: "Back to the catalog", exact_form: "Exact form it approximates", vars: "Symbols",
-      w: "What it shows", u: "What it is for", i: "Intuition", h: "How to use it", e: "Worked example", r: "Real-life example", x: "When it breaks / limits",
+      filters: "Filters", w: "What it shows", u: "What it is for", i: "Intuition", h: "How to use it", e: "Worked example", r: "Real-life example", x: "When it breaks / limits",
       from_book: "Book's own numbers", illus: "Illustrative", calc: "Try it", calc_reset: "Reset", calc_nan: "not a number (use 1.5 or 1,5)", calc_undef: "Not defined under these inputs", calc_na: "not defined", calc_nodef: "Not defined under these inputs.", j_h: "Jump to section", lab: "Workbench", dt: "Data table", sym: "Symbols", sym_p: "{n} symbols defined in the catalog; {m} of them mean different things in different formulas or books.", sym_ph: "Symbol or meaning (e.g. lambda, decay, σ)", sym_multi: "{n} meanings", side_h: "Formulas", side_n: "{n} of {t} (catalog filters apply)", side_ph: "Filter this list", j_calc: "Calculator", j_chart: "Chart", j_vars: "Variables", j_mean: "Meaning & use", j_ex: "Examples", j_src: "Source", j_ai: "Ask AI", calc_overflow: "Too large to represent — the inputs are far outside realistic ranges.", source: "Source", also: "Also in", open_card: "Open card", related: "Same purpose", copy_tex: "Copy LaTeX", copied: "Copied",
       idx_h: "Every formula in the book's cards, chapter by chapter", idx_ph: "Filter the book index…", idx_n: "{n} cards with formulas", idx_more: "+{n} more",
       ch: "Ch.", p: "p.", fx_of: "{n} formulas", in_book: "in this book", also_tag: "also",
@@ -38,7 +38,7 @@
       dirty: "≈ Kirli", exact: "= Tam", dirty_l: "Kirli yaklaşım", exact_l: "Hesaplama formülü",
       guide: "Derin anlatım", guide_asset: "Genel bakış", none: "Bu filtrelere uyan formül yok.", clear: "Filtreleri temizle", results: "{n} formül",
       back: "Kataloğa dön", exact_form: "Yaklaştırdığı tam form", vars: "Semboller",
-      w: "Ne gösterir", u: "Ne işe yarar", i: "Sezgi", h: "Nasıl kullanılır", e: "Çözümlü örnek", r: "Gerçek hayat örneği", x: "Ne zaman bozulur / sınırlar",
+      filters: "Filtreler", w: "Ne gösterir", u: "Ne işe yarar", i: "Sezgi", h: "Nasıl kullanılır", e: "Çözümlü örnek", r: "Gerçek hayat örneği", x: "Ne zaman bozulur / sınırlar",
       from_book: "Kitabın kendi rakamları", illus: "Temsili", calc: "Dene", calc_reset: "Sıfırla", calc_nan: "sayı değil (1,5 ya da 1.5 yaz)", calc_undef: "Bu girdilerle tanımlı değil", calc_na: "tanımsız", calc_nodef: "Bu girdilerle tanımlı değil.", j_h: "Bölüme git", lab: "Atölye", dt: "Veri tablosu", sym: "Semboller", sym_p: "Katalogda tanımlı {n} sembol; {m} tanesi farklı formüllerde ya da kitaplarda farklı anlamlara geliyor.", sym_ph: "Sembol ya da anlam (ör. lambda, sönüm, σ)", sym_multi: "{n} anlam", side_h: "Formüller", side_n: "{t} formülden {n} (katalog filtreleri geçerli)", side_ph: "Bu listeyi süz", j_calc: "Hesapla", j_chart: "Grafik", j_vars: "Değişkenler", j_mean: "Anlam & kullanım", j_ex: "Örnekler", j_src: "Kaynak", j_ai: "AI'ya sor", calc_overflow: "Gösterilemeyecek kadar büyük — girdiler gerçekçi aralığın çok dışında.", source: "Kaynak", also: "Ayrıca", open_card: "Kartı aç", related: "Aynı amaç", copy_tex: "LaTeX kopyala", copied: "Kopyalandı",
       idx_h: "Kitabın kartlarındaki tüm formüller, bölüm bölüm", idx_ph: "Kitap dizininde ara…", idx_n: "Formül içeren {n} kart", idx_more: "+{n} daha",
       ch: "Bl.", p: "s.", fx_of: "{n} formül", in_book: "bu kitapta", also_tag: "ayrıca",
@@ -166,6 +166,7 @@
           <button class="chip" data-fx-asset="" aria-pressed="${!s.asset}">${esc(tx("all"))} <span class="muted">${FX.items.length}</span></button>
           ${ASSETS.map((a) => `<button class="chip" data-fx-asset="${a}" aria-pressed="${s.asset === a}">${esc(lo(FX.assets[a]))} <span class="muted">${countA[a] || 0}</span></button>`).join("")}
         </div>
+        <details class="fx-more" ${s.fOpen || s.purpose || s.book || s.kind || s.favOnly || !(window.matchMedia && window.matchMedia("(max-width: 760px)").matches) ? "open" : ""}><summary class="fx-more-s">${esc(tx("filters"))}${[s.purpose, s.book, s.kind, s.favOnly].filter(Boolean).length ? ` <span class="tag st-note">${[s.purpose, s.book, s.kind, s.favOnly].filter(Boolean).length}</span>` : ""}</summary>
         <div class="fx-row">
           ${select("fxPurpose", tx("purpose"), s.purpose, [["", tx("all_purposes")]].concat(PURPOSES.map((p) => [p, lo(FX.purposes[p])])))}
           ${select("fxBook", tx("book"), s.book, [["", tx("all_books")]].concat(H.BOOKS().map((b) => [b.code, bookShort(b.code) + " — " + bookTitle(b.code)])))}
@@ -173,9 +174,10 @@
           <div class="fx-f"><span class="lbl">${esc(tx("kind"))}</span><div class="seg" role="group" aria-label="${esc(tx("kind"))}">
             <button data-fx-kind="" aria-pressed="${!s.kind}">${esc(tx("all"))}</button><button data-fx-kind="dirty" aria-pressed="${s.kind === "dirty"}">${esc(tx("dirty"))}</button><button data-fx-kind="exact" aria-pressed="${s.kind === "exact"}">${esc(tx("exact"))}</button></div></div>
           <button class="chip fx-favchip" id="fxFavOnly" aria-pressed="${!!s.favOnly}">${esc(tx("fav_only"))}</button>
-        </div>
+        </div></details>
         <div class="muted small fx-count" aria-live="polite">${esc(tx("results", { n: items.length }))}${s.q || s.asset || s.purpose || s.kind || s.book || s.favOnly ? ` · <button class="fx-link" id="fxClear">${esc(tx("clear"))}</button>` : ""}</div>
       </div><div class="fx-list"></div>`;
+    const fm = body.querySelector(".fx-more"); if (fm) fm.querySelector("summary").addEventListener("click", () => setTimeout(() => { s.fOpen = fm.open; H.saveUI(); }, 0));
     const list = body.querySelector(".fx-list");
     if (!items.length) list.innerHTML = `<p class="empty-p">${esc(tx("none"))}</p>`;
     else list.innerHTML = groups(items);
@@ -600,5 +602,5 @@
   const API = { tx, lo, esc, txt, kindTag, BY, FX, ASSETS, PURPOSES, bookShort, st, H: () => H, open, mdHTML, svgChart, dataTable, L };
   function exportUser() { const u = user(); return { fav: u.fav, notes: u.notes }; }
   function importUser(inc) { const merged = window.DDCore && window.DDCore.mergeFxUser ? window.DDCore.mergeFxUser(user(), inc, (id) => !!BY[id]) : user(); USER = merged; return merged; }
-  window.DDFormulas = { openId: () => { const s = st(); return s.open && BY[s.open] ? s.open : null; }, tab: (name) => { const s = st(); s.open = null; s.tab = name; H.saveUI(); }, exportUser, importUser, init, view, open, back, aiCard, aiContext, localHTML, groupItem, byId: (id) => BY[String(id).replace(/^fx:/, "")] || null, bookTitle, count: FX.items.length };
+  window.DDFormulas = { openId: () => { const s = st(); return s.open && BY[s.open] ? s.open : null; }, tab: (name) => { const s = st(); s.open = null; s.tab = name; H.saveUI(); }, exportUser, importUser, init, view, open, back, aiCard, aiContext, localHTML, groupItem, byId: (id) => BY[String(id).replace(/^fx:/, "")] || null, bookTitle, count: FX.items.length, api: API };
 })();

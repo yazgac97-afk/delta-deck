@@ -16,7 +16,7 @@
     ["claude-fable-5-2", { en: "Fable 5.2 — deepest reasoning, slowest", tr: "Fable 5.2 — en derin akıl yürütme, en yavaş" }],
   ]; // IDs as listed on platform.claude.com/docs/en/models/overview (checked 2026-12-20); "Load models" uses the live list
   const ACTIONS = [
-    ["logic", { en: "Explain the Logic", tr: "Mantığıyla açıkla" }, "Explain this question thoroughly through its logic, as a patient teacher would, so that the learner could rebuild the answer alone. Structure: (1) **What is really being asked**: restate the question's core in one or two sentences and name the concept it tests. (2) **Starting point**: the definitions, assumptions and the market or contract set-up you need; define every technical term the first time it appears. (3) **Step-by-step reasoning**: a numbered chain where each step follows from the previous one and says WHY it holds (no-arbitrage, replication, the cash flows, an expectation, a Taylor expansion…). Write each formula in LaTeX and explain every symbol in it; derive rather than assert. (4) **Check it**: a tiny illustrative numerical check or a limiting case that confirms the result, with the arithmetic shown. (5) **Common mistakes**: the one or two traps a learner typically falls into here and why they are wrong. (6) **In one sentence**: the take-away to remember. If <other_books> is given, end with a short **Diğer kitaplarda / In other books** part: for each relevant one, one sentence on how that book approaches the same idea (a different angle, a different notation, a practical twist) and why that helps; skip the part if none of them is really related."],
+    ["logic", { en: "Explain the Logic", tr: "Mantığıyla açıkla" }, "Explain this question thoroughly through its logic, as a patient teacher would, so that the learner could rebuild the answer alone. Structure: (1) **What is really being asked**: restate the question's core in one or two sentences and name the concept it tests. (2) **Starting point**: the definitions, assumptions and the market or contract set-up you need; define every technical term the first time it appears. (3) **Step-by-step reasoning**: a numbered chain where each step follows from the previous one and says WHY it holds (no-arbitrage, replication, the cash flows, an expectation, a Taylor expansion…). Write each formula in LaTeX and explain every symbol in it; derive rather than assert. (4) **Check it**: a tiny illustrative numerical check or a limiting case that confirms the result, with the arithmetic shown. (5) **Common mistakes**: the one or two traps a learner typically falls into here and why they are wrong. (6) **In one sentence**: the take-away to remember. If <formulas> is given, build the reasoning around that formula; when it is a dirty approximation, show where the shortcut comes from (starting from the exact form) and when it stops working. If <other_books> is given, end with a short **Diğer kitaplarda / In other books** part: for each relevant one, one sentence on how that book approaches the same idea (a different angle, a different notation, a practical twist) and why that helps; skip the part if none of them is really related."],
     ["explain", { en: "Explain More", tr: "Daha fazla açıkla" }, "Explain this more deeply than the card does: build it up step by step, define every technical term, and show how it follows from the book's logic (cash-flow diagram / contract equation where relevant)."],
     ["intuition", { en: "Intuition", tr: "Sezgi" }, "Give the intuition: a mental picture of what is really going on, why it makes sense, what drives the result, one good analogy, and what happens when a key input moves. Light on formalism."],
     ["formula", { en: "Break Down Formula", tr: "Formülü parçala" }, "Break down every formula involved: each symbol with its meaning and units, where each term comes from, a short derivation, limiting cases and a quick sanity check. If the card has no formula, write the contract equation or cash-flow equation instead and dissect that."],
@@ -59,7 +59,7 @@
       set_h: "✦ AI assistant", set_p: "The AI actions call Claude with your own Anthropic API key. The key is stored by the operating system's secure storage on this device, used only by the native side, and never put into backups.",
       key: "Claude API key", key_ph: "sk-ant-…", key_save: "Save key", key_del: "Remove key", key_ok: "Key saved", key_ok_plain: "Key saved without encryption on this device", key_plain_h: "No secure key storage on this computer", key_plain_q: "The operating system cannot encrypt the key here, so it would be stored as plain text in the app's data folder. Anyone with access to your user account could read it. Store it anyway?", key_plain_ok: "Store unencrypted", key_not_saved: "Key not saved", key_has: "Key saved (ending …", key_none: "No key yet. Create one at console.anthropic.com › API keys.",
       model: "Model", model_custom: "Custom model ID", model_load: "Load available models", model_loaded: "{n} models available to your key", model_hint: "Model IDs change over time. Load the list from your account or type one, then test the connection.",
-      web: "Allow web search for current facts (sources and dates shown)", auto_logic: "Explain the logic automatically when I reveal an answer", auto_logic_h: "In practice, each revealed card gets a step-by-step \"Explain the Logic\" answer (once per card; it is saved and reused). Uses your API key on every new card.", len: "Default answer length", test: "Test connection", test_ok: "Connection works ✓", testing: "Testing…",
+      web: "Allow web search for current facts (sources and dates shown)", auto_logic: "Explain the logic automatically when I reveal an answer", cmp_q: "My answer, written before I looked:\n«{a}»\n\nCompare it with the card's answer. What did I get right? What did I miss or get wrong, and why does it matter? Give a score out of 10 with a one-line reason. Then explain the missing part through its logic, step by step.", auto_logic_h: "In practice, each revealed card gets a step-by-step \"Explain the Logic\" answer (once per card; it is saved and reused). Uses your API key on every new card.", len: "Default answer length", test: "Test connection", test_ok: "Connection works ✓", testing: "Testing…",
     },
     tr: {
       title: "✦ AI'a sor", scope: "AI neyi okusun", s_card: "Bu kart", s_sel: "Seçili metin", s_ch: "Tüm bölüm", combine: "Birleştir", combine_hint: "Tek cevapta istediğin işlemleri işaretle",
@@ -77,7 +77,7 @@
       set_h: "✦ Yapay zekâ asistanı", set_p: "AI işlemleri Claude'u senin Anthropic API anahtarınla çağırır. Anahtar bu cihazda işletim sisteminin güvenli deposunda tutulur, sadece yerel taraf kullanır ve yedeklere hiç girmez.",
       key: "Claude API anahtarı", key_ph: "sk-ant-…", key_save: "Anahtarı kaydet", key_del: "Anahtarı sil", key_ok: "Anahtar kaydedildi", key_ok_plain: "Anahtar bu cihazda şifrelenmeden kaydedildi", key_plain_h: "Bu bilgisayarda güvenli anahtar deposu yok", key_plain_q: "İşletim sistemi anahtarı burada şifreleyemiyor; anahtar uygulamanın veri klasöründe düz metin olarak saklanır. Kullanıcı hesabına erişen biri okuyabilir. Yine de kaydedilsin mi?", key_plain_ok: "Şifresiz kaydet", key_not_saved: "Anahtar kaydedilmedi", key_has: "Anahtar kayıtlı (sonu …", key_none: "Henüz anahtar yok. console.anthropic.com › API keys bölümünden oluştur.",
       model: "Model", model_custom: "Özel model kimliği", model_load: "Mevcut modelleri yükle", model_loaded: "Anahtarına açık {n} model", model_hint: "Model kimlikleri zamanla değişir. Listeyi hesabından yükle ya da birini yaz, sonra bağlantıyı test et.",
-      web: "Güncel bilgiler için web aramasına izin ver (kaynak ve tarih gösterilir)", auto_logic: "Cevabı açınca mantığını otomatik açıkla", auto_logic_h: "Pratikte açtığın her kart için adım adım \"Mantığıyla açıkla\" cevabı gelir (kart başına bir kez; kaydedilir ve tekrar kullanılır). Her yeni kartta API anahtarını kullanır.", len: "Varsayılan cevap uzunluğu", test: "Bağlantıyı test et", test_ok: "Bağlantı çalışıyor ✓", testing: "Test ediliyor…",
+      web: "Güncel bilgiler için web aramasına izin ver (kaynak ve tarih gösterilir)", auto_logic: "Cevabı açınca mantığını otomatik açıkla", cmp_q: "Bakmadan önce yazdığım cevap:\n«{a}»\n\nBunu kartın cevabıyla karşılaştır. Neyi doğru bildim? Neyi eksik ya da yanlış söyledim, bu neden önemli? 10 üzerinden puan ver, tek satır gerekçeyle. Sonra eksik kısmı adım adım mantığıyla açıkla.", auto_logic_h: "Pratikte açtığın her kart için adım adım \"Mantığıyla açıkla\" cevabı gelir (kart başına bir kez; kaydedilir ve tekrar kullanılır). Her yeni kartta API anahtarını kullanır.", len: "Varsayılan cevap uzunluğu", test: "Bağlantıyı test et", test_ok: "Bağlantı çalışıyor ✓", testing: "Test ediliyor…",
     },
   };
 
@@ -236,6 +236,7 @@
       DIRECT,
       "Write every formula and symbol in LaTeX using \\( … \\) inline and \\[ … \\] for display, with \\frac for fractions. Never use $ as a math delimiter.",
       "Use Markdown: short paragraphs, bullet or numbered lists, **bold** for key ideas, ### headings only when the answer has several parts, tables when comparing.",
+      "When <formulas> is in the context, those are the formulas on the learner's formula sheet for this card: use them (and their exact forms) rather than inventing a different notation.",
       "When <other_books> is in the context and one of those books really treats the same idea, mention it where it helps understanding (name the book, say in a sentence what it adds or does differently: another angle, notation, a practical caveat). Do not force it when it is not relevant.",
       "Stay grounded in the card and the book; say explicitly when you go beyond the book. Market facts in the book date from around " + (B.year || 2008) + ": label them as book-era. Keep signs, currencies, compounding, day count, maturity, exercise style and measure/numeraire explicit where they matter; keep model conditions separate from intuition.",
       "For any current-world fact (rates, rules, contract specs, settlement cycles, dates, institutions, prices) use web search when it is available and cite the source with its date. If you cannot verify a fact, say " + (tr ? "\"bilmiyorum, kontrol etmek gerekiyor\"" : "\"I don't know — this needs checking\"") + " instead of guessing.",
@@ -280,6 +281,8 @@
       xs.forEach((x) => lines.push(`<book title="${x.book}" where="${plain(x.where)}" shared="${x.shared}">\nQ: ${plain(x.q)}\nA: ${clip(plain(x.a), 700)}\n</book>`));
       lines.push("</other_books>");
     }
+    const fxs = H.fxFor ? H.fxFor(c) : [];
+    if (fxs.length) { lines.push("<formulas note=\"the learner's formula-sheet entries linked to this card\">"); fxs.forEach((f) => lines.push(f)); lines.push("</formulas>"); }
     if (scope === "sel" && sel) lines.push(`<selection>\n${sel}\n</selection>\nFocus on the selected passage.`);
     return { text: lines.join("\n"), truncated, nCh, total: ch ? ch.cards.length : 0 };
   }
@@ -488,6 +491,7 @@
       : `${it.k !== "ask" && it.len ? `<button class="btn small ghost" data-ai="relen" data-d="-1" data-i="${it.id}" ${it.len === "short" ? "disabled" : ""}>${esc(tx("shorter"))}</button><button class="btn small ghost" data-ai="relen" data-d="1" data-i="${it.id}" ${it.len === "long" ? "disabled" : ""}>${esc(tx("longer"))}</button>` : ""}
         ${it.status === "done" && it.md ? `<button class="btn small ghost" data-ai="edit" data-i="${it.id}">✎ ${esc(tx("edit"))}</button>` : ""}
         ${it.status === "done" && it.md ? `<button class="btn small ghost ai-chatbtn" data-ai="chat" data-i="${it.id}" title="${esc(tx("chat_tip"))}">💬 ${esc(tx("chat"))}</button>` : ""}
+        ${it.status === "done" && it.md && H.nbButtons ? H.nbButtons(it.cid || "", it.id) : ""}
         <button class="btn small ghost" data-ai="redo" data-i="${it.id}">↻ ${esc(tx("redo"))}</button>
         <button class="btn small ghost" data-ai="copy" data-i="${it.id}">⧉ ${esc(tx("copy"))}</button>
         <button class="btn small ghost" data-ai="del" data-i="${it.id}" aria-label="${esc(tx("del"))}">✕</button>`;
@@ -538,7 +542,7 @@
       if (pinned) requestAnimationFrame(() => { t.scrollTop = t.scrollHeight; });
       const old = b.querySelector("#ai-" + CSS.escape(it.id));
       if (!old) { paintThread(cid); return; }
-      const wrap = document.createElement("div"); wrap.innerHTML = itemHTML(it);
+      const wrap = document.createElement("div"); wrap.innerHTML = itemHTML(Object.assign(it, { cid }));
       const nu = wrap.firstElementChild; old.replaceWith(nu); placeSubs(nu); H.math(nu);
     });
   }
@@ -958,9 +962,32 @@
     boxes(c.id).forEach((b) => { const d = b.closest("details.ai"); if (d) d.open = true; });
     run(c.id, { k: "act", act: "logic", len: null, scope: "card", sel: "" });
   }
+  // 1.8.0: the big "Explain the Logic" button under answers, and "compare with my answer" for the recall box
+  function openBlock(cid) { const bs = boxes(cid); bs.forEach((b) => { const d = b.closest("details.ai"); if (d) d.open = true; }); const b = bs.find((x) => x.offsetParent); if (b) b.scrollIntoView({ behavior: "smooth", block: "start" }); }
+  function hasLogic(c) { const th = c && ST.threads[tkey(c.id)]; return !!(th && th.items.some((x) => x.k === "act" && x.act === "logic" && x.status === "done")); }
+  // a saved snapshot of one AI answer for the notebook: ref = "<cid>#<item id>"
+  function itemFor(ref) {
+    const i = String(ref).lastIndexOf("#"); const cid = ref.slice(0, i), iid = ref.slice(i + 1);
+    const it = findItem(cid, iid); if (!it || !it.md) return null;
+    const lab = it.k === "ask" ? (it.q || "").replace(/\s+/g, " ").slice(0, 90) : it.k === "combo" ? it.acts.map((a) => ACT[a][1][L()]).join(" + ") : ACT[it.act] ? ACT[it.act][1][L()] : "AI";
+    const c = cardById(cid); const cq = c && !c.chat ? (c.fx ? (c.title || "") : H.loc(c.q)).replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "";
+    return { cid: tkey(cid), title: cq ? `${lab} — ${cq.slice(0, 140)}` : lab, html: md2html(it.md), src: `${it.model || ""}${it.at ? " · " + new Date(it.at).toLocaleString() : ""}` };
+  }
+  function explain(c) {
+    if (!c) return;
+    const th = ST.threads[tkey(c.id)];
+    const done = th && th.items.find((x) => x.k === "act" && x.act === "logic" && x.status !== "error");
+    openBlock(c.id);
+    if (!done) run(c.id, { k: "act", act: "logic", len: null, scope: "card", sel: "" });
+  }
+  function compare(c, text) {
+    if (!c || !String(text || "").trim()) return;
+    openBlock(c.id);
+    run(c.id, { k: "ask", q: tx("cmp_q", { a: String(text).trim().slice(0, 4000) }), len: null, scope: "card", sel: "" });
+  }
   window.NeftciAI = {
     init(helpers) { H = helpers; H.openCard = H.openCard || null; loadState(); return refreshKey(); },
-    block, mount, onReveal, settingsHTML, bindSettings, md2html, openPanel, closePanel, togglePanel, syncPanel, chatPage, hideToolbar: () => hideTb(), panelOpen: () => !!panelCid, cardContext: (c, s, sel) => cardContext(c, s, sel), buildBody,
+    block, mount, onReveal, explain, compare, hasLogic, itemFor, settingsHTML, bindSettings, md2html, openPanel, closePanel, togglePanel, syncPanel, chatPage, hideToolbar: () => hideTb(), panelOpen: () => !!panelCid, cardContext: (c, s, sel) => cardContext(c, s, sel), buildBody,
     exportState: () => snapshot(),
     importState: (s) => { const cur = snapshot(); const merged = { cfg: cur.cfg, threads: Object.assign({}, (s && s.threads) || {}, cur.threads) }; ST.threads = merged.threads; restoreItems(); return merged; },
     setOpenCard(fn) { H.openCard = fn; },

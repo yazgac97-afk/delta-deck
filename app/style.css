@@ -841,16 +841,16 @@ body.aic-open .ai:not(.ai-chat) { display: none; }
 [data-theme="tradermath"] .aic-subj b, [data-theme="tradermath"] .aic-empty b { font-family: var(--tm-serif); font-weight: 500; font-size: 16px; }
 
 /* ---------- 1.7.0: the same topic in other books ---------- */
-.xref { margin-top: 14px; border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; background: var(--card, var(--bg2)); }
+.xref { margin-top: 14px; border: 1px solid var(--outline); border-radius: 10px; padding: 10px 12px; background: var(--surface); }
 .xref-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; margin-bottom: 6px; }
 .xref-head h3 { margin: 0; font-size: 1rem; }
-.xref-it { border-top: 1px solid var(--line); padding: 6px 0; }
+.xref-it { border-top: 1px solid var(--outline); padding: 6px 0; }
 .xref-it:first-of-type { border-top: 0; }
 .xref-it > summary { cursor: pointer; list-style: none; display: grid; gap: 3px; padding: 4px 0 4px 18px; position: relative; }
 .xref-it > summary::-webkit-details-marker { display: none; }
 .xref-it > summary::before { content: "▸"; position: absolute; left: 2px; top: 4px; color: var(--muted); transition: transform .15s; }
 .xref-it[open] > summary::before { transform: rotate(90deg); }
-.xref-where { font-size: .78rem; color: var(--accent); font-weight: 600; letter-spacing: .01em; }
+.xref-where { font-size: .78rem; color: var(--primary); font-weight: 600; letter-spacing: .01em; }
 .xref-q { font-size: .93rem; line-height: 1.4; }
 .xref-tags { display: flex; flex-wrap: wrap; gap: 4px; }
 .xref-chip { font-size: .72rem; padding: 1px 7px; }
@@ -858,3 +858,85 @@ body.aic-open .ai:not(.ai-chat) { display: none; }
 .xref-body .answer { font-size: .93rem; }
 .xref-body .src { margin-top: 6px; }
 .xref-body .row { margin-top: 8px; }
+
+/* ---------- 1.8.0 ---------- */
+/* Explain the Logic: a real button right under the answer */
+.logic-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin: 14px 0 4px; }
+.logic-btn { background: var(--primary); color: #fff; border-color: var(--primary); font-weight: 600; padding: 8px 16px; }
+.logic-btn:hover { filter: brightness(1.08); }
+.nb-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0 2px; }
+.nb-save[aria-pressed="true"] { color: var(--primary); }
+/* long answers as bullet points */
+.answer .ans-list { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; }
+.answer .ans-list li { line-height: 1.55; }
+.answer .ans-lead { margin: 0 0 6px; }
+/* type your answer first */
+.recall { margin-top: 14px; }
+.recall textarea { width: 100%; min-height: 54px; resize: vertical; font: inherit; font-size: .95rem; padding: 10px 12px; border-radius: 10px; border: 1px dashed var(--outline); background: var(--raised); color: var(--text); }
+.recall textarea:focus { border-style: solid; border-color: var(--primary); outline: none; }
+.recall-show { border-left: 3px solid var(--primary); padding: 8px 12px; margin-bottom: 12px; background: var(--raised); border-radius: 0 8px 8px 0; }
+.recall-txt { white-space: pre-wrap; margin: 4px 0 8px; }
+.lapse-note { margin: 12px 0 4px; }
+/* formula on this card */
+.fxbox { margin-top: 14px; border: 1px solid var(--outline); border-radius: 10px; padding: 10px 12px; }
+.fxbox-h { margin: 0 0 6px; font-size: 1rem; }
+.fxbox-it + .fxbox-it { border-top: 1px solid var(--outline); margin-top: 8px; padding-top: 8px; }
+.fxbox-top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+.fxbox .fx-formula { overflow-x: auto; overflow-y: hidden; }
+.fxbox-ex .lbl { display: block; margin-top: 2px; }
+.fxbox-w { margin: 6px 0; color: var(--text2); }
+.fxbox .row { gap: 6px; flex-wrap: wrap; }
+.fxq-panel .qz-top { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; justify-content: space-between; }
+/* concept pages */
+.concepts .c-find, .notebook #nbFind { width: 100%; max-width: 420px; margin: 4px 0 14px; }
+.c-group { margin-bottom: 16px; }
+.c-group h2 { margin: 0 0 8px; }
+.c-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 8px; }
+.c-item { text-align: left; display: grid; gap: 2px; padding: 10px 12px; border: 1px solid var(--outline); border-radius: 10px; background: var(--surface); color: var(--text); cursor: pointer; font: inherit; }
+.c-item:hover { border-color: var(--primary); }
+.c-name { font-weight: 600; }
+.c-meta { font-size: .78rem; color: var(--muted); }
+.c-book { margin-top: 12px; }
+.c-book-h { display: flex; flex-wrap: wrap; gap: 8px 12px; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.c-book-h h2 { margin: 0; font-size: 1.02rem; }
+button.xref-chip { cursor: pointer; font: inherit; font-size: .72rem; }
+button.xref-chip:hover { border-color: var(--primary); color: var(--primary); }
+/* notebook */
+.nb-bar { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; margin-bottom: 10px; }
+.nb-bar #nbFind { margin: 0; flex: 1 1 200px; }
+.nb-item { margin-top: 10px; }
+.nb-h { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+.nb-item h3 { margin: 6px 0; font-size: 1rem; }
+.nb-note { border-left: 3px solid var(--note); padding-left: 10px; color: var(--text2); }
+.nb-item .row { gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.nb-item select { min-height: 30px; }
+.nb-tags { flex-wrap: wrap; }
+/* today: the queue explanation starts folded */
+.tm-how-d > summary { cursor: pointer; list-style: none; }
+.tm-how-d > summary::-webkit-details-marker { display: none; }
+.tm-how-d > summary h2::after { content: " ▸"; color: var(--muted); font-size: .8em; }
+.tm-how-d[open] > summary h2::after { content: " ▾"; }
+.tm-how-d > summary h2 { margin-bottom: 0; }
+.tm-how-d[open] > summary h2 { margin-bottom: var(--sp2); }
+/* Dirty Formulas: filters fold away on phones, tabs scroll instead of wrapping */
+.fx-more > summary { cursor: pointer; font-size: .85rem; color: var(--text2); padding: 6px 0; list-style: none; }
+.fx-more > summary::-webkit-details-marker { display: none; }
+.fx-more > summary::before { content: "▸ "; }
+.fx-more[open] > summary::before { content: "▾ "; }
+.fx-tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+.fx-tabs::-webkit-scrollbar { display: none; }
+.fx-tabs button { white-space: nowrap; flex: 0 0 auto; }
+@media (min-width: 761px) { .fx-more > summary { display: none; } }
+@media (max-width: 760px) {
+  /* Deep Dive header: title and both buttons on one line */
+  .deep-head { flex-wrap: nowrap; gap: 4px; padding: 6px 10px; }
+  .deep-head h3 { flex: 1 1 auto; min-width: 0; }
+  .deep-head .top-sp { display: none; }
+  .deep-head .btn { white-space: nowrap; padding: 4px 8px; font-size: 12px; min-height: 36px; }
+  /* top bar: one clean line for the book title */
+  .book-btn .bt { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; -webkit-line-clamp: unset; max-width: 42vw; }
+  .logic-btn { width: 100%; justify-content: center; }
+  .fx-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .fx-chips .chip { flex: 0 0 auto; white-space: nowrap; }
+}
+.answer-wrap .btn.logic-btn, [data-theme] .answer-wrap .btn.logic-btn { background: var(--primary); border-color: var(--primary); color: var(--on-primary, #fff); font-weight: 600; border-radius: 999px; padding: 8px 18px; }

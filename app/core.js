@@ -54,7 +54,7 @@
   function defaultBookState(deck) {
     return {
       v: 2,
-      settings: { newPerDay: 20, maxReviews: 200, interleave: true, scope: deck.chapters.map((c) => c.no), types: deck.types.slice(), deepOpen: true },
+      settings: { newPerDay: 20, maxReviews: 200, interleave: false, scope: deck.chapters.map((c) => c.no), types: deck.types.slice(), deepOpen: true },
       cards: {}, log: [], days: {}, learnPos: {}, readPos: {}, session: null,
     };
   }
@@ -68,6 +68,8 @@
     allCh.forEach((n) => { if (!knownCh.has(n) && !s.settings.scope.includes(n)) s.settings.scope.push(n); });
     s.settings.scope = s.settings.scope.filter((n) => allCh.includes(n));
     s.settings.knownCh = allCh;
+    // 1.8.0: new cards follow the book's order by default (foundations first); interleaving stays one tick away
+    if (!s.settings.ord18) { s.settings.interleave = false; s.settings.ord18 = true; }
     const knownT = new Set(s.settings.knownT || s.settings.types);
     deck.types.forEach((k) => { if (!knownT.has(k) && !s.settings.types.includes(k)) s.settings.types.push(k); });
     s.settings.knownT = deck.types.slice();
@@ -83,7 +85,10 @@
 
   // ---------- scope & counts ----------
   function inScopeFn(S) {
-    const sc = new Set(S.settings.scope), ty = new Set(S.settings.types); const act = activeFn(S);
+    const act = activeFn(S);
+    // 1.8.0: a concept session studies a fixed list of cards (list children follow their parent)
+    if (Array.isArray(S.settings.only)) { const on = new Set(S.settings.only); return (c) => (on.has(c.id) || (!!c.parent && on.has(c.parent))) && act(c); }
+    const sc = new Set(S.settings.scope), ty = new Set(S.settings.types);
     return (c) => sc.has(c.ch) && ty.has(c.t) && act(c);
   }
   // Same classifier for Today, chapter rows, statistics and the session.
@@ -200,6 +205,13 @@
     return s && typeof s === "object" && TYPES.has(s.type) && typeof s.due === "number" && isFinite(s.due)
       && typeof s.ivl === "number" && typeof s.ease === "number" && s.ease > 0;
   }
+  // notebook import: keeps every saved entry and adds the backup's new ones (same entry = same key)
+  function mergeNotebook(cur, inc) {
+    const items = (cur && Array.isArray(cur.items) ? cur.items : []).slice(); const keys = new Set(items.map((x) => x.key));
+    ((inc && inc.items) || []).forEach((x) => { if (x && x.key && x.html !== undefined && !keys.has(x.key)) { items.push(x); keys.add(x.key); } });
+    items.sort((a, b) => (b.at || 0) - (a.at || 0));
+    return { items };
+  }
   function makeBackup(books, global, extra, appVersion, now) {
     const out = { format: BACKUP_FORMAT, version: BACKUP_VERSION, app: appVersion, exported: new Date(now).toISOString(), global: { lang: global.lang, theme: global.theme, book: global.book }, books: {} };
     Object.keys(books).forEach((code) => {
@@ -207,6 +219,7 @@
       out.books[code] = { cards: S.cards, log: S.log, days: S.days, settings: S.settings, learnPos: S.learnPos, readPos: S.readPos || {}, orphans: S.orphans || undefined };
     });
     if (extra && extra.ai) out.ai = { cfg: extra.ai.cfg, threads: extra.ai.threads }; // never the API key
+    if (extra && extra.nb && Array.isArray(extra.nb.items) && extra.nb.items.length) out.nb = { items: extra.nb.items }; // 1.8.0 notebook
     if (extra && extra.fx && (Object.keys(extra.fx.fav || {}).length || Object.keys(extra.fx.notes || {}).length)) out.fx = { fav: extra.fx.fav || {}, notes: extra.fx.notes || {} }; // Dirty Formulas: favourites and personal notes
     return out;
   }
@@ -216,7 +229,7 @@
     if (obj.format === BACKUP_FORMAT) {
       if (typeof obj.version !== "number" || obj.version > BACKUP_VERSION) throw new Error("unsupported backup version " + obj.version);
       if (!obj.books || typeof obj.books !== "object") throw new Error("no books in backup");
-      return { books: obj.books, global: obj.global || {}, ai: obj.ai || null, fx: obj.fx && typeof obj.fx === "object" ? obj.fx : null, legacy: false };
+      return { books: obj.books, global: obj.global || {}, ai: obj.ai || null, fx: obj.fx && typeof obj.fx === "object" ? obj.fx : null, nb: obj.nb && Array.isArray(obj.nb.items) ? obj.nb : null, legacy: false };
     }
     // 1.0.0 export = one book's raw state {settings, cards, log, days, learnPos}
     if (obj.cards && obj.settings && typeof obj.cards === "object") {
@@ -273,5 +286,5 @@
     Object.entries((inc && inc.notes) || {}).forEach(([id, n]) => { if (!ok(id) || !n || typeof n.md !== "string") return; const c = out.notes[id]; if (!c || (Number(n.at) || 0) > (Number(c.at) || 0)) out.notes[id] = { md: n.md, at: Number(n.at) || 0 }; });
     return out;
   }
-  return { activeFn, clozeKids, mergeFxUser, indexDeck, defaultBookState, normalizeBookState, summary, streak, nextCard, applyGrade, applyUndo, cardStatus, inScopeFn, makeBackup, parseBackup, planImport, validState, eventKey, BACKUP_FORMAT, BACKUP_VERSION };
+  return { activeFn, clozeKids, mergeFxUser, mergeNotebook, indexDeck, defaultBookState, normalizeBookState, summary, streak, nextCard, applyGrade, applyUndo, cardStatus, inScopeFn, makeBackup, parseBackup, planImport, validState, eventKey, BACKUP_FORMAT, BACKUP_VERSION };
 });

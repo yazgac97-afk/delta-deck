@@ -54,16 +54,37 @@ test("queue order: learning due now, then reviews, then new; respects scope and 
   assert.equal(C.nextCard(deck, S, now, {}).reason, "empty-scope");
 });
 
-test("interleaving is deterministic per seed and mixes chapters; book order otherwise", () => {
+test("new cards follow book order by default (1.8.0); interleaving is deterministic per seed and mixes chapters", () => {
   const deck = mkDeck(5, 6);
   const S = C.normalizeBookState(null, deck);
   const now = at(2026, 12, 12, 10);
+  assert.equal(S.settings.interleave, false, "book order is the default");
+  assert.equal(C.nextCard(deck, S, now, { seed: 11 }).card.id, "x-0-0");
+  // an existing book state from before 1.8.0 moves to book order once; a later choice of interleaving stays
+  const old = C.normalizeBookState({ settings: { interleave: true } }, deck);
+  assert.equal(old.settings.interleave, false);
+  old.settings.interleave = true;
+  assert.equal(C.normalizeBookState(old, deck).settings.interleave, true, "the migration runs only once");
+  S.settings.interleave = true;
   const a = C.nextCard(deck, S, now, { seed: 11 }).card.id;
   assert.equal(C.nextCard(deck, S, now, { seed: 11 }).card.id, a);
   const firsts = new Set([1, 2, 3, 4, 5, 6, 7, 8].map((s) => C.nextCard(deck, S, now, { seed: s }).card.ch));
   assert.ok(firsts.size > 1, "different seeds start in different chapters");
-  S.settings.interleave = false;
-  assert.equal(C.nextCard(deck, S, now, { seed: 11 }).card.id, "x-0-0");
+});
+test("a concept session studies only its listed cards; list children follow their parent", () => {
+  const deck = mkDeck(3, 4);
+  const S = C.normalizeBookState(null, deck);
+  const now = at(2026, 12, 12, 10);
+  const only = Object.assign({}, S, { settings: Object.assign({}, S.settings, { only: ["x-2-1", "x-1-3"] }) });
+  const f = C.inScopeFn(only);
+  assert.deepEqual(deck.all.filter(f).map((c) => c.id).sort(), ["x-1-3", "x-2-1"]);
+  assert.equal(C.nextCard(deck, only, now, { seed: 3 }).card.id, "x-1-3");
+});
+test("notebook import keeps every saved entry and adds only new ones", () => {
+  const cur = { items: [{ key: "card:pfe:a", html: "A", at: 2 }] };
+  const m = C.mergeNotebook(cur, { items: [{ key: "card:pfe:a", html: "other", at: 9 }, { key: "fx:x", html: "F", at: 5 }, { bad: 1 }] });
+  assert.deepEqual(m.items.map((x) => x.key), ["fx:x", "card:pfe:a"]);
+  assert.equal(m.items[1].html, "A", "an existing entry is never overwritten");
 });
 
 test("grade commits once and undo restores the exact previous state, counters and cursor", () => {

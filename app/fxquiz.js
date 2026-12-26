@@ -11,7 +11,7 @@
       q_use: "What is this formula for?", q_which: "Which formula does this?", q_break: "When does this formula mislead you?", q_kind: "Is this a dirty approximation or an exact calculation formula?", q_num: "Compute: {out}",
       inputs: "Inputs", correct: "Correct", typed: "Type the answer to numeric questions (right within 1 %)", typed_lbl: "{out} =", check: "Check", typed_res: "You: {you} · exact: {v}.", typed_slip: "Off by a factor of 100 — a percent / decimal slip.", typed_err: "{e} % away.", typed_wrong: "Not quite.", weak_go: "Practise my weak formulas ({n})", wrong: "Not quite — the answer is highlighted.", open: "Open formula", score: "{ok} / {n} correct", missed: "Missed", none_missed: "Clean round — nothing missed.",
       stats: "Your record", seen: "{n} formulas practised · {acc}% correct overall", weak: "Weakest", reset: "Reset quiz stats", reset_q: "Reset quiz statistics? Card progress is not affected.", empty: "No formulas match this scope for the chosen question types.",
-      key_hint: "Keys: 1–4 answer · Enter next", progress: "Question {i} of {n}", dirty: "≈ Dirty approximation", exact: "= Exact calculation formula", all: "All",
+      key_hint: "Keys: 1–4 answer · Enter next", mini_h: "Formula check", mini_sub: "From the card you just rated. Your card schedule is not touched.", cont: "Continue", progress: "Question {i} of {n}", dirty: "≈ Dirty approximation", exact: "= Exact calculation formula", all: "All",
     },
     tr: {
       tab: "Quiz", h: "Formül quizi", sub: "Sorular katalogdan üretilir. Kaçırdığın formüller daha sık gelir. Kart ilerlemene dokunulmaz.",
@@ -20,7 +20,7 @@
       q_use: "Bu formül ne işe yarar?", q_which: "Bunu hangi formül yapar?", q_break: "Bu formül seni ne zaman yanıltır?", q_kind: "Bu bir kirli yaklaşım mı, tam hesaplama formülü mü?", q_num: "Hesapla: {out}",
       inputs: "Girdiler", correct: "Doğru", typed: "Sayısal soruları yazarak cevapla (%1 içinde doğru sayılır)", typed_lbl: "{out} =", check: "Kontrol et", typed_res: "Sen: {you} · doğrusu: {v}.", typed_slip: "100 kat fark var — yüzde / ondalık karışmış.", typed_err: "%{e} uzakta.", typed_wrong: "Olmadı.", weak_go: "Zayıf formüllerimi çalış ({n})", wrong: "Olmadı — doğru cevap işaretli.", open: "Formülü aç", score: "{n} sorudan {ok} doğru", missed: "Kaçırılanlar", none_missed: "Temiz tur — hiçbirini kaçırmadın.",
       stats: "Kaydın", seen: "{n} formül çalışıldı · genel %{acc} doğru", weak: "En zayıflar", reset: "Quiz istatistiklerini sıfırla", reset_q: "Quiz istatistikleri sıfırlansın mı? Kart ilerlemen etkilenmez.", empty: "Seçilen soru tipleri için bu kapsamda formül yok.",
-      key_hint: "Tuşlar: 1–4 cevap · Enter sonraki", progress: "Soru {i} / {n}", dirty: "≈ Kirli yaklaşım", exact: "= Tam hesaplama formülü", all: "Tümü",
+      key_hint: "Tuşlar: 1–4 cevap · Enter sonraki", mini_h: "Formül kontrolü", mini_sub: "Az önce değerlendirdiğin karttan. Kart takvimine dokunulmaz.", cont: "Devam", progress: "Soru {i} / {n}", dirty: "≈ Kirli yaklaşım", exact: "= Tam hesaplama formülü", all: "Tümü",
     },
   };
   let A = null; // API from fx.js
@@ -240,5 +240,45 @@
     if (/^[1-4]$/.test(e.key) && RUN.answers[RUN.i] === undefined && Number(e.key) <= q.opts.length) { e.preventDefault(); answer(body, Number(e.key) - 1); }
     else if (e.key === "Enter" && RUN.answers[RUN.i] !== undefined) { const nx = body.querySelector("#qzNext"); if (nx && document.activeElement !== nx) { e.preventDefault(); nx.click(); } }
   });
-  window.DDFxQuiz = { label: (lang) => (S[lang] || S.en).tab, view, _build: (cfg, only, seed) => { if (seed !== undefined) seedRng(seed); return build(Object.assign({ n: 10, types: TYPES, asset: "", book: "" }, cfg), only); } };
+  // 1.8.0: one question inside a Practice session (from fx.js API); counts in the quiz statistics only
+  let MINI_KEYS = null;
+  function mini(body, id, api, done) {
+    A = api; const it = A.BY[id]; if (!it) return false;
+    const can = TYPES.filter((t) => canAsk(it, t)); if (!can.length) return false;
+    let q = null; for (const t of shuffle(can.filter((x) => x !== "kind")).concat(can.includes("kind") ? ["kind"] : [])) { q = makeQ(it, t); if (q) break; }
+    if (!q) return false;
+    let ans;
+    const finish = () => { if (MINI_KEYS) { document.removeEventListener("keydown", MINI_KEYS, true); MINI_KEYS = null; } done(); };
+    const draw = () => {
+      let stem = "";
+      if (q.t === "which") stem = `<p class="qz-stem">${A.txt(A.lo(it.u))}</p>`;
+      else if (q.t === "num") stem = `<p class="qz-stem"><b>${A.esc(A.lo(it.n))}</b></p><div class="fx-formula sm">\\[${A.esc(it.f)}\\]</div><div class="lbl" style="margin-top:8px">${A.esc(tx("inputs"))}</div><div class="qz-inputs">${q.nq.sp.inputs.map((i) => `<span><span class="muted">${A.esc(i[L()] || i.en)}</span> <b>${A.esc(window.FXCalc.fmt(q.nq.vals[i.id], L()))}</b></span>`).join("")}</div>`;
+      else stem = `<p class="qz-stem"><b>${A.esc(A.lo(it.n))}</b></p><div class="fx-formula sm">\\[${A.esc(it.f)}\\]</div>`;
+      const qtext = q.t === "num" ? tx("q_num", { out: q.nq.out[L()] || q.nq.out.en }) : tx("q_" + q.t);
+      const okNow = ans !== undefined && ans === q.ans;
+      body.innerHTML = `<div class="fx-quiz mini"><div class="qz-top"><span class="tag st-note">${A.esc(tx("mini_h"))}</span><span class="muted small">${A.esc(tx("mini_sub"))}</span></div>
+        <h3 class="qz-q">${A.esc(qtext)}</h3>${stem}
+        <div class="qz-opts ${q.t === "which" ? "wide" : ""}">${q.opts.map((o, k) => `<button class="qz-opt${ans !== undefined ? (k === q.ans ? " ok" : k === ans ? " bad" : " dim") : ""}" data-mq="${k}" ${ans !== undefined ? "disabled" : ""}>${optHTML(q, o, k)}</button>`).join("")}</div>
+        ${ans !== undefined ? `<div class="banner qz-res ${okNow ? "ok" : "bad"}"><b>${A.esc(okNow ? tx("correct") : tx("wrong"))}</b></div><div class="fx-d-sec"><p><b>${A.esc(A.lo(it.n))}</b>${it.u ? " — " + A.txt(A.lo(it.u)) : ""}</p>${q.t !== "num" && q.t !== "which" ? "" : `<div class="fx-formula sm">\\[${A.esc(it.f)}\\]</div>`}${it.i ? `<p>${A.txt(A.lo(it.i))}</p>` : ""}</div>` : ""}
+        <p class="row" style="margin-top:12px">${ans !== undefined ? `<button class="btn primary" id="mqNext">${A.esc(tx("cont"))} <kbd>Enter</kbd></button><button class="btn ghost small" data-fx-open="${A.esc(it.id)}">${A.esc(tx("open"))}</button>` : `<button class="btn ghost small" id="mqSkip">${A.esc(L() === "tr" ? "Geç" : "Skip")}</button>`}</p></div>`;
+      A.H().math(body);
+      body.querySelectorAll("[data-mq]").forEach((b) => (b.onclick = () => pick(Number(b.dataset.mq))));
+      const nx = body.querySelector("#mqNext"); if (nx) { nx.onclick = finish; nx.focus({ preventScroll: true }); }
+      const sk = body.querySelector("#mqSkip"); if (sk) sk.onclick = finish;
+      const op = body.querySelector("[data-fx-open]"); if (op) op.onclick = () => { finish(); A.open(it.id); };
+    };
+    const pick = (k) => { if (ans !== undefined) return; ans = k; const st = qs().stats; const r = (st[it.id] = st[it.id] || { n: 0, ok: 0 }); r.n++; if (k === q.ans) r.ok++; r.at = Date.now(); A.H().saveUI(); draw(); };
+    if (MINI_KEYS) document.removeEventListener("keydown", MINI_KEYS, true);
+    MINI_KEYS = (e) => {
+      if (!body.isConnected) { document.removeEventListener("keydown", MINI_KEYS, true); MINI_KEYS = null; return; }
+      const tg = e.target; if (tg && (tg.tagName === "INPUT" || tg.tagName === "TEXTAREA" || tg.tagName === "SELECT")) return;
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
+      if (ans === undefined && /^[1-4]$/.test(e.key) && Number(e.key) <= q.opts.length) { e.preventDefault(); e.stopPropagation(); pick(Number(e.key) - 1); }
+      else if (ans !== undefined && e.key === "Enter") { e.preventDefault(); e.stopPropagation(); finish(); }
+    };
+    document.addEventListener("keydown", MINI_KEYS, true);
+    draw();
+    return true;
+  }
+  window.DDFxQuiz = { mini, label: (lang) => (S[lang] || S.en).tab, view, _build: (cfg, only, seed) => { if (seed !== undefined) seedRng(seed); return build(Object.assign({ n: 10, types: TYPES, asset: "", book: "" }, cfg), only); } };
 })();
