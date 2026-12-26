@@ -911,13 +911,12 @@ button.xref-chip:hover { border-color: var(--primary); color: var(--primary); }
 .nb-item .row { gap: 6px; flex-wrap: wrap; margin-top: 8px; }
 .nb-item select { min-height: 30px; }
 .nb-tags { flex-wrap: wrap; }
-/* today: the queue explanation starts folded */
-.tm-how-d > summary { cursor: pointer; list-style: none; }
+/* today: the one-line queue summary stays, the details start folded */
+.queue-lead { margin: 0 0 4px; }
+.tm-how-d > summary { cursor: pointer; font-size: .85rem; color: var(--text2); list-style: none; }
 .tm-how-d > summary::-webkit-details-marker { display: none; }
-.tm-how-d > summary h2::after { content: " ▸"; color: var(--muted); font-size: .8em; }
-.tm-how-d[open] > summary h2::after { content: " ▾"; }
-.tm-how-d > summary h2 { margin-bottom: 0; }
-.tm-how-d[open] > summary h2 { margin-bottom: var(--sp2); }
+.tm-how-d > summary::before { content: "▸ "; }
+.tm-how-d[open] > summary::before { content: "▾ "; }
 /* Dirty Formulas: filters fold away on phones, tabs scroll instead of wrapping */
 .fx-more > summary { cursor: pointer; font-size: .85rem; color: var(--text2); padding: 6px 0; list-style: none; }
 .fx-more > summary::-webkit-details-marker { display: none; }
