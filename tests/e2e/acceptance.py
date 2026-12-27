@@ -700,6 +700,23 @@ async def main():
         check("1.8.1 flows: no page errors", not pg.errs, "; ".join(pg.errs[:3]))
         await ctx.close()
 
+        # 18. 1.8.3: zoom in / out
+        ctx, pg = await fresh(browser, w=1280, h=760, lang="tr")
+        await pg.keyboard.press("Control+Equal"); await pg.keyboard.press("Control+Equal"); await pg.wait_for_timeout(200)
+        z = await pg.evaluate("[document.documentElement.style.zoom, document.querySelector('#zoomVal').textContent, document.documentElement.scrollHeight, innerHeight, document.documentElement.scrollWidth, innerWidth]")
+        check("Ctrl + zooms the whole app and the page still fits the window", z[0] == "1.25" and z[1] == "125%" and z[2] <= z[3] + 1 and z[4] <= z[5] + 1, str(z))
+        await pg.click("#zoomOut"); await pg.click("#zoomOut"); await pg.click("#zoomOut"); await pg.wait_for_timeout(150)
+        check("the − button zooms out", await pg.evaluate("document.documentElement.style.zoom") == "0.9")
+        await pg.keyboard.press("Control+0"); await pg.wait_for_timeout(150)
+        check("Ctrl 0 goes back to 100%", await pg.evaluate("document.documentElement.style.zoom") == "" and await pg.evaluate("document.querySelector('#zoomVal').textContent") == "100%")
+        await pg.keyboard.press("Control+Equal"); await pg.wait_for_timeout(100); await pg.reload(); await pg.wait_for_function("window.__dd !== undefined")
+        check("the zoom is remembered", await pg.evaluate("document.documentElement.style.zoom") == "1.1")
+        await pg.evaluate("__dd.go('settings')"); await pg.wait_for_timeout(200)
+        has = await pg.evaluate("(()=>{const b=[...document.querySelectorAll('[role=tab], .tabs button, button')].find(x=>/Görünüm/.test(x.textContent)); if(b) b.click(); return !!b})()"); await pg.wait_for_timeout(200)
+        check("Settings → Görünüm has a zoom slider", has and await pg.evaluate("!!document.querySelector('#zSet')"))
+        check("zoom: no page errors", not pg.errs, "; ".join(pg.errs[:3]))
+        await ctx.close()
+
         # 9. Keyboard focus, no page errors at phone width
         ctx, pg = await fresh(browser, 390, 844)
         await pg.click("#startBtn"); await pg.keyboard.press("Space"); await pg.wait_for_timeout(200)

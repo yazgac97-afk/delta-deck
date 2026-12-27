@@ -787,11 +787,13 @@
       ${info.sub ? `<div class="aic-tb-note">${esc(tx("tb_sub_note"))}</div>` : ""}`;
     tb.hidden = false; placeTb();
   }
+  // with app zoom, rects and pointer positions are in screen pixels but style values are scaled: divide by the zoom
+  const ZF = () => parseFloat(document.documentElement.style.zoom) || 1;
   function placeTb() {
-    if (!SEL) return; const r = SEL.rect; const touch = matchMedia("(pointer: coarse)").matches;
-    const w = tb.offsetWidth, h = tb.offsetHeight;
+    if (!SEL) return; const r = SEL.rect; const touch = matchMedia("(pointer: coarse)").matches; const z = ZF();
+    const w = tb.offsetWidth * z, h = tb.offsetHeight * z;
     let top = touch || SEL.below ? r.bottom + 10 : r.top - h - 8; if (top < 8) top = r.bottom + 10; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 8);
-    tb.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; tb.style.top = top + "px";
+    tb.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) / z + "px"; tb.style.top = top / z + "px";
   }
   async function tbDo(kind, v, q) {
     const info = SEL; if (!info) return;
@@ -838,7 +840,7 @@
     document.body.appendChild(ov); GRAB = ov; document.addEventListener("keydown", grabKey, true);
     const box = ov.querySelector(".dd-grab-box"); let x0 = null, y0 = null;
     const rect = (e) => { const l = Math.min(x0, e.clientX), tp = Math.min(y0, e.clientY); return { left: l, top: tp, right: Math.max(x0, e.clientX), bottom: Math.max(y0, e.clientY), width: Math.abs(e.clientX - x0), height: Math.abs(e.clientY - y0) }; };
-    const draw = (e) => { const r = rect(e); Object.assign(box.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" }); };
+    const draw = (e) => { const r = rect(e), z = ZF(); Object.assign(box.style, { left: r.left / z + "px", top: r.top / z + "px", width: r.width / z + "px", height: r.height / z + "px" }); };
     ov.addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); x0 = e.clientX; y0 = e.clientY; box.hidden = false; try { ov.setPointerCapture(e.pointerId); } catch (er) {} draw(e); });
     ov.addEventListener("pointermove", (e) => { if (x0 !== null) draw(e); });
     ov.addEventListener("pointerup", (e) => { if (x0 === null) return; const r = rect(e); endGrab(); if (r.width < 8 || r.height < 8) return; capture(r); });
@@ -867,7 +869,7 @@
     const info = selInfo(); if (!info) { ws.removeAllRanges(); H.toast(tx("grab_none")); return; }
     info.rect = { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; info.below = r.bottom + 160 < innerHeight;
     showTb(info);
-    const mk = document.createElement("div"); mk.className = "dd-grab-mark"; Object.assign(mk.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" }); document.body.appendChild(mk); // what you picked stays marked
+    const mk = document.createElement("div"); mk.className = "dd-grab-mark"; const z = ZF(); Object.assign(mk.style, { left: r.left / z + "px", top: r.top / z + "px", width: r.width / z + "px", height: r.height / z + "px" }); document.body.appendChild(mk); // what you picked stays marked
     const a = tb.querySelector(".aic-tb-ask"); if (a) { a.hidden = false; placeTb(); a.querySelector("input").focus(); } // ready for a question straight away
   }
   let selT = null;

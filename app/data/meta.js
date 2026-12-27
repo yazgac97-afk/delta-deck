@@ -1,6 +1,6 @@
 // Display metadata layered over the card data (no card text is changed here).
 window.DD_META = {
-  version: "1.8.2",
+  version: "1.8.3",
   // English/Turkish labels for the eight card types, as named in the 1.1 product spec.
   types: {
     atom: { en: "Atomic", tr: "Atomik" },
