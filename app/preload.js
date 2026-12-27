@@ -19,6 +19,7 @@ contextBridge.exposeInMainWorld("neftciAI", {
 
 contextBridge.exposeInMainWorld("ddNative", {
   saveFile: (name, text) => ipcRenderer.invoke("dd:saveFile", { name, text }),
+  copyRich: (html, text) => ipcRenderer.invoke("dd:copyRich", { html, text }),
   openFile: () => ipcRenderer.invoke("dd:openFile"),
   version: ipcRenderer.sendSync("dd:version"),
 });

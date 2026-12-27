@@ -59,7 +59,7 @@
       set_h: "✦ AI assistant", set_p: "The AI actions call Claude with your own Anthropic API key. The key is stored by the operating system's secure storage on this device, used only by the native side, and never put into backups.",
       key: "Claude API key", key_ph: "sk-ant-…", key_save: "Save key", key_del: "Remove key", key_ok: "Key saved", key_ok_plain: "Key saved without encryption on this device", key_plain_h: "No secure key storage on this computer", key_plain_q: "The operating system cannot encrypt the key here, so it would be stored as plain text in the app's data folder. Anyone with access to your user account could read it. Store it anyway?", key_plain_ok: "Store unencrypted", key_not_saved: "Key not saved", key_has: "Key saved (ending …", key_none: "No key yet. Create one at console.anthropic.com › API keys.",
       model: "Model", model_custom: "Custom model ID", model_load: "Load available models", model_loaded: "{n} models available to your key", model_hint: "Model IDs change over time. Load the list from your account or type one, then test the connection.",
-      web: "Allow web search for current facts (sources and dates shown)", auto_logic: "Explain the logic automatically when I reveal an answer", cmp_q: "My answer, written before I looked:\n«{a}»\n\nCompare it with the card's answer. What did I get right? What did I miss or get wrong, and why does it matter? Give a score out of 10 with a one-line reason. Then explain the missing part through its logic, step by step.", auto_logic_h: "In practice, each revealed card gets a step-by-step \"Explain the Logic\" answer (once per card; it is saved and reused). Uses your API key on every new card.", len: "Default answer length", test: "Test connection", test_ok: "Connection works ✓", testing: "Testing…",
+      web: "Allow web search for current facts (sources and dates shown)", auto_logic: "Explain the logic automatically when I reveal an answer", grab_hint: "Drag over the part of the page you want · Esc cancels", grab_none: "No text there. Try a larger area.", tb_nb: "Notebook", tb_on_t: "Copy for OneNote", cmp_q: "My answer, written before I looked:\n«{a}»\n\nCompare it with the card's answer. What did I get right? What did I miss or get wrong, and why does it matter? Give a score out of 10 with a one-line reason. Then explain the missing part through its logic, step by step.", auto_logic_h: "In practice, each revealed card gets a step-by-step \"Explain the Logic\" answer (once per card; it is saved and reused). Uses your API key on every new card.", len: "Default answer length", test: "Test connection", test_ok: "Connection works ✓", testing: "Testing…",
     },
     tr: {
       title: "✦ AI'a sor", scope: "AI neyi okusun", s_card: "Bu kart", s_sel: "Seçili metin", s_ch: "Tüm bölüm", combine: "Birleştir", combine_hint: "Tek cevapta istediğin işlemleri işaretle",
@@ -77,7 +77,7 @@
       set_h: "✦ Yapay zekâ asistanı", set_p: "AI işlemleri Claude'u senin Anthropic API anahtarınla çağırır. Anahtar bu cihazda işletim sisteminin güvenli deposunda tutulur, sadece yerel taraf kullanır ve yedeklere hiç girmez.",
       key: "Claude API anahtarı", key_ph: "sk-ant-…", key_save: "Anahtarı kaydet", key_del: "Anahtarı sil", key_ok: "Anahtar kaydedildi", key_ok_plain: "Anahtar bu cihazda şifrelenmeden kaydedildi", key_plain_h: "Bu bilgisayarda güvenli anahtar deposu yok", key_plain_q: "İşletim sistemi anahtarı burada şifreleyemiyor; anahtar uygulamanın veri klasöründe düz metin olarak saklanır. Kullanıcı hesabına erişen biri okuyabilir. Yine de kaydedilsin mi?", key_plain_ok: "Şifresiz kaydet", key_not_saved: "Anahtar kaydedilmedi", key_has: "Anahtar kayıtlı (sonu …", key_none: "Henüz anahtar yok. console.anthropic.com › API keys bölümünden oluştur.",
       model: "Model", model_custom: "Özel model kimliği", model_load: "Mevcut modelleri yükle", model_loaded: "Anahtarına açık {n} model", model_hint: "Model kimlikleri zamanla değişir. Listeyi hesabından yükle ya da birini yaz, sonra bağlantıyı test et.",
-      web: "Güncel bilgiler için web aramasına izin ver (kaynak ve tarih gösterilir)", auto_logic: "Cevabı açınca mantığını otomatik açıkla", cmp_q: "Bakmadan önce yazdığım cevap:\n«{a}»\n\nBunu kartın cevabıyla karşılaştır. Neyi doğru bildim? Neyi eksik ya da yanlış söyledim, bu neden önemli? 10 üzerinden puan ver, tek satır gerekçeyle. Sonra eksik kısmı adım adım mantığıyla açıkla.", auto_logic_h: "Pratikte açtığın her kart için adım adım \"Mantığıyla açıkla\" cevabı gelir (kart başına bir kez; kaydedilir ve tekrar kullanılır). Her yeni kartta API anahtarını kullanır.", len: "Varsayılan cevap uzunluğu", test: "Bağlantıyı test et", test_ok: "Bağlantı çalışıyor ✓", testing: "Test ediliyor…",
+      web: "Güncel bilgiler için web aramasına izin ver (kaynak ve tarih gösterilir)", auto_logic: "Cevabı açınca mantığını otomatik açıkla", grab_hint: "İstediğin parçanın üstünden sürükle · Esc iptal", grab_none: "Orada metin yok. Daha geniş bir alan seç.", tb_nb: "Defter", tb_on_t: "OneNote için kopyala", cmp_q: "Bakmadan önce yazdığım cevap:\n«{a}»\n\nBunu kartın cevabıyla karşılaştır. Neyi doğru bildim? Neyi eksik ya da yanlış söyledim, bu neden önemli? 10 üzerinden puan ver, tek satır gerekçeyle. Sonra eksik kısmı adım adım mantığıyla açıkla.", auto_logic_h: "Pratikte açtığın her kart için adım adım \"Mantığıyla açıkla\" cevabı gelir (kart başına bir kez; kaydedilir ve tekrar kullanılır). Her yeni kartta API anahtarını kullanır.", len: "Varsayılan cevap uzunluğu", test: "Bağlantıyı test et", test_ok: "Bağlantı çalışıyor ✓", testing: "Test ediliyor…",
     },
   };
 
@@ -759,6 +759,7 @@
     if (!text || text.length < 2 || !s.rangeCount) return null;
     const range = s.getRangeAt(0);
     text = selText(range) || text;
+    const hd = document.createElement("div"); hd.appendChild(range.cloneContents()); const html = hd.innerHTML;
     const node = range.startContainer.nodeType === 1 ? range.startContainer : range.startContainer.parentElement;
     if (!node || node.closest("input, textarea, .aic-tb, .aic-compose, .aic-head, .ai-item-h, .ai-sub-h")) return null;
     const itemEl = node.closest(".ai-item");
@@ -767,20 +768,20 @@
       const top = itemEl.querySelector(":scope > .ai-md"); if (!top) return null;
       let blk = node.closest(BLOCKS); while (blk && blk.closest(".ai-sub")) blk = blk.closest(".ai-sub").parentElement.closest(BLOCKS);
       const idx = blk ? blocksOf(top).indexOf(blk) : -1;
-      return { cid: box.dataset.cid, text: text.slice(0, 4000), sub: { parent: itemEl.id.slice(3), anchor: idx }, rect: range.getBoundingClientRect() };
+      return { cid: box.dataset.cid, text: text.slice(0, 4000), html, sub: { parent: itemEl.id.slice(3), anchor: idx }, rect: range.getBoundingClientRect() };
     }
     if (node.closest(".ai") || !node.closest("#main")) return null;
     const cid = H.subject(); if (!cid) return null;
-    return { cid, text: text.slice(0, 4000), sub: null, rect: range.getBoundingClientRect() };
+    return { cid, text: text.slice(0, 4000), html, sub: null, rect: range.getBoundingClientRect() };
   }
-  function hideTb() { tb.hidden = true; SEL = null; }
+  function hideTb() { tb.hidden = true; SEL = null; document.querySelectorAll(".dd-grab-mark").forEach((m) => m.remove()); }
   function showTb(info) {
     SEL = info; const c = cardById(info.cid); if (!c) return hideTb();
     const acts = info.sub ? ["explain", "intuition", "example"] : quickActs(c).slice(0, 3);
     const rest = info.sub ? [] : ACTIONS.map((a) => a[0]).filter((a) => !acts.includes(a) && (c.fx || !FX_ONLY.has(a)));
     tb.innerHTML = `<div class="aic-tb-row">${acts.map((a) => `<button class="aic-tb-b" data-tb="act" data-v="${a}">${esc(lab(ACT[a][1]))}</button>`).join("")}
         ${rest.length ? `<button class="aic-tb-b" data-tb="more" aria-expanded="false" title="${esc(tx("more"))}">⋯</button>` : ""}
-        <span class="aic-tb-sep" aria-hidden="true"></span><button class="aic-tb-b" data-tb="ask">✎ ${esc(tx("tb_ask"))}</button><button class="aic-tb-b" data-tb="chat">💬 ${esc(tx("chat"))}</button></div>
+        <span class="aic-tb-sep" aria-hidden="true"></span><button class="aic-tb-b" data-tb="ask">✎ ${esc(tx("tb_ask"))}</button><button class="aic-tb-b" data-tb="chat">💬 ${esc(tx("chat"))}</button>${H.copySel ? `<span class="aic-tb-sep" aria-hidden="true"></span><button class="aic-tb-b" data-tb="onenote" title="${esc(tx("tb_on_t"))}">⧉ OneNote</button><button class="aic-tb-b" data-tb="nb">📓 ${esc(tx("tb_nb"))}</button>` : ""}</div>
       ${rest.length ? `<div class="aic-tb-row aic-tb-more" hidden>${rest.map((a) => `<button class="aic-tb-b" data-tb="act" data-v="${a}">${esc(lab(ACT[a][1]))}</button>`).join("")}</div>` : ""}
       <div class="aic-tb-ask" hidden><input type="text" placeholder="${esc(tx(info.sub ? "tb_ph_sub" : "tb_ph"))}" aria-label="${esc(tx("tb_ph"))}"><button class="btn primary small" data-tb="send">➤</button></div>
       ${info.sub ? `<div class="aic-tb-note">${esc(tx("tb_sub_note"))}</div>` : ""}`;
@@ -789,7 +790,7 @@
   function placeTb() {
     if (!SEL) return; const r = SEL.rect; const touch = matchMedia("(pointer: coarse)").matches;
     const w = tb.offsetWidth, h = tb.offsetHeight;
-    let top = touch ? r.bottom + 10 : r.top - h - 8; if (top < 8) top = r.bottom + 10; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 8);
+    let top = touch || SEL.below ? r.bottom + 10 : r.top - h - 8; if (top < 8) top = r.bottom + 10; if (top + h > innerHeight - 8) top = Math.max(8, r.top - h - 8);
     tb.style.left = Math.max(8, Math.min(innerWidth - w - 8, r.left + r.width / 2 - w / 2)) + "px"; tb.style.top = top + "px";
   }
   async function tbDo(kind, v, q) {
@@ -817,12 +818,58 @@
     if (k === "more") { const m = tb.querySelector(".aic-tb-more"); m.hidden = !m.hidden; b.setAttribute("aria-expanded", String(!m.hidden)); placeTb(); return; }
     if (k === "ask") { const a = tb.querySelector(".aic-tb-ask"); a.hidden = false; placeTb(); a.querySelector("input").focus(); return; }
     if (k === "send") { const v = tb.querySelector(".aic-tb-ask input").value.trim(); if (v) tbDo("ask", null, v); return; }
+    if (k === "onenote") { const info = SEL; H.copySel(info); return; }
+    if (k === "nb") { const info = SEL; window.getSelection().removeAllRanges(); hideTb(); H.saveSel(info); return; }
     tbDo(k, b.dataset.v);
   });
   tb.addEventListener("keydown", (e) => {
     if (e.target.matches(".aic-tb-ask input") && e.key === "Enter" && !e.isComposing) { e.preventDefault(); const v = e.target.value.trim(); if (v) tbDo("ask", null, v); }
     if (e.key === "Escape") { e.stopPropagation(); hideTb(); }
   });
+  // 1.8.1: S = select part of the page, like Marginalia's area grab (mouse, pen or finger)
+  let GRAB = null;
+  function endGrab() { if (!GRAB) return; GRAB.remove(); GRAB = null; document.removeEventListener("keydown", grabKey, true); }
+  const grabKey = (e) => { if (e.key === "Escape" || e.key === "s" || e.key === "S") { e.preventDefault(); e.stopPropagation(); endGrab(); } };
+  function grab() {
+    if (GRAB) return endGrab();
+    hideTb(); const ws = window.getSelection(); if (ws) ws.removeAllRanges();
+    const ov = document.createElement("div"); ov.className = "dd-grab"; ov.setAttribute("role", "dialog"); ov.setAttribute("aria-label", tx("grab_hint"));
+    ov.innerHTML = `<div class="dd-grab-hint">${esc(tx("grab_hint"))}</div><div class="dd-grab-box" hidden></div>`;
+    document.body.appendChild(ov); GRAB = ov; document.addEventListener("keydown", grabKey, true);
+    const box = ov.querySelector(".dd-grab-box"); let x0 = null, y0 = null;
+    const rect = (e) => { const l = Math.min(x0, e.clientX), tp = Math.min(y0, e.clientY); return { left: l, top: tp, right: Math.max(x0, e.clientX), bottom: Math.max(y0, e.clientY), width: Math.abs(e.clientX - x0), height: Math.abs(e.clientY - y0) }; };
+    const draw = (e) => { const r = rect(e); Object.assign(box.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" }); };
+    ov.addEventListener("pointerdown", (e) => { if (e.button) return; e.preventDefault(); x0 = e.clientX; y0 = e.clientY; box.hidden = false; try { ov.setPointerCapture(e.pointerId); } catch (er) {} draw(e); });
+    ov.addEventListener("pointermove", (e) => { if (x0 !== null) draw(e); });
+    ov.addEventListener("pointerup", (e) => { if (x0 === null) return; const r = rect(e); endGrab(); if (r.width < 8 || r.height < 8) return; capture(r); });
+    ov.addEventListener("wheel", (e) => { const m = document.querySelector("#main"); (m && m.scrollHeight > m.clientHeight ? m : document.scrollingElement).scrollBy(0, e.deltaY); }, { passive: true });
+  }
+  function capture(r) {
+    const root = document.querySelector("#main"); if (!root) return;
+    const skip = ".katex-mathml, button, input, textarea, select, .aic-tb, script, style, .sr-only, [hidden], .ai-tools, .ai-item-h";
+    const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.nodeValue.trim() && n.parentElement && !n.parentElement.closest(skip) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT) });
+    let first = null, last = null; const rg = document.createRange();
+    while (walker.nextNode()) {
+      const n = walker.currentNode; rg.selectNodeContents(n);
+      for (const q of rg.getClientRects()) if (q.width && q.right > r.left && q.left < r.right && q.bottom > r.top && q.top < r.bottom) { if (!first) first = n; last = n; break; }
+    }
+    if (!first) { H.toast(tx("grab_none")); return; }
+    const sel = document.createRange(); sel.setStart(first, 0); sel.setEnd(last, last.nodeValue.length);
+    // cut to the box inside the first and last lines (caret positions at the box corners)
+    const at = (x, y) => (document.caretRangeFromPoint ? document.caretRangeFromPoint(x, y) : null);
+    const a0 = at(r.left + 2, r.top + 2); if (a0 && a0.startContainer === first) sel.setStart(first, a0.startOffset);
+    const a1 = at(r.right - 2, r.bottom - 2); if (a1 && a1.startContainer === last && a1.startOffset > (first === last ? sel.startOffset : 0)) sel.setEnd(last, a1.startOffset);
+    { let o = sel.startOffset; const v = first.nodeValue; while (o > 0 && !/\s/.test(v[o - 1])) o--; sel.setStart(first, o); } // whole words at both ends
+    { let o = sel.endOffset; const v = last.nodeValue; while (o < v.length && !/\s/.test(v[o])) o++; sel.setEnd(last, o); }
+    const kf = first.parentElement.closest(".katex-display, .katex"); if (kf) sel.setStartBefore(kf);
+    const kl = last.parentElement.closest(".katex-display, .katex"); if (kl) sel.setEndAfter(kl);
+    const ws = window.getSelection(); ws.removeAllRanges(); ws.addRange(sel);
+    const info = selInfo(); if (!info) { ws.removeAllRanges(); H.toast(tx("grab_none")); return; }
+    info.rect = { left: r.left, top: r.top, right: r.right, bottom: r.bottom, width: r.width, height: r.height }; info.below = r.bottom + 160 < innerHeight;
+    showTb(info);
+    const mk = document.createElement("div"); mk.className = "dd-grab-mark"; Object.assign(mk.style, { left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" }); document.body.appendChild(mk); // what you picked stays marked
+    const a = tb.querySelector(".aic-tb-ask"); if (a) { a.hidden = false; placeTb(); a.querySelector("input").focus(); } // ready for a question straight away
+  }
   let selT = null;
   const checkSel = () => { if (tb.contains(document.activeElement)) return; const info = selInfo(); if (info) showTb(info); else hideTb(); };
   document.addEventListener("mouseup", (e) => { if (tb.contains(e.target)) return; setTimeout(checkSel, 0); });
@@ -987,7 +1034,7 @@
   }
   window.NeftciAI = {
     init(helpers) { H = helpers; H.openCard = H.openCard || null; loadState(); return refreshKey(); },
-    block, mount, onReveal, explain, compare, hasLogic, itemFor, settingsHTML, bindSettings, md2html, openPanel, closePanel, togglePanel, syncPanel, chatPage, hideToolbar: () => hideTb(), panelOpen: () => !!panelCid, cardContext: (c, s, sel) => cardContext(c, s, sel), buildBody,
+    block, mount, onReveal, explain, compare, hasLogic, itemFor, grab, settingsHTML, bindSettings, md2html, openPanel, closePanel, togglePanel, syncPanel, chatPage, hideToolbar: () => hideTb(), panelOpen: () => !!panelCid, cardContext: (c, s, sel) => cardContext(c, s, sel), buildBody,
     exportState: () => snapshot(),
     importState: (s) => { const cur = snapshot(); const merged = { cfg: cur.cfg, threads: Object.assign({}, (s && s.threads) || {}, cur.threads) }; ST.threads = merged.threads; restoreItems(); return merged; },
     setOpenCard(fn) { H.openCard = fn; },

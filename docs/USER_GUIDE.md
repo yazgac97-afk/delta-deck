@@ -40,6 +40,8 @@ Butonların altındaki süreler, kaydedilecek aralıkların aynısıdır. Bir de
 
 **Defter.** Bir cevabın, AI açıklamasının ya da formülün altındaki **Deftere kaydet** ile kaydet; **Önemli**, **Yöntem** ya da **Not** etiketi ve istersen kendi notunu ekle. Defter sayfasında etikete göre süzer, ararsın. **OneNote için kopyala** biçimli metni panoya alır; formüller LaTeX olarak gelir (OneNote'ta Çiz → Mürekkepten Matematiğe ya da Ekle → Denklem → LaTeX ile denkleme çevrilir). Defter yedeğe de dahildir.
 
+**S ile seç.** **S**'ye (ya da üstteki çerçeve simgesine) bas, istediğin yerin üstünden kutu sürükle. Soru kutusu hazır açılır; aynı menüde AI işlemleri, **OneNote** ve **Defter** de var. OneNote kopyası formülleri gerçek denklem olarak, satır arasında boşluk olmadan yapıştırır.
+
 **Yeni kart sırası.** Yeni kartlar artık kitabın sırasıyla gelir. Karışık istiyorsan Ayarlar → Çalışma → **Yeni kartları bölümler arasında karıştır**. Uzun tek paragraf cevaplar madde madde gösterilir (kart metni değişmez; aynı yerden kapatılabilir).
 
 **Yedek.** Ayarlar → Veri → Dışa aktar. İçe aktarırken önce bir önizleme gösterilir. Son içe aktarma tek tuşla geri alınabilir.
@@ -83,6 +85,8 @@ The times under the buttons are exactly what will be saved. **Ctrl + Z** undoes 
 **Concepts.** Each of 108 finance concepts lists the cards that cover it, book by book. **Study these cards** starts a round with only that concept's cards; **Back to the normal queue** ends it.
 
 **Notebook.** **Save to notebook** under an answer, an AI explanation or a formula, with the label **Important**, **Method** or **Note** and an optional note of yours. The Notebook page filters by label and searches. **Copy for OneNote** puts formatted text on the clipboard with formulas as LaTeX (in OneNote, Draw → Ink to Math or Insert → Equation → LaTeX turns them into equations). The notebook is part of backups.
+
+**Select with S.** Press **S** (or the frame icon at the top) and drag a box over the part you want. The question box opens ready; the same menu has the AI actions, **OneNote** and **Notebook**. The OneNote copy pastes formulas as real equations, with no empty lines between paragraphs.
 
 **New-card order.** New cards now follow the book's order. For a mix, turn on Settings → Study → **Interleave new cards across chapters**. Long one-paragraph answers show as bullet points (the card text is unchanged; can be turned off in the same place).
 

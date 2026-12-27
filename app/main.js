@@ -1,4 +1,4 @@
-const { app, BrowserWindow, Menu, shell, ipcMain, safeStorage, net, dialog } = require("electron");
+const { app, BrowserWindow, Menu, shell, ipcMain, safeStorage, net, dialog, clipboard } = require("electron");
 const path = require("path");
 const fs = require("fs");
 
@@ -66,6 +66,8 @@ function runSmoke(win) {
 }
 
 // ---------- native file dialogs for backup export/import ----------
+// 1.8.1: rich copy for OneNote / Word (Windows CF_HTML via Electron, so the MathML equations arrive intact)
+ipcMain.handle("dd:copyRich", (_e, { html, text }) => { clipboard.write({ html: String(html || ""), text: String(text || "") }); return true; });
 ipcMain.handle("dd:saveFile", async (e, { name, text }) => {
   const win = BrowserWindow.fromWebContents(e.sender);
   const r = await dialog.showSaveDialog(win, { defaultPath: path.join(app.getPath("documents"), name), filters: [{ name: "Delta Deck backup", extensions: ["json"] }] });
