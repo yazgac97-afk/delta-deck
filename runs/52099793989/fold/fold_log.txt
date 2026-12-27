@@ -1,0 +1,8 @@
+clean install v1 (airplane mode on)
+tapped start study: Çalışmaya başla 20 kart
+tapped reveal: Cevabı göster Space
+tapped grade good: İyi — sonraki tekrar 10 dk (3)
+unfolded mid-session: same session kept
+in-place upgrade to v2
+progress after upgrade: kept
+installed versionCode 10804
