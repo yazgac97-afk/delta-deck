@@ -153,7 +153,9 @@ BG = (6, 20, 13)  # #06140D, the Android background colour
 def main():
     big = render(2048).resize((1024, 1024), Image.LANCZOS)
     big.resize((512, 512), Image.LANCZOS).save(ROOT / "app/assets/icon.png")
-    big.save(ROOT / "app/assets/icon.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+    # the Windows .exe icon is the user's own picture (app/assets/exe-icon.png) when it is there; otherwise the logo
+    ico_src = ROOT / "app/assets/exe-icon.png"
+    (Image.open(ico_src).convert("RGBA") if ico_src.exists() else big).save(ROOT / "app/assets/icon.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
     res = ROOT / "mobile/android/app/src/main/res"
     for dpi, n in {"mdpi": 48, "hdpi": 72, "xhdpi": 96, "xxhdpi": 144, "xxxhdpi": 192}.items():
         render(n * 4).resize((n, n), Image.LANCZOS).save(res / f"mipmap-{dpi}/ic_launcher.png")

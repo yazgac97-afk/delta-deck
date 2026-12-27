@@ -17,7 +17,7 @@ function createWindow() {
     minHeight: 480,
     show: !smokeOut,
     title: "Delta Deck",
-    icon: path.join(__dirname, "assets", "icon.png"),
+    icon: path.join(__dirname, "assets", process.platform === "win32" ? "icon.ico" : "icon.png"), // Windows: the same picture as the .exe (taskbar, Alt+Tab)
     backgroundColor: "#0f1115",
     webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true, preload: path.join(__dirname, "preload.js") },
   });

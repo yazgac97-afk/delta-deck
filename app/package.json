@@ -1,7 +1,7 @@
 {
   "name": "delta-deck",
   "productName": "Delta Deck",
-  "version": "1.8.3",
+  "version": "1.8.4",
   "description": "Delta Deck \u2014 bilingual spaced-repetition study workstation for derivatives and financial engineering books",
   "main": "main.js",
   "author": "Eray Yazgac",
